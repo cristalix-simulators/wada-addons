@@ -1,0 +1,5 @@
+sprukkit:
+  core:
+    socket:
+      towerIp: "${TOWER_IP}"
+      towerPort: "${TOWER_PORT}"
