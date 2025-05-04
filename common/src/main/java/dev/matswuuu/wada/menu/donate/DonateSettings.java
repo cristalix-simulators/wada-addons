@@ -1,10 +1,11 @@
 package dev.matswuuu.wada.menu.donate;
 
+import dev.matswuuu.wada.menu.donate.banner.BannerData;
+import dev.matswuuu.wada.menu.donate.banner.SpecialBannerData;
 import lombok.Builder;
 import lombok.Value;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -25,8 +26,7 @@ public class DonateSettings {
     public static class DonateSettingsBuilder {
 
         public DonateSettingsBuilder banner(BannerData banner) {
-            banners(Collections.singletonList(banner));
-            return this;
+            return banners(Collections.singletonList(banner));
         }
 
     }

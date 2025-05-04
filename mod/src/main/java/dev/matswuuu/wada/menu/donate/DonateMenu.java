@@ -2,7 +2,13 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.donate.banner.BannerData;
+import dev.matswuuu.wada.menu.donate.banner.SpecialBannerData;
+import dev.matswuuu.wada.menu.donate.element.CurrencyLayout;
+import dev.matswuuu.wada.menu.donate.element.DonateElement;
 import dev.matswuuu.wada.menu.donate.element.SizedVerticalLayout;
+import dev.matswuuu.wada.menu.donate.element.TagLayout;
+import dev.matswuuu.wada.util.ImageUtil;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -12,14 +18,11 @@ import ru.cristalix.enginex.element.*;
 import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import ru.cristalix.enginex.event.element.SwitcherUpdateEvent;
 import ru.cristalix.enginex.util.ButtonColor;
-import ru.cristalix.enginex.util.LayoutPriority;
 import ru.cristalix.enginex.util.Relative;
 import ru.cristalix.enginex.util.color.C7xColor;
 import ru.cristalix.enginex.util.color.Palette;
 import ru.cristalix.enginex.util.math.V3;
 
-import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -27,7 +30,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     final DonateMenuManager donateMenuManager;
 
-    HorizontalLayout currencyLayout;
+    CurrencyLayout currencyLayout = new CurrencyLayout();
     Image bannerImage;
 
     public DonateMenu(MenuManager menuManager, DonateMenuManager donateMenuManager) {
@@ -48,8 +51,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
 
         val playerNameText = new Text(playerInfo.getDisplayName().getFormattedText());
-        currencyLayout = new HorizontalLayout()
-                .setSpacing(14);
         val layout = new VerticalLayout()
                 .setSpacing(8)
                 .addChild(playerNameText, currencyLayout);
@@ -68,44 +69,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         rootAddChild(header);
     }
 
-    private void updateCurrencies(BalanceData balanceData) {
-        currencyLayout.clearChildren();
-        for (val currency : balanceData.getCurrencies()) {
-            val text = new Text(currency.getEmoji() + " " + currency.getAmount())
-                    .setTooltip(currency.getTooltip());
-            currencyLayout.addChild(text);
-        }
-    }
-
-    private Flex getTagsLayout(List<TagData> tags) {
-        val layout = new Flex(LayoutPriority.HORIZONTAL, 258, 4);
-        for (val tagData : tags) {
-            val text = new Text(tagData.getValue());
-            val tagElement = new VerticalLayout()
-                    .setColor(Palette.RED)
-                    .setInset(8)
-                    .addChild(text);
-
-            val tooltip = tagData.getTooltip();
-            if (tooltip != null && !tooltip.isEmpty()) {
-                tagElement.setTooltip(tooltip);
-            }
-
-            layout.addChild(tagElement);
-        }
-        return layout;
-    }
-
     private void selectBanner(BannerData bannerData) {
-        val image = bannerData.getImage();
-        if (image.startsWith("http")) {
-            Enginex.getTextureManager().loadStaticTextureFromUrl(image, UUID.randomUUID().toString())
-                    .thenAccept(bannerImage::setTexture);
-        } else {
-            bannerImage.setTexture(image);
-        }
+        ImageUtil.setTexture(bannerImage, bannerData.getImage());
 
-        val tagsLayout = getTagsLayout(bannerData.getTags())
+        val tagsLayout = new TagLayout(bannerData.getTags())
                 .setId("tags-layout")
                 .setPos(new V3(14, 14));
         val old = bannerImage.getElementById("tags-layout");
@@ -138,7 +105,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private VerticalLayout getSpecialBanner(SpecialBannerData bannerData) {
-        val tagsLayout = getTagsLayout(bannerData.getTags())
+        val tagsLayout = new TagLayout(bannerData.getTags())
                 .setPos(new V3(14, -14))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
 
@@ -149,13 +116,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setOutlineColor(Palette.GRAY_28)
                 .setSize(new V3(350, 118))
                 .addChild(tagsLayout);
-        val image = bannerData.getImage();
-        if (image.startsWith("http")) {
-            Enginex.getTextureManager().loadStaticTextureFromUrl(image, UUID.randomUUID().toString())
-                    .thenAccept(bannerImage::setTexture);
-        } else {
-            bannerImage.setTexture(image);
-        }
+        ImageUtil.setTexture(bannerImage, bannerData.getImage());
 
         val text = new Text(bannerData.getDescription())
                 .setPos(new V3(14, 14));
@@ -251,23 +212,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
             itemsScroll.clearChildren();
             for (val itemData : items) {
-                val tagsLayout = getTagsLayout(itemData.getTags())
-                        .setPos(new V3(14, 14));
-
-                val itemImage = new Image(itemData.getImage())
-                        .setSize(new V3(96, 96))
-                        .setOriginAndAlign(Relative.CENTER);
-                val itemText = new Text(itemData.getName(), "\uE0FB " + itemData.getPrice())
-                        .setPos(new V3(14, -14))
-                        .setOriginAndAlign(Relative.BOTTOM_LEFT);
-                val itemElement = new CarvedRectangle()
-                        .setSize(new V3(222, 242))
-                        .setOutlineGradientColor(Palette.RED)
-                        .setOutlineGradientHeight(0.25)
-                        .setColor(Palette.BLACK.alpha(0.74))
-                        .setOutlineColor(Palette.GRAY_28)
-                        .addChild(tagsLayout, itemImage, itemText);
-                itemsScroll.addChild(itemElement);
+                itemsScroll.addChild(new DonateElement(itemData));
             }
         });
 
@@ -296,7 +241,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             setupBannerImage(settings);
             setupItems(settings);
 
-            updateCurrencies(donateMenuManager.getBalanceData());
+            currencyLayout.update(donateMenuManager.getBalanceData());
         }
     }
 

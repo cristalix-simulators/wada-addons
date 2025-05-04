@@ -1,15 +1,17 @@
 package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.AbstractModule;
+import dev.matswuuu.wada.menu.donate.banner.BannerData;
+import dev.matswuuu.wada.menu.donate.banner.SpecialBannerData;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.checkerframework.checker.units.qual.C;
 import ru.cristalix.enginex.Enginex;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateMenuManager extends AbstractModule {
@@ -44,44 +46,13 @@ public class DonateMenuManager extends AbstractModule {
                 .description("¨4a8cecПодписка “Король” \n\uE0FB 1450")
                 .tags(Arrays.asList(new TagData("Временное")))
                 .build();
-        val items = Arrays.asList(
-                DonateItemData.builder()
+        val items =
+                Collections.nCopies(50,                 DonateItemData.builder()
                         .price(123)
                         .image("")
                         .name("Подписка “Король”")
                         .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build(),
-                DonateItemData.builder()
-                        .price(123)
-                        .image("")
-                        .name("Подписка “Король”")
-                        .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build(),
-                DonateItemData.builder()
-                        .price(123)
-                        .image("")
-                        .name("Подписка “Король”")
-                        .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build(),
-                DonateItemData.builder()
-                        .price(123)
-                        .image("")
-                        .name("Подписка “Король”")
-                        .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build(),
-                DonateItemData.builder()
-                        .price(123)
-                        .image("")
-                        .name("Подписка “Король”")
-                        .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build(),
-                DonateItemData.builder()
-                        .price(123)
-                        .image("")
-                        .name("Подписка “Король”")
-                        .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build()
-        );
+                        .build());
         val categories = Arrays.asList(
                 DonateCategoryData.builder()
                         .name("Популярное")
