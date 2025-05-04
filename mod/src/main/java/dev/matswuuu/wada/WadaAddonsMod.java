@@ -1,6 +1,7 @@
 package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
+import dev.matswuuu.wada.menu.donate.DonateMenuManager;
 import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.Listener;
 import dev.xdark.clientapi.event.network.ServerConnect;
@@ -70,7 +71,7 @@ public class WadaAddonsMod extends JavaMod {
             label19:
             while (data.isReadable()) {
                 String name = data.readString();
-                Iterator var3 = this.modules.values().iterator();
+                Iterator<AbstractModule> var3 = this.modules.values().iterator();
 
                 AbstractModule module;
                 do {
@@ -78,7 +79,7 @@ public class WadaAddonsMod extends JavaMod {
                         continue label19;
                     }
 
-                    module = (AbstractModule) var3.next();
+                    module = var3.next();
                 } while (!module.getClass().getSimpleName().equals(name));
 
                 module.unload();
@@ -88,6 +89,7 @@ public class WadaAddonsMod extends JavaMod {
         });
         this.registerModule(MenuManager.class);
         this.registerModule(TopMenuManager.class);
+        this.registerModule(DonateMenuManager.class);
     }
 
     public <T extends AbstractModule> void registerModule(Class<T> clazz) {
@@ -100,6 +102,7 @@ public class WadaAddonsMod extends JavaMod {
         });
         module.setWada(this);
         module.init();
+        module.load();
     }
 
     private void unloadModules() {

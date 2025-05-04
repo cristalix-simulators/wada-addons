@@ -15,7 +15,7 @@ apply {
 
 ext {
     set("dev-outPath", "test/mods")
-    set("fileName", "${rootProject.name}-mod-bundle-${version}.jar")
+    set("fileName", "mod-bundle-${version}.jar")
 }
 
 sprukkitManagement {

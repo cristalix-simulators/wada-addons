@@ -43,7 +43,7 @@ import dev.matswuuu.wada.menu.top.element.PlayerBigTopElement;
 import dev.matswuuu.wada.menu.top.element.PlayerSimpleTopElement;
 import dev.matswuuu.wada.menu.top.modal.PlayerStatisticMenu;
 
-public class TopMenu extends AbstractMenu {
+public class TopMenu extends AbstractMenu<Container> {
    private final Map<UUID, GameProfile> cacheFakeGameProfile;
    private final Map<UUID, EntityPlayer> cacheFakeEntityPlayer;
    private final TopMenuManager topMenuManager;
@@ -62,7 +62,7 @@ public class TopMenu extends AbstractMenu {
    private String stringValue = "";
 
    public TopMenu(TopMenuManager topMenuManager, MenuManager menuManager) {
-      super(menuManager);
+      super(new Container(), menuManager);
       this.cacheFakeGameProfile = new ConcurrentHashMap<>();
       this.cacheFakeEntityPlayer = new ConcurrentHashMap<>();
       this.topMenuManager = topMenuManager;

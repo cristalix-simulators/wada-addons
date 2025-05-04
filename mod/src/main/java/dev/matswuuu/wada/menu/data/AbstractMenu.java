@@ -13,14 +13,14 @@ import ru.cristalix.i18n.I18n;
 import java.util.Deque;
 import java.util.UUID;
 
-public abstract class AbstractMenu extends GuiScreenResize<Container> {
+public abstract class AbstractMenu<T extends AbstractElement<T>> extends GuiScreenResize<T> {
 
     private final UUID menuId = UUID.randomUUID();
     private final MenuManager menuManager;
     private final Button backButton;
 
-    protected AbstractMenu(MenuManager menuManager) {
-        super(new Container());
+    protected AbstractMenu(T rootElement, MenuManager menuManager) {
+        super(rootElement);
         this.menuManager = menuManager;
         this.backButton = new Button();
         this.backButton.setText(I18n.of("general.back", "\ue40c "));
