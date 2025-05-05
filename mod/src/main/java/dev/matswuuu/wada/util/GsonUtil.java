@@ -1,26 +1,19 @@
 package dev.matswuuu.wada.util;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonIOException;
+import com.google.gson.*;
 import com.google.gson.stream.JsonWriter;
 import lombok.experimental.UtilityClass;
 
 import java.lang.reflect.Type;
-import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 @UtilityClass
-@SuppressWarnings("unchecked")
 public class GsonUtil {
 
-    public final byte[] PAYLOAD_EMPTY;
     private final GsonBuilder BUILDER;
     private Gson gson;
 
     static {
-        PAYLOAD_EMPTY = "{}".getBytes(StandardCharsets.US_ASCII);
         BUILDER = new GsonBuilder();
         bake();
     }
@@ -81,19 +74,19 @@ public class GsonUtil {
     }
 
     public static <T> T fromJson(String json, Class<T> classOfT) throws JsonSyntaxException {
-        return (T) gson.fromJson(json, classOfT);
+        return gson.fromJson(json, classOfT);
     }
 
     public static <T> T fromJson(String json, Type typeOfT) throws JsonSyntaxException {
-        return (T) gson.fromJson(json, typeOfT);
+        return gson.fromJson(json, typeOfT);
     }
 
     public static <T> T fromJson(JsonElement json, Class<T> classOfT) throws JsonSyntaxException {
-        return (T) gson.fromJson(json, classOfT);
+        return gson.fromJson(json, classOfT);
     }
 
     public static <T> T fromJson(JsonElement json, Type typeOfT) throws JsonSyntaxException {
-        return (T) gson.fromJson(json, typeOfT);
+        return gson.fromJson(json, typeOfT);
     }
 
 }

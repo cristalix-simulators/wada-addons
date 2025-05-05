@@ -19,31 +19,31 @@ public class DonateItemData {
     String name;
     int price;
     ItemAmount amount;
-    @Builder.Default
-    Set<Option> options = EnumSet.noneOf(Option.class);
+//    @Builder.Default
+//    Set<Option> options = EnumSet.noneOf(Option.class);
+//
+//    public enum Option {
+//        GIFT
+//    }
 
-    public enum Option {
-        GIFT
-    }
-
-    public static class DonateItemDataBuilder {
-
-        public DonateItemDataBuilder amount(int amount) {
-            return amount(Collections.singletonList(amount));
-        }
-
-        public DonateItemDataBuilder amount(List<Integer> amounts) {
-            return amount(new ItemAmount.DropDown(amounts));
-        }
-
-        public DonateItemDataBuilder amount(int minAmount, int maxAmount) {
-            return amount(new ItemAmount.Input(minAmount, maxAmount));
-        }
-
-        public DonateItemDataBuilder options(Option... options) {
-            return options(Arrays.stream(options).collect(Collectors.toSet()));
-        }
-
-    }
+//    public static class DonateItemDataBuilder {
+//
+//        public DonateItemDataBuilder amount(int amount) {
+//            return amount(Collections.singletonList(amount));
+//        }
+//
+//        public DonateItemDataBuilder amount(List<Integer> amounts) {
+//            return amount(new ItemAmount.DropDown(amounts));
+//        }
+//
+//        public DonateItemDataBuilder amount(int minAmount, int maxAmount) {
+//            return amount(new ItemAmount.Input(minAmount, maxAmount));
+//        }
+//
+//        public DonateItemDataBuilder options(Option... options) {
+//            return options(Arrays.stream(options).collect(Collectors.toSet()));
+//        }
+//
+//    }
 
 }

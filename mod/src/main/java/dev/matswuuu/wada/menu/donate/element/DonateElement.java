@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.element;
 
 import dev.matswuuu.wada.menu.donate.DonateItemData;
+import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.util.ImageUtil;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -14,6 +15,7 @@ import ru.cristalix.enginex.animation.simple.SimpleAnimationBuilder;
 import ru.cristalix.enginex.element.*;
 import ru.cristalix.enginex.event.HoverEvent;
 import ru.cristalix.enginex.event.element.ScrollViewLayoutElementHiddenEvent;
+import ru.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import ru.cristalix.enginex.event.tick.PostRenderEvent;
 import ru.cristalix.enginex.util.Parent;
 import ru.cristalix.enginex.util.Relative;
@@ -24,12 +26,17 @@ import ru.cristalix.enginex.util.math.V3;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DonateElement extends Mask {
 
+    DonateMenu donateMenu;
+    DonateItemData itemData;
     Text itemText;
 
     @NonFinal
     boolean loadElement;
 
-    public DonateElement(DonateItemData itemData) {
+    public DonateElement(DonateMenu donateMenu, DonateItemData itemData) {
+        this.donateMenu = donateMenu;
+        this.itemData = itemData;
+
         val tagsLayout = new TagLayout(itemData.getTags())
                 .setPos(new V3(14, 14));
         val itemImage = new Image()
@@ -52,6 +59,10 @@ public class DonateElement extends Mask {
     }
 
     private void registerEvents() {
+        registerEvent(MouseLeftReleaseEvent.class, event -> {
+            donateMenu.getBuyItemModal().open(
+                    itemData, donateMenu.getDonateMenuManager().getBalanceData());
+        });
         registerEvent(PostRenderEvent.class, event -> {
             if (!loadElement) {
                 loadElement = true;

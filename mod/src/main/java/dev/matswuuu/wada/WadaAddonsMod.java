@@ -20,6 +20,7 @@ import java.util.Map;
 
 @Getter
 @Setter
+@SuppressWarnings("deprecation")
 public class WadaAddonsMod extends JavaMod {
 
     private final Map<Class<? extends AbstractModule>, AbstractModule> modules = new HashMap<>();

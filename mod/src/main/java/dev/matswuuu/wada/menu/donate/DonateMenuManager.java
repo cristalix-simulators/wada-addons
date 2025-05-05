@@ -31,11 +31,8 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
-                GlobalSerializers
             }
         });
-
-
 
 
         Enginex.registerEvent(ChatSend.class, event -> {

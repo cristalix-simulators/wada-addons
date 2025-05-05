@@ -109,9 +109,9 @@ public class TopMenu extends AbstractMenu<Container> {
          .setColor(Palette.WHITE_0)
          .addChild(new AbstractElement[]{position, nickname, this.valueElement});
       Container top = new Container().setSize(new V3(540.0, 610.0)).setOriginAndAlign(Relative.BOTTOM_RIGHT).addChild(new AbstractElement[]{this.topInfoPanel});
-      this.topList = (VerticalScrollView<VerticalLayout>)((VerticalScrollView)((VerticalScrollView)new VerticalScrollView()
+      this.topList = (VerticalScrollView<VerticalLayout>)((VerticalScrollView) new VerticalScrollView()
                .setSize(new V3(526.0, 492.0))
-               .setPos(new V3(-14.0, -80.0)))
+               .setPos(new V3(-14.0, -80.0))
             .setOriginAndAlign(Relative.BOTTOM_RIGHT))
          .setColor(Palette.BLUE);
       this.topList.getBar().setColor(Palette.BACKGROUND_COLOR);

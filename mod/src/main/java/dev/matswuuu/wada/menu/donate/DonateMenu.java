@@ -8,8 +8,10 @@ import dev.matswuuu.wada.menu.donate.element.CurrencyLayout;
 import dev.matswuuu.wada.menu.donate.element.DonateElement;
 import dev.matswuuu.wada.menu.donate.element.SizedVerticalLayout;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
+import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.util.ImageUtil;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import lombok.var;
@@ -28,7 +30,10 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
+    @Getter
     final DonateMenuManager donateMenuManager;
+    @Getter
+    final BuyItemModal buyItemModal = new BuyItemModal(this);
 
     CurrencyLayout currencyLayout = new CurrencyLayout();
     Image bannerImage;
@@ -212,7 +217,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
             itemsScroll.clearChildren();
             for (val itemData : items) {
-                itemsScroll.addChild(new DonateElement(itemData));
+                itemsScroll.addChild(new DonateElement(this, itemData));
             }
         });
 

@@ -10,11 +10,11 @@ public class WadaChannel {
 
     private final Set<String> CHANNELS = new HashSet<>();
 
-    public final String SETTINGS_DONATE_MENU = "menu:donate:settings";
-    public final String OPEN_DONATE_MENU = "menu:donate:open";
+    public final String SETTINGS_DONATE_MENU = register("menu:donate:settings");
+    public final String OPEN_DONATE_MENU = register("menu:donate:open");
 
     public String register(String channel) {
-        assert !CHANNELS.contains(channel);
+        assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;
         CHANNELS.add(channel);
         return channel;
     }
