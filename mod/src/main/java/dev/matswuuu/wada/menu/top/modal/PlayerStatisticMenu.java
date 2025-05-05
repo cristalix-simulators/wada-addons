@@ -73,9 +73,9 @@ public class PlayerStatisticMenu extends GuiModal {
                 .setPos(new V3(14.0, -14.0))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(new AbstractElement[]{this.infoTop});
-        this.topList = (VerticalScrollView<VerticalLayout>) ((VerticalScrollView) new VerticalScrollView()
+        this.topList = new VerticalScrollView<VerticalLayout>()
                 .setSize(new V3(SIZE_X - 38.0, SIZE_Y - 58.0))
-                .setOriginAndAlign(Relative.TOP_LEFT))
+                .setOriginAndAlign(Relative.TOP_LEFT)
                 .setColor(Palette.BLUE);
         this.topList.getBar().setColor(Palette.GREY_DARK);
         this.topList.getHandle().setColor(Palette.GREY_MIDDLE);

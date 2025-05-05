@@ -4,7 +4,6 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Builder
 @Value
@@ -16,34 +15,37 @@ public class DonateItemData {
      * URL или ResourceLocation
      */
     String image;
+    String key;
     String name;
+    String description;
     int price;
     ItemAmount amount;
-//    @Builder.Default
-//    Set<Option> options = EnumSet.noneOf(Option.class);
-//
-//    public enum Option {
-//        GIFT
-//    }
+    /**
+     * Если true - будет кнопка "Подарить", при нажатии которой
+     * откроется модальное окно с выбором игрока
+     * Если false - кнопки не будет
+     */
+    boolean gift;
 
-//    public static class DonateItemDataBuilder {
-//
-//        public DonateItemDataBuilder amount(int amount) {
-//            return amount(Collections.singletonList(amount));
-//        }
-//
-//        public DonateItemDataBuilder amount(List<Integer> amounts) {
-//            return amount(new ItemAmount.DropDown(amounts));
-//        }
-//
-//        public DonateItemDataBuilder amount(int minAmount, int maxAmount) {
-//            return amount(new ItemAmount.Input(minAmount, maxAmount));
-//        }
-//
-//        public DonateItemDataBuilder options(Option... options) {
-//            return options(Arrays.stream(options).collect(Collectors.toSet()));
-//        }
-//
-//    }
+    public static class DonateItemDataBuilder {
+
+        public DonateItemDataBuilder amount(ItemAmount amount) {
+            this.amount = amount;
+            return this;
+        }
+
+        public DonateItemDataBuilder amount(int amount) {
+            return amount(Collections.singletonList(amount));
+        }
+
+        public DonateItemDataBuilder amount(List<Integer> amounts) {
+            return amount(new ItemAmount.DropDown(amounts));
+        }
+
+        public DonateItemDataBuilder amount(int minAmount, int maxAmount) {
+            return amount(new ItemAmount.Input(minAmount, maxAmount));
+        }
+
+    }
 
 }

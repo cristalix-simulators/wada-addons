@@ -57,13 +57,15 @@ public class DonateMenuManager extends AbstractModule {
                 .description("¨4a8cecПодписка “Король” \n\uE0FB 1450")
                 .tags(Arrays.asList(new TagData("Временное")))
                 .build();
-        val items =
-                Collections.nCopies(50,                 DonateItemData.builder()
+        val items = Collections.nCopies(50,
+                DonateItemData.builder()
                         .price(123)
                         .image("")
                         .name("Подписка “Король”")
                         .tags(Arrays.asList(new TagData("\uE3F8")))
-                        .build());
+                        .amount(new ItemAmount.DropDown(Arrays.asList(123, 123, 456)))
+                        .build()
+        );
         val categories = Arrays.asList(
                 DonateCategoryData.builder()
                         .name("Популярное")

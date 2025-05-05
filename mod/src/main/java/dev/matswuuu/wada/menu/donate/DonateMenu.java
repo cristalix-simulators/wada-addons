@@ -42,6 +42,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         super(new VerticalLayout(14), menuManager);
         this.donateMenuManager = donateMenuManager;
 
+        addModal(buyItemModal);
         setModalAlpha(0.62);
         setUseVanillaBackgroundFormat(true);
         setHasImageBackground(true);
