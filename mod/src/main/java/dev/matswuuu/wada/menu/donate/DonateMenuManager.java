@@ -1,9 +1,13 @@
 package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.AbstractModule;
+import dev.matswuuu.wada.AddonsProtocolVersion;
+import dev.matswuuu.wada.ProtocolVersion;
+import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.banner.BannerData;
 import dev.matswuuu.wada.menu.donate.banner.SpecialBannerData;
 import dev.xdark.clientapi.event.chat.ChatSend;
+import dev.xdark.feder.GlobalSerializers;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -24,6 +28,16 @@ public class DonateMenuManager extends AbstractModule {
 
     @Override
     public void init() {
+        registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
+                GlobalSerializers
+            }
+        });
+
+
+
+
         Enginex.registerEvent(ChatSend.class, event -> {
             donateMenu.openMenu();
         });
