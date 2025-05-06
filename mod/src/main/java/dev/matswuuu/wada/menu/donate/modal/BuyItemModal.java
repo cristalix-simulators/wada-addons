@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
+import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.BalanceData;
 import dev.matswuuu.wada.menu.donate.DonateItemData;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
@@ -12,9 +13,12 @@ import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
+import ru.cristalix.enginex.Enginex;
 import ru.cristalix.enginex.element.*;
+import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import ru.cristalix.enginex.event.element.DropDownListSelectEvent;
 import ru.cristalix.enginex.util.ButtonColor;
+import ru.cristalix.enginex.util.ModTransfer;
 import ru.cristalix.enginex.util.Relative;
 import ru.cristalix.enginex.util.color.Palette;
 import ru.cristalix.enginex.util.math.V3;
@@ -25,12 +29,14 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BuyItemModal extends GuiModal {
 
+    DonateMenu donateMenu;
     VerticalLayout root;
 
     @NonFinal
     int selectedAmount;
 
     public BuyItemModal(DonateMenu donateMenu) {
+        this.donateMenu = donateMenu;
         root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -47,6 +53,9 @@ public class BuyItemModal extends GuiModal {
                 root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress))
                         .setAlpha(1 - progress)
         );
+    }
+
+    private int getTotalPrice(DonateItemData itemData, BalanceData balanceData) {
     }
 
     private Container getHeader(BalanceData balanceData) {
@@ -116,8 +125,19 @@ public class BuyItemModal extends GuiModal {
     private VerticalLayout getRightBlock(DonateItemData itemData) {
         val topUpButton = new Button("\uE0E9 Пополнить")
                 .setButtonColor(ButtonColor.BLUE);
+        topUpButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            val playerName = Enginex.getPlayer().getName();
+            Enginex.getClientApi().cristalixApi().openPayment(playerName, );
+        });
         val buyButton = new Button("\uE111 Купить")
                 .setButtonColor(ButtonColor.PURPLE);
+        buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            val sendData = new ModTransfer()
+                    .writeString(itemData.getKey())
+                    .writeInt(selectedAmount);
+            val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
+            channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
+        });
         val giftButton = new Button("\uE3EB Подарить")
                 .setButtonColor(ButtonColor.BLUE);
 

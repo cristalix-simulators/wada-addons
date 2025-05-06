@@ -12,7 +12,7 @@ apply {
     plugin("gg.cristalix.bundler")
     plugin("dev.matswuuu.sprukkit.sprukkit-management")
 }
-
+    
 ext {
     set("dev-outPath", "test/mods")
     set("fileName", "mod-bundle-${version}.jar")

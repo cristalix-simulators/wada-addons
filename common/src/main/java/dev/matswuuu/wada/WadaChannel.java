@@ -12,6 +12,7 @@ public class WadaChannel {
 
     public final String SETTINGS_DONATE_MENU = register("menu:donate:settings");
     public final String OPEN_DONATE_MENU = register("menu:donate:open");
+    public final String BUY_DONATE_MENU = register("menu:donate:buy");
 
     public String register(String channel) {
         assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;
