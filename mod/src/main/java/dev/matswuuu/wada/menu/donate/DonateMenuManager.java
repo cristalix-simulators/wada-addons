@@ -1,0 +1,159 @@
+package dev.matswuuu.wada.menu.donate;
+
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import dev.matswuuu.wada.AbstractModule;
+import dev.matswuuu.wada.AddonsProtocolVersion;
+import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
+import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.ContentItem;
+import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
+import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
+import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
+import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import dev.matswuuu.wada.util.GsonUtil;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import ru.cristalix.enginex.Enginex;
+import ru.cristalix.enginex.element.AbstractButton;
+import ru.cristalix.enginex.util.color.Color;
+import ru.cristalix.enginex.util.sound.SoundPlayer;
+
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class DonateMenuManager extends AbstractModule {
+
+    DonateMenu donateMenu;
+    @Getter
+    DonateSettings donateSettings;
+    @Getter
+    BalanceData balanceData;
+
+    @Override
+    public void init() {
+        GsonUtil.configure(gsonBuilder -> {
+            gsonBuilder.registerTypeAdapter(ItemPrice.class, (JsonDeserializer<ItemPrice>) (jsonElement, type, context) -> {
+                val jsonObject = jsonElement.getAsJsonObject();
+                val classType = jsonObject.get("type").getAsInt();
+                val jsonPrice = jsonObject.get("price");
+                if (classType == StaticItemPrice.TYPE) {
+                    val price = new StaticItemPrice();
+                    for (val e : jsonPrice.getAsJsonObject().entrySet()) {
+                        val currency = e.getKey();
+                        val itemPrice = e.getValue().getAsInt();
+                        price.addPrice(currency, itemPrice);
+                    }
+                    return price;
+                } else if (classType == DynamicItemPrice.TYPE) {
+                    val price = new DynamicItemPrice();
+                    for (val e : jsonPrice.getAsJsonObject().entrySet()) {
+                        val currency = e.getKey();
+                        for (val e2 : e.getValue().getAsJsonObject().entrySet()) {
+                            val amount = Integer.parseInt(e2.getKey());
+                            val itemPrice = e2.getValue().getAsInt();
+                            price.addPrice(currency, amount, itemPrice);
+                        }
+                    }
+                    return price;
+                }
+
+                throw new IllegalArgumentException("Unknown class type: " + classType);
+            });
+            gsonBuilder.registerTypeAdapter(ItemAmount.class, (JsonDeserializer<ItemAmount>) (jsonElement, type, context) -> {
+                val jsonObject = jsonElement.getAsJsonObject();
+                if (jsonObject.has("amounts")) {
+                    val amounts = jsonObject.get("amounts").getAsJsonArray().asList().stream()
+                            .map(JsonElement::getAsInt)
+                            .collect(Collectors.toList());
+                    return new DropDownItemAmount(amounts);
+                } else {
+                    val min = jsonObject.get("min").getAsInt();
+                    val max = jsonObject.get("max").getAsInt();
+                    return new InputItemAmount(min, max);
+                }
+            });
+        });
+
+        registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
+                val json = data.readString();
+                val settings = GsonUtil.fromJson(json, DonateSettings.class);
+                setDonateSettings(settings);
+            }
+        });
+        registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
+                donateMenu.open();
+            }
+        });
+        registerChannel(WadaChannel.BALANCE_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.BALANCE_DONATE_MENU) {
+                val json = data.readString();
+                this.balanceData = GsonUtil.fromJson(json, BalanceData.class);
+                Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
+            }
+        });
+        registerChannel(WadaChannel.ITEM_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.ITEM_DONATE_MENU) {
+                val content = data.readCollection(ArrayList::new, receivedData -> {
+                    val itemStack = receivedData.readItem();
+                    val gradientOutlineColor = new Color(receivedData.readInt());
+                    return new ContentItem(itemStack, gradientOutlineColor);
+                });
+                val modal = donateMenu.getBuyItemModal();
+                modal.setContent(content);
+            }
+        });
+        registerChannel(WadaChannel.RESULT_BUY_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.RESULT_BUY) {
+                val success = data.readInt() == 0;
+                if (success) {
+                    SoundPlayer.play(DonateMenu.SUCCESS);
+                    val modal = donateMenu.getBuyItemModal();
+                    modal.getElementById("buy-topUp-button", AbstractButton.class).setActive(true);
+                } else {
+                }
+            }
+        });
+        registerChannel(WadaChannel.RESULT_PROMO_CODE, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.RESULT_PROMO_CODE) {
+                val success = data.readInt() == 0;
+                if (success) {
+                    // todo: play sound
+                } else {
+                    donateMenu.getPromoCodeModal().getInput().playFailAnimation();
+                }
+            }
+        });
+    }
+
+    private void setDonateSettings(DonateSettings donateSettings) {
+        this.donateSettings = donateSettings;
+        donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
+        balanceData = new BalanceData();
+    }
+
+    @Override
+    public void load() {
+    }
+
+    @Override
+    public void unload() {
+        donateMenu = null;
+    }
+
+}

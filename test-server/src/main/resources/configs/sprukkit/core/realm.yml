@@ -1,0 +1,11 @@
+sprukkit:
+  core:
+    realm:
+      id:
+        type: "${REALM_TYPE}"
+        id: "${REALM_ID}"
+      status: "WAITING_FOR_PLAYERS"
+      readableName: "Wada Addons"
+      groupName: "Wada Addons"
+      maxPlayers: 125
+      extraSlots: 15

@@ -1,0 +1,5 @@
+name: "Wada-Addons"
+main: "dev.matswuuu.wada.WadaAddonsPlugin"
+version: ""
+api-version: "1.12.2"
+author: "matswuuu"

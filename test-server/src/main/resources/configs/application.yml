@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: "wada-addons"
+server:
+  port: "${SPRING_PORT}"
