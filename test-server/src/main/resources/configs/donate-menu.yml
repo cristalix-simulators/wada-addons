@@ -1,3 +1,7 @@
+beeswarm:
+  version: "2.0.2"
+  donate:
+    discount: 0.05
 sprukkit:
   wada:
     menu:
@@ -14,7 +18,7 @@ sprukkit:
                   image: "https://storage.c7x.dev/matswuuu/beeswarm/v${beeswarm.version}/resources/textures/donate/honey_speed.png"
                   name: "beeswarm.item.honey_speed.localized-name"
                   description: "beeswarm.donate.item.honey-speed.description"
-                  discount: "${beeswarm.global-discount}:0"
+                  discount: "${beeswarm.donate.discount:0}"
                   price:
                     type: "dynamic"
                     price:
@@ -28,7 +32,7 @@ sprukkit:
                   image: "https://storage.c7x.dev/matswuuu/beeswarm/v${beeswarm.version}/resources/textures/donate/double_pollen.png"
                   name: "beeswarm.item.double_pollen.localized-name"
                   description: "beeswarm.donate.item.double-pollen.description"
-                  discount: "${beeswarm.global-discount}:0"
+                  discount: "${beeswarm.donate.discount:0}"
                   price:
                     type: "dynamic"
                     price:

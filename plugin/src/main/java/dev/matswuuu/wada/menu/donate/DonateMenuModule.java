@@ -33,19 +33,17 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     /**
      * key - ID игрока
      * value - открытое меню
      */
-    Map<UUID, DonateSettings> openSettings = new HashMap<>();
-    IAddonsMenuManager menuManager;
+    final Map<UUID, DonateSettings> openSettings = new HashMap<>();
+    final IAddonsMenuManager menuManager;
 
-    @NonFinal
     DonateSettings donateSettings;
-    @NonFinal
     Function<UUID, CompletableFuture<BalanceData>> balanceProvider;
 
     public DonateMenuModule(IAddonsMenuManager menuManager) {

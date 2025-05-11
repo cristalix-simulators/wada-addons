@@ -1,10 +1,10 @@
 package dev.matswuuu.wada.menu.donate.data;
 
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
-import lombok.extern.jackson.Jacksonized;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,6 +25,18 @@ public class DonateSettings {
     @NonNull
     List<SpecialItemData> special = new ArrayList<>();
     boolean promoCode;
+    /**
+     * Скидка от 0 до 1. Работает на предмете, если у
+     * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
+     */
+    double discount;
+
+    private void applyGlobalDiscount() {
+        categories.stream()
+                .flatMap(category -> category.getItems().stream())
+                .filter(item -> item.getDiscount() == 0)
+                .forEach(item -> item.setDiscount(discount));
+    }
 
     public DonateSettings setCurrencies(List<Currency> currencies) {
         this.currencies = currencies;
@@ -46,6 +58,7 @@ public class DonateSettings {
 
     public DonateSettings setCategories(List<DonateCategoryData> categories) {
         this.categories = categories;
+        applyGlobalDiscount();
         return this;
     }
 
@@ -60,6 +73,12 @@ public class DonateSettings {
 
     public DonateSettings setSpecial(SpecialItemData... special) {
         return setSpecial(Arrays.asList(special));
+    }
+
+    public DonateSettings setDiscount(double discount) {
+        this.discount = discount;
+        applyGlobalDiscount();
+        return this;
     }
 
 }
