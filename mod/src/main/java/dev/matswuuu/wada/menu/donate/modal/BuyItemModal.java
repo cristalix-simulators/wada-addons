@@ -1,39 +1,59 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.WadaChannel;
-import dev.matswuuu.wada.menu.donate.BalanceData;
-import dev.matswuuu.wada.menu.donate.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
-import dev.matswuuu.wada.menu.donate.ItemAmount;
-import dev.matswuuu.wada.menu.donate.element.CurrencyLayout;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
+import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.menu.donate.data.ContentItem;
+import dev.matswuuu.wada.menu.donate.element.AmountInput;
+import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
+import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
-import dev.matswuuu.wada.util.ElementUtil;
 import dev.matswuuu.wada.util.ImageUtil;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.val;
+import lombok.var;
 import ru.cristalix.enginex.Enginex;
+import ru.cristalix.enginex.animation.Animation;
 import ru.cristalix.enginex.element.*;
 import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import ru.cristalix.enginex.event.element.DropDownListSelectEvent;
+import ru.cristalix.enginex.event.element.InputTextUpdateEvent;
+import ru.cristalix.enginex.event.element.LayoutRescaleEvent;
 import ru.cristalix.enginex.util.ButtonColor;
 import ru.cristalix.enginex.util.ModTransfer;
 import ru.cristalix.enginex.util.Relative;
 import ru.cristalix.enginex.util.color.Palette;
 import ru.cristalix.enginex.util.math.V3;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuyItemModal extends GuiModal {
 
-    DonateMenu donateMenu;
-    VerticalLayout root;
+    final DonateMenu donateMenu;
+    @Getter
+    final VerticalLayout root;
+    final Text loadingText;
 
-    @NonFinal
+    VerticalLayout leftBlock;
+    VerticalLayout rightBlock;
+    Text itemPriceText;
+    Container itemNameTextContainer;
+    Container imageContainer;
+    Text descriptionText;
+    VerticalScrollView<?> descriptionScroll;
+
+    DonateItemData itemData;
     int selectedAmount;
+    String selectedCurrency;
 
     public BuyItemModal(DonateMenu donateMenu) {
         this.donateMenu = donateMenu;
@@ -41,132 +61,366 @@ public class BuyItemModal extends GuiModal {
                 .setInset(14)
                 .setSpacing(14)
                 .setOriginAndAlign(Relative.CENTER)
-                .setColor(Palette.BACKGROUND_COLOR);
+                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
         addChild(root);
 
+        loadingText = new Text("Загрузка товара", "")
+                .setScale(1.36)
+                .setOriginAndAlign(Relative.CENTER);
+        addChild(loadingText);
+
         setCloseOnEsc(true);
-        setOpenAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress))
-                        .setAlpha(progress)
-        );
-        setCloseAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress))
-                        .setAlpha(1 - progress)
-        );
+        setOpenAnimation(0.26, (element, progress) -> {
+            donateMenu.setModalBlur((float) (progress * 4));
+        });
+        setCloseAnimation(0.26, (element, progress) -> {
+            root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress));
+            donateMenu.setModalBlur((float) ((1 - progress) * 4));
+        });
     }
 
-    private int getTotalPrice(DonateItemData itemData, BalanceData balanceData) {
+    private int getPrice() {
+        val priceMap = itemData.getPrice().getPrice(selectedAmount);
+        val originalPrice = priceMap.get(selectedCurrency);
+        val discount = itemData.getDiscount();
+        return (int) (originalPrice * (1 - discount));
+    }
+
+    private void setSelectedAmount(int selectedAmount) {
+        this.selectedAmount = selectedAmount;
+        val donateSettings = donateMenu.getDonateSettings();
+        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+
+        val texts = new ArrayList<String>();
+        texts.add(itemData.getName());
+        for (val currencyKey : itemData.getPrice().getCurrencies()) {
+            val priceText = ItemPriceText.format(itemData, donateSettings, balanceData, currencyKey, selectedAmount);
+            texts.add(priceText);
+        }
+
+        itemPriceText.setValue(texts);
+        itemNameTextContainer.setSize(new V3(234, itemPriceText.getSize().getY()));
+
+        updateSize();
     }
 
     private Container getHeader(BalanceData balanceData) {
-        val text = new Text("Приобретение товара");
-
-        val currencyLayout = new CurrencyLayout();
+        val titleText = new Text("Приобретение товара");
+        val currencyLayout = new BalanceLayout(donateMenu);
         currencyLayout.setOriginAndAlign(Relative.TOP_RIGHT);
         currencyLayout.update(balanceData);
-
         return new Container()
-                .setSize(new V3(812, 16))
-                .addChild(text, currencyLayout);
+                .setSizeY(16)
+                .addChild(titleText, currencyLayout);
     }
 
-    private AbstractElement<?> getAmountElement(DonateItemData itemData) {
+    private AbstractElement<?> getAmountElement() {
         val amount = itemData.getAmount();
-        val amountType = amount.getClass();
+        if (amount.isSingle()) return null;
 
-        if (amountType == ItemAmount.DropDown.class) {
-            val amounts = ((ItemAmount.DropDown) amount).getAmounts();
+        if (amount instanceof DropDownItemAmount) {
+            val amounts = ((DropDownItemAmount) amount).getAmounts();
             if (amounts.size() == 1) return new Container();
 
             val names = amounts.stream().map(String::valueOf).collect(Collectors.toList());
-            val dropDownList = new DropDownList(names);
+            val dropDownList = new DropDownList(names)
+                    .setColor(Palette.GREY_DARK)
+                    .setSize(new V3(234, 38));
             dropDownList.registerEvent(DropDownListSelectEvent.class, event -> {
                 val index = event.getIndex();
-                selectedAmount = amounts.get(index);
+                setSelectedAmount(amounts.get(index));
             });
             return dropDownList;
-        } else if (amountType == ItemAmount.Input.class) {
-
-            return new Input();
+        } else if (amount instanceof InputItemAmount) {
+            val input = (InputItemAmount) amount;
+            val element = new AmountInput(input.getMin(), input.getMax());
+            element.registerEvent(InputTextUpdateEvent.class, event ->
+                    setSelectedAmount(element.getAmount())
+            );
+            return element;
         }
 
-        throw new IllegalArgumentException("Unknown amount class: " + amountType);
+        throw new IllegalArgumentException("Unknown amount class: " + amount.getClass());
     }
 
-    private CarvedRectangle getLeftBlock(DonateItemData itemData) {
-        val tagLayout = new TagLayout(itemData.getTags())
-                .setPos(new V3(14, 14));
+    private VerticalLayout getLeftBlock() {
+        val tagLayout = new TagLayout(itemData.getTags(), 234);
 
-        val imagePosY = tagLayout.getPos().getY() + tagLayout.getSize().getY() + 14;
         val itemImage = new Image()
                 .setSize(new V3(128, 128))
-                .setPos(new V3(0, imagePosY))
-                .setOriginAndAlign(Relative.TOP);
+                .setOriginAndAlign(Relative.CENTER);
         ImageUtil.setTexture(itemImage, itemData.getImage());
+        imageContainer = new Container()
+                .setSize(new V3(128, 128))
+                .addChild(itemImage);
 
-        val textPosY = imagePosY + itemImage.getSize().getY() + 24;
-        val text = new Text(itemData.getName(), "\uE0FB " + itemData.getPrice())
-                .setPos(new V3(14, textPosY))
+        itemPriceText = new Text()
+                .setAutoSkip(234)
                 .setOriginAndAlign(Relative.TOP_LEFT);
-        val amountElement = getAmountElement(itemData);
-        amountElement.setSize(new V3(234, 38))
-                .setPos(new V3(14, textPosY + text.getSize().getY() + 14));
+        itemNameTextContainer = new Container()
+                .addChild(itemPriceText);
 
-        val itemBlock = new CarvedRectangle()
-                .setColor(Palette.BACKGROUND_COLOR)
-                .setOutlineGradientColor(Palette.RED)
+        val leftBlock = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setOutlineGradientColor(itemData.getRarityColor())
                 .setOutlineGradientHeight(0.4)
-                .addChild(tagLayout, itemImage, text, amountElement); // todo: apply color
-        val size = ElementUtil.calculateSize(itemBlock, new V3(14, 14), 14);
-        itemBlock.setSize(size);
-        return itemBlock;
+                .setOriginAndAlign(Relative.TOP)
+                .addChild(tagLayout, imageContainer, itemNameTextContainer);
+        val amountElement = getAmountElement();
+        if (amountElement != null) {
+            leftBlock.addChild(amountElement);
+        }
+
+        return leftBlock;
     }
 
-    private VerticalLayout getRightBlock(DonateItemData itemData) {
-        val topUpButton = new Button("\uE0E9 Пополнить")
-                .setButtonColor(ButtonColor.BLUE);
-        topUpButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val playerName = Enginex.getPlayer().getName();
-            Enginex.getClientApi().cristalixApi().openPayment(playerName, );
-        });
-        val buyButton = new Button("\uE111 Купить")
-                .setButtonColor(ButtonColor.PURPLE);
-        buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val sendData = new ModTransfer()
-                    .writeString(itemData.getKey())
-                    .writeInt(selectedAmount);
-            val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
-            channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
-        });
-        val giftButton = new Button("\uE3EB Подарить")
-                .setButtonColor(ButtonColor.BLUE);
+    private VerticalLayout getDescriptionLayout() {
+        val titleText = new Text("§7Описание");
+        val line = new Rectangle()
+                .setColor(Palette.GREY_DARK)
+                .setSize(new V3(514, 2))
+                .setPos(new V3(0, -2));
+        descriptionText = new Text(itemData.getDescription())
+                .setAutoSkip(514);
+        descriptionScroll = new VerticalScrollView<>()
+                .setDisableBarOnInactive(true)
+                .setSize(new V3(510, descriptionText.getSize().getY()))
+                .addChild(descriptionText);
+        descriptionScroll.getHandle()
+                .setColor(Palette.GREY_62);
+        descriptionScroll.getBar()
+                .setColor(Palette.GREY_DARK_62);
 
-        val buttons = Arrays.asList(topUpButton, buyButton);
-        if (itemData.isGift()) buttons.add(giftButton);
+        return new VerticalLayout()
+                .setInset(14)
+                .setSpacing(8)
+                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .addChild(titleText, line, descriptionScroll);
+    }
 
+    private void updateButtons() {
+        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+        val buttonsLayout = getElementById("buttons-layout");
+        val buyButton = getElementById("buy-topUp-button", AbstractButton.class);
+        val giftButton = getElementById("gift-button", AbstractButton.class);
+        val price = getPrice();
+
+        giftButton.setEnabled(itemData.getGift().contains(selectedCurrency));
+
+        if (balanceData.getBalance(selectedCurrency) >= price) {
+            giftButton.setActive(true);
+            buyButton.setButtonColor(ButtonColor.BLUE)
+                    .setText("\uE111 Купить")
+                    .setActive(true);
+        } else if (selectedCurrency.equals("donate")) {
+            giftButton.setActive(false);
+            buyButton.setButtonColor(ButtonColor.PURPLE)
+                    .setText("\uE0E9 Пополнить")
+                    .setActive(true);
+        } else {
+            giftButton.setActive(false);
+            buyButton.setButtonColor(ButtonColor.RED)
+                    .setText("\uE312 Нет средств")
+                    .setActive(false);
+        }
+
+        val currenciesKey = itemData.getPrice().getCurrencies();
+        val maxX = currenciesKey.size() == 1 ? 514D : 424D;
+
+        val buttons = buttonsLayout.getChildren().stream()
+                .filter(child -> child instanceof AbstractButton<?>)
+                .filter(AbstractElement::isEnabled)
+                .collect(Collectors.toList());
         val buttonsAmount = buttons.size();
-        val buttonSize = new V3((514D - (buttonsAmount - 1) * 14) / buttonsAmount, 38);
+        val buttonSize = new V3((maxX - (buttonsAmount - 1) * 14) / buttonsAmount, 38);
         for (val button : buttons) {
             button.setSize(buttonSize);
         }
-        val buttonLayout = new HorizontalLayout()
-                .setInset(14)
-                .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR)
-                .addChild(buttons.toArray(new AbstractElement[0]));
-
-        return new VerticalLayout()
-                .setSpacing(14)
-                .addChild(buttonLayout);
     }
 
-    public void open(DonateItemData itemData, BalanceData balanceData) {
+    private HorizontalLayout getButtonLayout() {
+        val layout = new HorizontalLayout()
+                .setId("buttons-layout")
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
+
+        val currenciesKey = itemData.getPrice().getCurrencies();
+        val donateSettings = donateMenu.getDonateMenuManager().getDonateSettings();
+        val currencies = currenciesKey.stream()
+                .map(donateSettings::getCurrency)
+                .collect(Collectors.toList());
+        selectedCurrency = currencies.get(0).getKey();
+
+        if (currenciesKey.size() > 1) {
+            val emojis = currencies.stream()
+                    .map(Currency::getEmoji)
+                    .collect(Collectors.toList());
+            val currencyDropDown = new DropDownList(emojis)
+                    .setSize(new V3(76, 38))
+                    .setColor(Palette.GREY_DARK)
+                    .setTooltip(donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip());
+
+            currencyDropDown.registerEvent(DropDownListSelectEvent.class, event -> {
+                val index = event.getIndex();
+                selectedCurrency = currencies.get(index).getKey();
+                updateButtons();
+
+                val tooltip = donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip();
+                currencyDropDown.setTooltip(tooltip);
+            });
+
+            layout.addChild(currencyDropDown);
+        }
+
+        val buyButton = new Button()
+                .setId("buy-topUp-button");
+        buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            val color = buyButton.getButtonColor();
+            if (color.equals(ButtonColor.BLUE)) {
+                val sendData = new ModTransfer()
+                        .writeString(itemData.getKey())
+                        .writeInt(selectedAmount)
+                        .writeString(selectedCurrency);
+                val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
+                channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
+
+                buyButton.setActive(false);
+            } else if (color.equals(ButtonColor.PURPLE)) {
+                Enginex.getClientApi().cristalixApi().openPayment(getPrice());
+            }
+        });
+        val giftButton = new Button("\uE3EB Подарить")
+                .setId("gift-button")
+                .setButtonColor(ButtonColor.GREEN);
+        giftButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            if (Animation.hasAnimation(root, "open_close")) return;
+            Animation.play(root, "open_close", 0.26, (element, progress) ->
+                    element.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress)).setAlpha(1 - progress)
+            ).onComplete(e -> setEnabled(false));
+
+            donateMenu.getGiftItemModal()
+                    .setItemData(itemData)
+                    .setCurrencyKey(selectedCurrency)
+                    .setAmount(selectedAmount)
+                    .open();
+        });
+
+        return layout.addChild(buyButton, giftButton);
+    }
+
+    private VerticalLayout getRightBlock() {
+        val descriptionLayout = getDescriptionLayout();
+        return new VerticalLayout()
+                .setSpacing(14)
+                .addChild(descriptionLayout, getButtonLayout());
+    }
+
+    private void updateSize() {
+        imageContainer.setSizeY(128);
+        descriptionScroll.setSizeY(descriptionText.getSize().getY());
+
+        var size = rightBlock.getChildCount() == 2 ? new V3(840, 330) : new V3(840, 440);
+        size = size.subtract(14 * 2 + 14, 14 * 2 + 16 + 14, 0);
+        val imageY = size.getY() - (leftBlock.getSize().getY() - imageContainer.getSize().getY());
+        imageContainer.setSizeY(imageY);
+
+        val descriptionY = size.getY() - (rightBlock.getSize().getY() - descriptionScroll.getSize().getY());
+        descriptionScroll.setSizeY(descriptionY);
+
+//        val leftSize = leftBlock.getSize();
+//        val rightSize = rightBlock.getSize();
+//
+//        if (leftSize.getY() > rightSize.getY()) {
+//            val descriptionY = leftSize.getY() -
+//                    (rightSize.getY() - descriptionContainer.getSize().getY());
+//            descriptionContainer.setSizeY(descriptionY);
+//        } else {
+//            val imageY = rightSize.getY() - (leftSize.getY() - 128);
+//            imageContainer.setSizeY(imageY);
+//        }
+    }
+
+    public void preLoad(DonateItemData itemData, BalanceData balanceData) {
+        this.itemData = itemData;
+
+        leftBlock = getLeftBlock();
+        rightBlock = getRightBlock();
         val layout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(getLeftBlock(itemData), getRightBlock(itemData));
-        root.clearChildren();
-        root.addChild(getHeader(balanceData), layout);
-        super.open();
+                .addChild(leftBlock, rightBlock);
+
+        val header = getHeader(balanceData);
+        root.clearChildren()
+                .addChild(header, layout)
+                .setEnabled(false);
+        loadingText.setEnabled(true);
+
+        layout.registerEvent(LayoutRescaleEvent.class, event -> {
+            header.setSizeX(layout.getSize().getX());
+        });
+
+        setSelectedAmount(itemData.getAmount().getMin());
+        updateSize();
+        updateButtons();
+        open();
+
+        val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
+        val sendData = new ModTransfer()
+                .writeString(itemData.getKey());
+        channelManager.send(WadaChannel.REQUEST_ITEM_DONATE_MENU, sendData);
+    }
+
+    public void setContent(List<ContentItem> content) {
+        root.setEnabled(true);
+        loadingText.setEnabled(false);
+        Animation.play(root, "open_close", 0.26, (e, progress) ->
+                e.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress))
+        );
+
+        val descriptionText = new Text("§7Содержание");
+        val line = new Rectangle()
+                .setColor(Palette.GREY_DARK)
+                .setSize(new V3(514, 2))
+                .setPos(new V3(0, -2));
+        val itemsScroll = new VerticalScrollView<>(GridLayout.class)
+                .setDisableBarOnInactive(true);
+        itemsScroll.getHandle()
+                .setColor(Palette.GREY_62);
+        itemsScroll.getBar()
+                .setColor(Palette.GREY_DARK_62);
+        itemsScroll.getLayout()
+                .setColumns(6)
+                .setRows(-1)
+                .setSpacing(14);
+
+        for (val item : content) {
+            val itemStack = item.getItemStack();
+            val itemRender = new ItemRender(itemStack, true, true)
+                    .setSize(new V3(48, 48));
+            val element = new VerticalLayout()
+                    .setInset(12)
+                    .setOutlineGradientColor(item.getGradientOutlineColor())
+                    .setOutlineGradientHeight(0.3)
+                    .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                    .setSize(new V3(72, 72))
+                    .addChild(itemRender);
+
+            itemsScroll.addChild(element);
+        }
+
+        itemsScroll.setSize(new V3(500, content.size() < 6 ? 72 : 72 * 2 + 14));
+
+        val contentLayout = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(8)
+                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .addChild(descriptionText, line, itemsScroll)
+                .setEnabled(!content.isEmpty());
+        rightBlock.addChild(1, contentLayout);
+        updateSize();
     }
 
 }

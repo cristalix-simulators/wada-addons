@@ -9,10 +9,22 @@ import dev.xdark.clientapi.event.network.ServerSwitch;
 import gg.cristalix.particle.system.ParticleSystem;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.val;
 import ru.cristalix.clientapi.JavaMod;
 import ru.cristalix.enginex.Enginex;
+import ru.cristalix.enginex.animation.Animation;
+import ru.cristalix.enginex.animation.EasingFunc;
+import ru.cristalix.enginex.element.CarvedRectangle;
+import ru.cristalix.enginex.element.Mask;
+import ru.cristalix.enginex.element.Text;
+import ru.cristalix.enginex.event.tick.PreRenderEvent;
+import ru.cristalix.enginex.renderer.contexts.Overlay;
 import ru.cristalix.enginex.util.ModTransfer;
-import dev.matswuuu.wada.menu.top.TopMenuManager;
+import ru.cristalix.enginex.util.Relative;
+import ru.cristalix.enginex.util.color.Color;
+import ru.cristalix.enginex.util.color.Palette;
+import ru.cristalix.enginex.util.math.MathUtil;
+import ru.cristalix.enginex.util.math.V3;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -54,12 +66,12 @@ public class WadaAddonsMod extends JavaMod {
 
     private void registerChannels() {
         Event.bus(ServerSwitch.class).register(this.internalListener, event -> {
-            System.out.println("Wada Server Switch");
+//            System.out.println("Wada Server Switch");
             this.cleanAndReload();
             this.channelManager.send("ready_to_setup", new ModTransfer());
         }, 1);
         Event.bus(ServerConnect.class).register(this.internalListener, event -> {
-            System.out.println("Wada Server Connect");
+//            System.out.println("Wada Server Connect");
             this.cleanAndReload();
             this.channelManager.send("ready_to_setup", new ModTransfer());
         }, 1);
@@ -89,7 +101,6 @@ public class WadaAddonsMod extends JavaMod {
             }
         });
         this.registerModule(MenuManager.class);
-        this.registerModule(TopMenuManager.class);
         this.registerModule(DonateMenuManager.class);
     }
 

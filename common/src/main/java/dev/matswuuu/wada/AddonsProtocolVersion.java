@@ -6,6 +6,10 @@ import lombok.experimental.UtilityClass;
 public class AddonsProtocolVersion {
 
     public final byte SETTINGS_DONATE_MENU = 1;
+    public final byte BALANCE_DONATE_MENU = 1;
     public final byte OPEN_DONATE_MENU = 1;
+    public final byte ITEM_DONATE_MENU = 1;
+    public final byte RESULT_BUY = 1;
+    public final byte RESULT_PROMO_CODE = 1;
 
 }

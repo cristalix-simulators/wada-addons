@@ -1,0 +1,40 @@
+sprukkit:
+  wada:
+    menu:
+      donate:
+        settings:
+          currencies:
+            - key: "donate"
+              emoji: ""
+              tooltip: "Донат-валюта"
+          categories:
+            - name: "beeswarm.menu.donate.category.subscription.localized-name"
+              items:
+                - key: "honey_speed"
+                  image: "https://storage.c7x.dev/matswuuu/beeswarm/v${beeswarm.version}/resources/textures/donate/honey_speed.png"
+                  name: "beeswarm.item.honey_speed.localized-name"
+                  description: "beeswarm.donate.item.honey-speed.description"
+                  discount: "${beeswarm.global-discount}:0"
+                  price:
+                    type: "dynamic"
+                    price:
+                      donate:
+                        1: 559
+                  amount:
+                    type: "dropDown"
+                    amounts:
+                      - 1
+                - key: "double_pollen"
+                  image: "https://storage.c7x.dev/matswuuu/beeswarm/v${beeswarm.version}/resources/textures/donate/double_pollen.png"
+                  name: "beeswarm.item.double_pollen.localized-name"
+                  description: "beeswarm.donate.item.double-pollen.description"
+                  discount: "${beeswarm.global-discount}:0"
+                  price:
+                    type: "dynamic"
+                    price:
+                      donate:
+                        1: 559
+                  amount:
+                    type: "dropDown"
+                    amounts:
+                      - 1

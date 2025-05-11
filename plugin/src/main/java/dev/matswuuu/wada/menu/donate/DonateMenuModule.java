@@ -3,31 +3,38 @@ package dev.matswuuu.wada.menu.donate;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.PlayerDonateEvent;
+import dev.matswuuu.wada.event.PlayerEnterPromoCodeEvent;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
+import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.module.menu.IMenuManager;
-import ru.cristalix.wada.module.menu.MenuManager;
-import ru.cristalix.wada.module.menu.top.TopMenuModule;
-import ru.cristalix.wada.module.menu.top.event.GlobalTopRequestEvent;
 import ru.cristalix.wada.util.ModTransfer;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class DonateMenuModule implements IDonateMenuModule {
+public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     /**
      * key - ID игрока
@@ -38,33 +45,85 @@ public class DonateMenuModule implements IDonateMenuModule {
 
     @NonFinal
     DonateSettings donateSettings;
+    @NonFinal
+    Function<UUID, CompletableFuture<BalanceData>> balanceProvider;
 
     public DonateMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
-        Wada.registerWadaChannel(WadaChannel.BUY_DONATE_MENU, (player, data) -> {
-            val playerId = player.getUniqueId();
-            val donateSettings = openSettings.get(playerId);
-            if (donateSettings == null) {
-                log.warn("Donate settings for player {} not found", playerId);
-                return;
-            }
 
+        Wada.get().registerBukkitEvents(this);
+        Wada.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
+            val donateSettings = getPlayerDonateSettings(player);
+            val key = data.readString();
+            val itemData = getItemData(donateSettings, key);
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.ITEM_DONATE_MENU)
+                    .writeCollection(itemData.getContent(), (sendData, value) ->
+                            sendData.writeItem(value.getItemStack())
+                                    .writeInt(value.getRarityColor().getDecimal())
+                    )
+                    .send("w2:" + WadaChannel.ITEM_DONATE_MENU, player);
+
+        });
+        Wada.registerWadaChannel(WadaChannel.BUY_DONATE_MENU, (player, data) -> {
+            val donateSettings = getPlayerDonateSettings(player);
+            val playerId = player.getUniqueId();
             val key = data.readString();
             val amount = data.readInt();
+            val currencyKey = data.readString();
             val itemData = getItemData(donateSettings, key);
+
             if (!isInRange(itemData, amount)) {
-                log.warn("Player {} tried to purchase impossible amount for key '{}'. Amount: {}", playerId, key, amount);
+                log.warn("VIOLATION. Player {} tried to purchase impossible amount for key '{}'. Amount: {}", playerId, key, amount);
                 return;
             }
 
-            new PlayerDonateEvent(player, key, amount).callEvent();
+            val event = new PlayerDonateEvent(player, key, amount, currencyKey);
+            event.callEvent();
+
+            val result = event.getResult();
+            if (result == PlayerDonateEvent.Result.SUCCESS) {
+                updateBalance(player);
+            }
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.RESULT_BUY)
+                    .writeInt(result.ordinal())
+                    .send("w2:" + WadaChannel.RESULT_BUY_DONATE_MENU, player);
+        });
+        Wada.registerWadaChannel(WadaChannel.ENTER_PROMO_CODE, (player, data) -> {
+            val promoCode = data.readString();
+            val event = new PlayerEnterPromoCodeEvent(player, promoCode);
+            event.callEvent();
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.RESULT_PROMO_CODE)
+                    .writeInt(event.getResult().ordinal())
+                    .send("w2:" + WadaChannel.RESULT_PROMO_CODE, player);
         });
     }
 
-    private DonateItemData getItemData(DonateSettings donateSettings, String key) {
-        return donateSettings.getCategories().stream()
+    private DonateSettings getPlayerDonateSettings(Player player) {
+        val playerId = player.getUniqueId();
+        val donateSettings = openSettings.get(playerId);
+        if (donateSettings == null) {
+            throw new IllegalStateException("Donate settings for player: " + playerId + " not found");
+        }
+
+        return donateSettings;
+    }
+
+    private Stream<DonateItemData> getItemStream(DonateSettings donateSettings, String key) {
+        val categoryItems = donateSettings.getCategories().stream()
                 .flatMap(category -> category.getItems().stream())
-                .filter(item -> item.getKey().equals(key))
+                .filter(item -> key == null || item.getKey().equals(key));
+        val specialItems = donateSettings.getSpecial().stream()
+                .filter(item -> key == null || item.getKey().equals(key));
+        return Stream.concat(categoryItems, specialItems);
+    }
+
+    private DonateItemData getItemData(DonateSettings donateSettings, String key) {
+        return getItemStream(donateSettings, key)
                 .findFirst()
                 .orElseThrow(() -> new IllformedLocaleException("No item found for key " + key));
     }
@@ -77,11 +136,11 @@ public class DonateMenuModule implements IDonateMenuModule {
      */
     private boolean isInRange(DonateItemData itemData, int amount) {
         val itemAmount = itemData.getAmount();
-        if (itemAmount instanceof ItemAmount.DropDown) {
-            val dropDown = (ItemAmount.DropDown) itemAmount;
+        if (itemAmount instanceof DropDownItemAmount) {
+            val dropDown = (DropDownItemAmount) itemAmount;
             return dropDown.getAmounts().contains(amount);
-        } else if (itemAmount instanceof ItemAmount.Input) {
-            val input = (ItemAmount.Input) itemAmount;
+        } else if (itemAmount instanceof InputItemAmount) {
+            val input = (InputItemAmount) itemAmount;
             return amount >= input.getMin() && amount <= input.getMax();
         }
 
@@ -96,6 +155,23 @@ public class DonateMenuModule implements IDonateMenuModule {
     @Override
     public void setDonateSettings(@Nullable DonateSettings donateSettings) {
         this.donateSettings = donateSettings;
+
+        if (donateSettings != null) {
+            val duplicate = getItemStream(donateSettings, null)
+                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                    .entrySet().stream()
+                    .filter(e -> e.getValue() > 1)
+                    .map(e -> e.getKey().getKey())
+                    .collect(Collectors.toList());
+            if (!duplicate.isEmpty()) {
+                throw new IllegalStateException("Duplicate items keys: " + duplicate);
+            }
+        }
+    }
+
+    @Override
+    public void setBalanceProvider(@Nullable Function<UUID, CompletableFuture<BalanceData>> balanceProvider) {
+        this.balanceProvider = balanceProvider;
     }
 
     @Override
@@ -108,14 +184,27 @@ public class DonateMenuModule implements IDonateMenuModule {
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_DONATE_MENU)
                 .writeJson(donateSettings)
-                .send(WadaChannel.SETTINGS_DONATE_MENU, players);
+                .send("w2:" + WadaChannel.SETTINGS_DONATE_MENU, players);
+    }
+
+    @Override
+    public void updateBalance(@NonNull @NotNull Player... players) {
+        for (val player : players) {
+            balanceProvider.apply(player.getUniqueId()).thenAccept(balanceData ->
+                    new ModTransfer()
+                            .writeByte(AddonsProtocolVersion.BALANCE_DONATE_MENU)
+                            .writeJson(balanceData)
+                            .send("w2:" + WadaChannel.BALANCE_DONATE_MENU, players)
+            );
+        }
     }
 
     @Override
     public void open(@NotNull Player... players) {
+        updateBalance(players);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
-                .send(WadaChannel.OPEN_DONATE_MENU, players);
+                .send("w2:" + WadaChannel.OPEN_DONATE_MENU, players);
     }
 
     @EventHandler

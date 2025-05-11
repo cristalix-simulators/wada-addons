@@ -2,53 +2,87 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.donate.banner.BannerData;
-import dev.matswuuu.wada.menu.donate.banner.SpecialBannerData;
-import dev.matswuuu.wada.menu.donate.element.CurrencyLayout;
-import dev.matswuuu.wada.menu.donate.element.DonateElement;
-import dev.matswuuu.wada.menu.donate.element.SizedVerticalLayout;
-import dev.matswuuu.wada.menu.donate.element.TagLayout;
+import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.element.*;
+import dev.matswuuu.wada.menu.donate.element.item.BannerElement;
+import dev.matswuuu.wada.menu.donate.element.item.DonateElement;
+import dev.matswuuu.wada.menu.donate.element.item.SpecialDonateElement;
+import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
-import dev.matswuuu.wada.util.ImageUtil;
-import lombok.AccessLevel;
-import lombok.Getter;
+import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
+import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
-import lombok.var;
+import lombok.experimental.NonFinal;
 import ru.cristalix.enginex.Enginex;
 import ru.cristalix.enginex.element.*;
 import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import ru.cristalix.enginex.event.element.SwitcherUpdateEvent;
-import ru.cristalix.enginex.util.ButtonColor;
+import ru.cristalix.enginex.event.tick.PostRenderEvent;
 import ru.cristalix.enginex.util.Relative;
-import ru.cristalix.enginex.util.color.C7xColor;
 import ru.cristalix.enginex.util.color.Palette;
 import ru.cristalix.enginex.util.math.V3;
 
+import java.util.IllformedLocaleException;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
-    @Getter
-    final DonateMenuManager donateMenuManager;
-    @Getter
-    final BuyItemModal buyItemModal = new BuyItemModal(this);
+    public static final String SUCCESS = "https://storage.c7x.dev/matswuuu/wada/sounds/success.ogg";
 
-    CurrencyLayout currencyLayout = new CurrencyLayout();
-    Image bannerImage;
+    DonateMenuManager donateMenuManager;
+    BuyItemModal buyItemModal = new BuyItemModal(this);
+    PromoCodeModal promoCodeModal = new PromoCodeModal(this);
+    GiftItemModal giftItemModal = new GiftItemModal(this);
+    DonateSettings donateSettings;
 
-    public DonateMenu(MenuManager menuManager, DonateMenuManager donateMenuManager) {
+    BalanceLayout balanceLayout = new BalanceLayout(this);
+
+    @NonFinal
+    Switcher categorySwitcher;
+    @Getter(AccessLevel.NONE)
+    @NonFinal
+    VerticalScrollView<GridLayout> itemsScroll;
+
+    @Setter
+    @NonFinal
+    float modalBlur;
+
+    public DonateMenu(MenuManager menuManager,
+                      DonateMenuManager donateMenuManager,
+                      DonateSettings donateSettings) {
         super(new VerticalLayout(14), menuManager);
         this.donateMenuManager = donateMenuManager;
+        this.donateSettings = donateSettings;
+
+        setupHeader();
+        setupBannerImage();
+        setupItems();
 
         addModal(buyItemModal);
+        addModal(promoCodeModal);
+        addModal(giftItemModal);
         setModalAlpha(0.62);
         setUseVanillaBackgroundFormat(true);
         setHasImageBackground(true);
+
+        registerEvent(PostRenderEvent.class, event ->
+            Enginex.getBlurRender().draw(
+                    getSize(),
+                    new V3(0, 1), new V3(1, 0),
+                    modalBlur,
+                    0,
+                    false, false, false, false
+            )
+        );
     }
 
-    private void setupHeader(DonateSettings donateSettings) {
+    private void setupHeader() {
         val titleText = new Text(donateSettings.getTitle())
                 .setScale(1.32)
                 .setOriginAndAlign(Relative.LEFT);
@@ -59,7 +93,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val playerNameText = new Text(playerInfo.getDisplayName().getFormattedText());
         val layout = new VerticalLayout()
                 .setSpacing(8)
-                .addChild(playerNameText, currencyLayout);
+                .addChild(playerNameText, balanceLayout);
 
         val playerHead = new PlayerHead(playerInfo.getGameProfile())
                 .setSize(new V3(38, 38));
@@ -75,128 +109,28 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         rootAddChild(header);
     }
 
-    private void selectBanner(BannerData bannerData) {
-        ImageUtil.setTexture(bannerImage, bannerData.getImage());
-
-        val tagsLayout = new TagLayout(bannerData.getTags())
-                .setId("tags-layout")
-                .setPos(new V3(14, 14));
-        val old = bannerImage.getElementById("tags-layout");
-        bannerImage.removeChild(old).addChild(tagsLayout);
-
-        val type = bannerData.getType();
-        val title = bannerData.getTitle();
-        val description = bannerData.getDescription();
-        val textLayout = bannerImage.getElementById("banner-text-layout");
-        textLayout.clearChildren();
-
-        if (type != null && !type.isEmpty()) {
-            val text = new Text(type);
-            textLayout.addChild(text);
-        }
-
-        if (title != null && !title.isEmpty()) {
-            val text = new Text(title)
-                    .setScale(1.24);
-            textLayout.addChild(text);
-        }
-
-        if (description != null && !description.isEmpty()) {
-            val text = new Text(description)
-                    .setAutoSkip(700);
-            textLayout.addChild(text);
-        }
-
-        textLayout.setSizeX(bannerImage.getSize().getY());
-    }
-
-    private VerticalLayout getSpecialBanner(SpecialBannerData bannerData) {
-        val tagsLayout = new TagLayout(bannerData.getTags())
-                .setPos(new V3(14, -14))
-                .setOriginAndAlign(Relative.BOTTOM_LEFT);
-
-        val bannerImage = new Image()
-                .setCarveSize(4)
-                .setCarveCorners(true, true, false, false)
-                .setOutline(2)
-                .setOutlineColor(Palette.GRAY_28)
-                .setSize(new V3(350, 118))
-                .addChild(tagsLayout);
-        ImageUtil.setTexture(bannerImage, bannerData.getImage());
-
-        val text = new Text(bannerData.getDescription())
-                .setPos(new V3(14, 14));
-        val tileCarved = new CarvedRectangle()
-                .setCarveCorners(false, false, true, true)
-                .setOutlineGradientColor(Palette.RED)
-                .setOutlineGradientHeight(0.6)
-                .setColor(Palette.BLACK_62)
-                .setSize(new V3(350, 60))
-                .addChild(text);
-        return new VerticalLayout()
-                .addChild(bannerImage, tileCarved);
-    }
-
-    private void setupBannerImage(DonateSettings settings) {
-        val banners = settings.getBanners();
+    private void setupBannerImage() {
+        val banners = donateSettings.getBanners();
         if (banners.isEmpty()) return;
-
-        val imageSize = settings.getSpecial().isEmpty() ? new V3(1_184, 300) : new V3(820, 370);
-        val textLayout = new SizedVerticalLayout()
-                .setMinSize(new V3(imageSize.getX(), 0))
-                .setInset(14)
-                .setSpacing(14)
-                .setCarveCorners(false, false, true, true)
-                .setId("banner-text-layout")
-                .setColor(Palette.BLACK_62)
-                .setOriginAndAlign(Relative.BOTTOM_LEFT);
-        bannerImage = new Image()
-                .setCarveSize(4)
-                .setOutline(2)
-                .setOutlineColor(Palette.GRAY_28)
-                .setSize(imageSize)
-                .addChild(textLayout);
-
-        val bannersAmount = banners.size();
-        if (bannersAmount > 1) {
-            val bannerButtonLayout = new HorizontalLayout()
-                    .setSpacing(8)
-                    .setPos(new V3(-14, -14))
-                    .setOriginAndAlign(Relative.BOTTOM_RIGHT);
-            val bannerButtonColor = new ButtonColor(C7xColor.BLACK_62, C7xColor.BLUE_LIGHT, C7xColor.BLUE_MIDDLE, C7xColor.BLUE);
-
-            var index = 1;
-            for (val bannerData : banners) {
-                val bannerButton = new Button(String.valueOf(index++), bannerButtonColor);
-                bannerButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-                    selectBanner(bannerData);
-                    bannerButtonLayout.getChildren().forEach(child -> ((Button) child).setActive(true));
-                    bannerButton.setActive(false);
-                });
-                bannerButtonLayout.addChild(bannerButton);
-            }
-            bannerImage.addChild(bannerButtonLayout);
-        }
-
-        selectBanner(banners.get(0));
 
         val specialBannerLayout = new VerticalLayout()
                 .setSpacing(14);
-        for (val specialBannerData : settings.getSpecial()) {
-            val element = getSpecialBanner(specialBannerData);
+        val special = donateSettings.getSpecial();
+        for (val specialItemData : special) {
+            val element = new SpecialDonateElement(this, specialItemData);
             specialBannerLayout.addChild(element);
         }
 
         val bannersLayout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(bannerImage, specialBannerLayout);
+                .addChild(new BannerElement(this), specialBannerLayout);
         rootAddChild(bannersLayout);
     }
 
-    private void setupItems(DonateSettings donateSettings) {
+    private void setupItems() {
         val categories = donateSettings.getCategories();
 
-        val itemsScroll = new VerticalScrollView<>(GridLayout.class)
+        itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(1_184 - 14, 498));
         itemsScroll.getHandle()
                 .setColor(Palette.GREY_62);
@@ -210,17 +144,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val names = categories.stream()
                 .map(DonateCategoryData::getName)
                 .collect(Collectors.toList());
-        val categorySwitcher = new Switcher(names)
+        categorySwitcher = new Switcher(names)
                 .setColor(Palette.BLUE_28);
-        categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            val categoryData = categories.get(event.getIndex());
-            val items = categoryData.getItems();
-
-            itemsScroll.clearChildren();
-            for (val itemData : items) {
-                itemsScroll.addChild(new DonateElement(this, itemData));
-            }
-        });
+        categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> openCategory(event.getIndex()));
+        categorySwitcher.setSelected(0);
 
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
@@ -230,6 +157,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             val promoCodeButton = new Button("Промокод")
                     .setSize(new V3(240, 38))
                     .setOriginAndAlign(Relative.TOP_RIGHT);
+            promoCodeButton.registerEvent(ButtonLeftActionEvent.class, event -> promoCodeModal.open());
             controlContainer.addChild(promoCodeButton);
         }
 
@@ -239,16 +167,47 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     @Override
     public void openMenu() {
         super.openMenu();
-        rootClearChildren();
+        val balanceData = donateMenuManager.getBalanceData();
+        Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
+    }
 
-        val settings = donateMenuManager.getDonateSettings();
-        if (settings != null) {
-            setupHeader(settings);
-            setupBannerImage(settings);
-            setupItems(settings);
+    @Override
+    public void drawBackground(double alpha) {
 
-            currencyLayout.update(donateMenuManager.getBalanceData());
+    }
+
+    public void openCategory(int index) {
+        categorySwitcher.setSelected(index, false);
+
+        val categories = donateSettings.getCategories();
+        val categoryData = categories.get(index);
+        val items = categoryData.getItems();
+
+        itemsScroll.clearChildren();
+        for (val itemData : items) {
+            val balanceData = donateMenuManager.getBalanceData();
+            val element = new DonateElement(this, itemData);
+            element.getItemPriceText().updateText(balanceData);
+            itemsScroll.addChild(element);
         }
+    }
+
+    public void openItem(DonateItemData itemData) {
+        val balanceData = donateMenuManager.getBalanceData();
+        if (!balanceData.getPurchasedItems().contains(itemData.getKey())) {
+            buyItemModal.preLoad(itemData, balanceData);
+        }
+    }
+
+    public void openItem(String itemKey) {
+        val categoryItems = donateSettings.getCategories().stream()
+                .flatMap(category -> category.getItems().stream());
+        val specialItems = donateSettings.getSpecial().stream();
+        val itemData = Stream.concat(categoryItems, specialItems)
+                .filter(item -> item.getKey().equals(itemKey))
+                .findFirst()
+                .orElseThrow(() -> new IllformedLocaleException("No item found for key " + itemKey));
+        openItem(itemData);
     }
 
 }

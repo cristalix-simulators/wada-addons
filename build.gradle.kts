@@ -12,9 +12,11 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.1"
+    version = "0.0.3"
 
     java {
+        withSourcesJar()
+        withJavadocJar()
         targetCompatibility = JavaVersion.VERSION_1_8
         sourceCompatibility = JavaVersion.VERSION_1_8
         toolchain {
@@ -47,7 +49,7 @@ allprojects {
         publishing {
             publications {
                 create<MavenPublication>("project") {
-                    artifactId = project.name
+                    artifactId = "addons"
                     groupId = project.group.toString()
                     version = project.version.toString()
                     from(project.components["java"])

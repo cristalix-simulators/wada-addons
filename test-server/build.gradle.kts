@@ -37,6 +37,8 @@ remote {
 }
 
 dependencies {
+    implementation(project(":common"))
+    implementation(project(":plugin"))
     implementation("dev.matswuuu.sprukkit:sprukkit-plugin:0.0.8")
     implementation("ru.cristalix.core:unsafe:1.4.9")
     implementation("ru.cristalix.core:custom-blocks:1.4.8")
@@ -55,6 +57,7 @@ tasks {
     }
 
     jar {
+        dependsOn(":plugin:jar")
         dependsOn(":common:jar")
 
         from(

@@ -12,8 +12,7 @@ import ru.cristalix.enginex.util.ModTransfer;
 
 public class ChannelManager {
    private final Map<String, Consumer<ModTransfer>> listeners = new HashMap<>();
-//   private final String channel = "w2:";
-   private final String channel = "w2a:";
+   private final String channel = "w2:";
 
    public ChannelManager(Listener internalListener) {
       Event.bus(PluginMessage.class).register(internalListener, event -> {
