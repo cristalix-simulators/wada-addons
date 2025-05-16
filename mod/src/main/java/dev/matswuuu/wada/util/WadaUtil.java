@@ -9,8 +9,8 @@ import java.text.DecimalFormatSymbols;
 import java.util.List;
 
 import lombok.experimental.UtilityClass;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.util.color.Color;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
 
 @UtilityClass
 public class WadaUtil {

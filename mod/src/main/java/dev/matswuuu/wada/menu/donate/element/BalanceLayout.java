@@ -7,8 +7,8 @@ import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import ru.cristalix.enginex.element.HorizontalLayout;
-import ru.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.Text;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BalanceLayout extends HorizontalLayout {

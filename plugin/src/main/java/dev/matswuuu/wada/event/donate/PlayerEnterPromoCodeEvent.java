@@ -1,34 +1,29 @@
-package dev.matswuuu.wada.event;
+package dev.matswuuu.wada.event.donate;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlayerDonateEvent extends PlayerEvent {
+public class PlayerEnterPromoCodeEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
-    String key;
-    int amount;
-    String currencyKey;
+    String promoCode;
 
-    @Getter
+    @Setter
     @NonFinal
     Result result = Result.SUCCESS;
 
-    public PlayerDonateEvent(Player who, String key, int amount, String currencyKey) {
+    public PlayerEnterPromoCodeEvent(Player who, String promoCode) {
         super(who);
-        this.key = key;
-        this.amount = amount;
-        this.currencyKey = currencyKey;
+        this.promoCode = promoCode;
     }
 
     @Override

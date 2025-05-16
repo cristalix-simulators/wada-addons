@@ -1,0 +1,4 @@
+sprukkit:
+  core:
+    spectate:
+      command: true

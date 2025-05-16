@@ -4,7 +4,7 @@ import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
-import ru.cristalix.enginex.event.ComponentEvent;
+import gg.cristalix.enginex.event.ComponentEvent;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

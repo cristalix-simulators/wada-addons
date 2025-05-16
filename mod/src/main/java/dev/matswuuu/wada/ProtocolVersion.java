@@ -1,7 +1,7 @@
 package dev.matswuuu.wada;
 
 import lombok.Generated;
-import ru.cristalix.enginex.util.ModTransfer;
+import gg.cristalix.enginex.transfer.ModTransfer;
 
 public class ProtocolVersion {
    private static byte shopClick;

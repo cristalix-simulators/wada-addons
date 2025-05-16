@@ -3,12 +3,12 @@ package dev.matswuuu.wada.menu.data;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.xdark.clientapi.gui.Screen;
 import lombok.Generated;
-import ru.cristalix.enginex.element.AbstractElement;
-import ru.cristalix.enginex.element.Button;
-import ru.cristalix.enginex.element.Container;
-import ru.cristalix.enginex.element.GuiScreenResize;
-import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import ru.cristalix.i18n.I18n;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.i18n.I18n;
 
 import java.util.Deque;
 import java.util.UUID;

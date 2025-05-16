@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 import lombok.Generated;
-import ru.cristalix.enginex.util.ModTransfer;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import dev.matswuuu.wada.util.WadaUtil;
 import dev.matswuuu.wada.util.function.ThrowableConsumer;
 

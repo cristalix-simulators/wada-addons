@@ -10,7 +10,7 @@ import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import ru.cristalix.enginex.util.color.Color;
+import gg.cristalix.enginex.color.Color;
 
 import java.util.*;
 

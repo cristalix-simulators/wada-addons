@@ -4,13 +4,13 @@ import dev.matswuuu.wada.menu.donate.DonateMenu;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
-import ru.cristalix.enginex.animation.Animation;
-import ru.cristalix.enginex.animation.EasingFunc;
-import ru.cristalix.enginex.element.Mask;
-import ru.cristalix.enginex.event.element.ScrollViewLayoutElementHiddenEvent;
-import ru.cristalix.enginex.event.tick.PostRenderEvent;
-import ru.cristalix.enginex.util.Parent;
-import ru.cristalix.enginex.util.math.V3;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.easing.EasingFunc;
+import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.ScrollViewLayoutElementHiddenEvent;
+import gg.cristalix.enginex.event.tick.PostRenderEvent;
+import gg.cristalix.enginex.element.Parent;
+import gg.cristalix.enginex.math.V3;
 
 @FieldDefaults(level = AccessLevel.PROTECTED, makeFinal = true)
 public abstract class AbstractDonateElement extends Mask {

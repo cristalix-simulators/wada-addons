@@ -20,10 +20,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.element.AbstractButton;
-import ru.cristalix.enginex.util.color.Color;
-import ru.cristalix.enginex.util.sound.SoundPlayer;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.sound.SoundPlayer;
 
 import java.util.ArrayList;
 import java.util.stream.Collectors;
