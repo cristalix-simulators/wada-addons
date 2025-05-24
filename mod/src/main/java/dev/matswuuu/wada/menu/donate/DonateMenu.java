@@ -13,6 +13,7 @@ import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -97,15 +98,12 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setScale(1.32)
                 .setOriginAndAlign(Relative.LEFT);
 
-        val playerId = Enginex.getPlayer().getUniqueID();
-        val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
-
-        val playerNameText = new Text(playerInfo.getDisplayName().getFormattedText());
+        val playerNameText = new Text();
         val layout = new VerticalLayout()
                 .setSpacing(8)
                 .addChild(playerNameText, balanceLayout);
 
-        val playerHead = new PlayerHead(playerInfo.getGameProfile())
+        val playerHead = new PlayerHead("")
                 .setSize(new V3(38, 38));
 
         val playerLayout = new HorizontalLayout()
@@ -116,6 +114,15 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val header = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(titleText, playerLayout);
+        header.registerEvent(PreTickEvent.class, event -> {
+            val playerId = Enginex.getPlayer().getUniqueID();
+            val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
+            if (playerInfo == null) return;
+
+            playerNameText.setValue(playerInfo.getDisplayName().getFormattedText());
+            playerHead.setGameProfile(playerInfo.getGameProfile());
+        });
+
         rootAddChild(header);
     }
 

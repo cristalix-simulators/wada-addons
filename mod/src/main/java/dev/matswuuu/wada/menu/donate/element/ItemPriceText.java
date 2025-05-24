@@ -91,6 +91,7 @@ public class ItemPriceText extends Text {
     public void updateText(int selectedAmount, BalanceData balanceData) {
         this.selectedAmount = selectedAmount;
         this.balanceData = balanceData;
+
         if (balanceData != null) {
             val currencyKey = currencyList.get(currentIndex);
             val donateSettings = donateMenu.getDonateSettings();

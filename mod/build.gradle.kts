@@ -30,7 +30,7 @@ remote {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.0.0-TEST-1")
+    implementation("gg.cristalix:enginex:5.0.1")
     implementation("gg.cristalix:particle-system:2.0.0")
 }
 

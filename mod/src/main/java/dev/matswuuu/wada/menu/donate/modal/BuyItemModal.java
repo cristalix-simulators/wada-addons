@@ -14,6 +14,7 @@ import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
+import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -98,11 +99,14 @@ public class BuyItemModal extends GuiModal {
 
     private void registerEvents() {
         registerEvent(BalanceDataUpdateEvent.class, event -> {
+            if (itemData == null) return;
+
             val balanceData = event.getBalanceData();
             if (balanceData.getPurchasedItems().contains(itemData.getKey())) {
+                itemData = null;
                 close();
             } else {
-                updateButtons();
+                setSelectedAmount(selectedAmount);
             }
         });
     }
@@ -129,6 +133,7 @@ public class BuyItemModal extends GuiModal {
         itemPriceText.setValue(texts);
         itemNameTextContainer.setSize(new V3(234, itemPriceText.getSize().getY()));
 
+        updateButtons();
         updateSize();
     }
 
@@ -150,7 +155,7 @@ public class BuyItemModal extends GuiModal {
             val amounts = ((DropDownItemAmount) amount).getAmounts();
             if (amounts.size() == 1) return new Container();
 
-            val names = amounts.stream().map(String::valueOf).collect(Collectors.toList());
+            val names = amounts.stream().map(WadaUtil::format).collect(Collectors.toList());
             val dropDownList = new DropDownList(names)
                     .setColor(Palette.GREY_DARK)
                     .setSize(new V3(234, 38));
