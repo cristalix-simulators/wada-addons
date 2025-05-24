@@ -2,8 +2,8 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
-import dev.matswuuu.wada.event.PlayerDonateEvent;
-import dev.matswuuu.wada.event.PlayerEnterPromoCodeEvent;
+import dev.matswuuu.wada.event.donate.PlayerDonateEvent;
+import dev.matswuuu.wada.event.donate.PlayerEnterPromoCodeEvent;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
@@ -13,13 +13,13 @@ import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -80,15 +80,16 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
             val event = new PlayerDonateEvent(player, key, amount, currencyKey);
             event.callEvent();
 
-            val result = event.getResult();
-            if (result == PlayerDonateEvent.Result.SUCCESS) {
-                updateBalance(player);
-            }
+            event.getResult().thenAccept(result -> {
+                if (result == PlayerDonateEvent.Result.SUCCESS) {
+                    updateBalance(player);
+                }
 
-            new ModTransfer()
-                    .writeByte(AddonsProtocolVersion.RESULT_BUY)
-                    .writeInt(result.ordinal())
-                    .send("w2:" + WadaChannel.RESULT_BUY_DONATE_MENU, player);
+                new ModTransfer()
+                        .writeByte(AddonsProtocolVersion.RESULT_BUY)
+                        .writeInt(result.ordinal())
+                        .send("w2:" + WadaChannel.RESULT_BUY_DONATE_MENU, player);
+            });
         });
         Wada.registerWadaChannel(WadaChannel.ENTER_PROMO_CODE, (player, data) -> {
             val promoCode = data.readString();
@@ -206,7 +207,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
     }
 
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
+    public void onPlayerPostJoin(PlayerPostJoinEvent event) {
         if (donateSettings != null) {
             val player = event.getPlayer();
             sendSettings(donateSettings, player);

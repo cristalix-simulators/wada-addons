@@ -12,28 +12,44 @@ import dev.matswuuu.wada.menu.donate.element.AmountInput;
 import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
+import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
+import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import lombok.var;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.animation.Animation;
-import ru.cristalix.enginex.element.*;
-import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import ru.cristalix.enginex.event.element.DropDownListSelectEvent;
-import ru.cristalix.enginex.event.element.InputTextUpdateEvent;
-import ru.cristalix.enginex.event.element.LayoutRescaleEvent;
-import ru.cristalix.enginex.util.ButtonColor;
-import ru.cristalix.enginex.util.ModTransfer;
-import ru.cristalix.enginex.util.Relative;
-import ru.cristalix.enginex.util.color.Palette;
-import ru.cristalix.enginex.util.math.V3;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
+import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
+import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.transfer.ModTransfer;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.selector.DropDownList;
+import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.screen.type.GuiModal;
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.input.Input;
+import gg.cristalix.enginex.element.Container;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuyItemModal extends GuiModal {
@@ -77,6 +93,22 @@ public class BuyItemModal extends GuiModal {
             root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress));
             donateMenu.setModalBlur((float) ((1 - progress) * 4));
         });
+
+        registerEvents();
+    }
+
+    private void registerEvents() {
+        registerEvent(BalanceDataUpdateEvent.class, event -> {
+            if (itemData == null) return;
+
+            val balanceData = event.getBalanceData();
+            if (balanceData.getPurchasedItems().contains(itemData.getKey())) {
+                itemData = null;
+                close();
+            } else {
+                setSelectedAmount(selectedAmount);
+            }
+        });
     }
 
     private int getPrice() {
@@ -101,6 +133,7 @@ public class BuyItemModal extends GuiModal {
         itemPriceText.setValue(texts);
         itemNameTextContainer.setSize(new V3(234, itemPriceText.getSize().getY()));
 
+        updateButtons();
         updateSize();
     }
 
@@ -122,7 +155,7 @@ public class BuyItemModal extends GuiModal {
             val amounts = ((DropDownItemAmount) amount).getAmounts();
             if (amounts.size() == 1) return new Container();
 
-            val names = amounts.stream().map(String::valueOf).collect(Collectors.toList());
+            val names = amounts.stream().map(WadaUtil::format).collect(Collectors.toList());
             val dropDownList = new DropDownList(names)
                     .setColor(Palette.GREY_DARK)
                     .setSize(new V3(234, 38));

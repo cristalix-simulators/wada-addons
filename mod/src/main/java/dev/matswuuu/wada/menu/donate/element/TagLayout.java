@@ -4,11 +4,11 @@ import dev.matswuuu.wada.menu.donate.data.TagData;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import ru.cristalix.enginex.element.Flex;
-import ru.cristalix.enginex.element.Text;
-import ru.cristalix.enginex.element.VerticalLayout;
-import ru.cristalix.enginex.util.LayoutPriority;
-import ru.cristalix.enginex.util.color.Palette;
+import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.color.palette.Palette;
 
 import java.util.List;
 

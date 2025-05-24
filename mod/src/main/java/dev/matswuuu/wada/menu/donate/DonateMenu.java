@@ -13,21 +13,32 @@ import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.element.*;
-import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import ru.cristalix.enginex.event.element.SwitcherUpdateEvent;
-import ru.cristalix.enginex.event.tick.PostRenderEvent;
-import ru.cristalix.enginex.util.Relative;
-import ru.cristalix.enginex.util.color.Palette;
-import ru.cristalix.enginex.util.math.V3;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
+import gg.cristalix.enginex.event.tick.PostRenderEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.math.V3;
 
 import java.util.IllformedLocaleException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.selector.Switcher;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.player.PlayerHead;
+import gg.cristalix.enginex.element.Container;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -87,15 +98,12 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setScale(1.32)
                 .setOriginAndAlign(Relative.LEFT);
 
-        val playerId = Enginex.getPlayer().getUniqueID();
-        val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
-
-        val playerNameText = new Text(playerInfo.getDisplayName().getFormattedText());
+        val playerNameText = new Text();
         val layout = new VerticalLayout()
                 .setSpacing(8)
                 .addChild(playerNameText, balanceLayout);
 
-        val playerHead = new PlayerHead(playerInfo.getGameProfile())
+        val playerHead = new PlayerHead("")
                 .setSize(new V3(38, 38));
 
         val playerLayout = new HorizontalLayout()
@@ -106,6 +114,15 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val header = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(titleText, playerLayout);
+        header.registerEvent(PreTickEvent.class, event -> {
+            val playerId = Enginex.getPlayer().getUniqueID();
+            val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
+            if (playerInfo == null) return;
+
+            playerNameText.setValue(playerInfo.getDisplayName().getFormattedText());
+            playerHead.setGameProfile(playerInfo.getGameProfile());
+        });
+
         rootAddChild(header);
     }
 

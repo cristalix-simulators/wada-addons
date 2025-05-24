@@ -3,8 +3,8 @@ package dev.matswuuu.wada.util;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import lombok.experimental.UtilityClass;
 import lombok.val;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.Image;
 
 import java.awt.*;
 import java.util.UUID;

@@ -6,17 +6,23 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 import lombok.var;
-import ru.cristalix.enginex.animation.Animation;
-import ru.cristalix.enginex.animation.AnimationClip;
-import ru.cristalix.enginex.element.*;
-import ru.cristalix.enginex.event.HoverEvent;
-import ru.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import ru.cristalix.enginex.event.element.InputTextUpdateEvent;
-import ru.cristalix.enginex.event.input.MouseLeftReleaseEvent;
-import ru.cristalix.enginex.util.ButtonColor;
-import ru.cristalix.enginex.util.Relative;
-import ru.cristalix.enginex.util.color.Palette;
-import ru.cristalix.enginex.util.math.V3;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.AnimationClip;
+import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.event.HoverEvent;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
+import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.input.Input;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AmountInput extends Input {

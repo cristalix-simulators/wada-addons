@@ -5,7 +5,7 @@ import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.util.GsonUtil;
 import lombok.Generated;
-import ru.cristalix.enginex.util.color.Color;
+import gg.cristalix.enginex.color.Color;
 
 import java.util.ArrayDeque;
 import java.util.Deque;

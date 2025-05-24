@@ -7,8 +7,8 @@ import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.util.ModTransfer;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.transfer.ModTransfer;
 
 public class ChannelManager {
    private final Map<String, Consumer<ModTransfer>> listeners = new HashMap<>();

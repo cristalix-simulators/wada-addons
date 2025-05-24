@@ -10,10 +10,10 @@ import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
-import ru.cristalix.enginex.Enginex;
-import ru.cristalix.enginex.animation.Animation;
-import ru.cristalix.enginex.element.AbstractElement;
-import ru.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +91,7 @@ public class ItemPriceText extends Text {
     public void updateText(int selectedAmount, BalanceData balanceData) {
         this.selectedAmount = selectedAmount;
         this.balanceData = balanceData;
+
         if (balanceData != null) {
             val currencyKey = currencyList.get(currentIndex);
             val donateSettings = donateMenu.getDonateSettings();

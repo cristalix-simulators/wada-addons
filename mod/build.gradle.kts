@@ -30,8 +30,8 @@ remote {
 
 dependencies {
     implementation(project(":common"))
-    implementation("ru.cristalix:enginex:4.13.0-TEST-1")
-    implementation("gg.cristalix:particle-system:1.4.6")
+    implementation("gg.cristalix:enginex:5.0.1")
+    implementation("gg.cristalix:particle-system:2.0.0")
 }
 
 tasks {

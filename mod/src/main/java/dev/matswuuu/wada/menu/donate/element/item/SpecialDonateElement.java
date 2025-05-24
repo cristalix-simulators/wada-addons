@@ -9,16 +9,16 @@ import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import ru.cristalix.enginex.animation.Animation;
-import ru.cristalix.enginex.element.CarvedRectangle;
-import ru.cristalix.enginex.element.Image;
-import ru.cristalix.enginex.element.Text;
-import ru.cristalix.enginex.element.VerticalLayout;
-import ru.cristalix.enginex.event.HoverEvent;
-import ru.cristalix.enginex.event.input.MouseLeftReleaseEvent;
-import ru.cristalix.enginex.util.Relative;
-import ru.cristalix.enginex.util.color.Palette;
-import ru.cristalix.enginex.util.math.V3;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.event.HoverEvent;
+import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.math.V3;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SpecialDonateElement extends AbstractDonateElement {
