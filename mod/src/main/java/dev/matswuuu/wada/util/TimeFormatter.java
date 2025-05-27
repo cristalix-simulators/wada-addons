@@ -1,12 +1,26 @@
 package dev.matswuuu.wada.util;
 
+import gg.cristalix.i18n.I18n;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
+import lombok.var;
+
+import java.text.DecimalFormat;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+
 @Accessors(fluent = true, chain = true)
 @Setter
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class TimeFormatter {
 
-    public static final long SECOND = 1_000;
+    public static final long MILLISECOND = 1;
+    public static final long SECOND = 1_000 * MILLISECOND;
     public static final long MINUTE = 60 * SECOND;
     public static final long HOUR = 60 * MINUTE;
     public static final long DAY = 24 * HOUR;
@@ -14,18 +28,10 @@ public class TimeFormatter {
     public static final long MONTH = 30 * DAY;
     public static final long YEAR = 365 * DAY;
 
-    public static final String yearI18n = I18N.BEESWARM_UTIL_TIME_YEAR;
-    public static final String monthI18n = I18N.BEESWARM_UTIL_TIME_MONTH;
-    public static final String weekI18n = I18N.BEESWARM_UTIL_TIME_WEEK;
-    public static final String dayI18n = I18N.BEESWARM_UTIL_TIME_DAY;
-    public static final String hourI18n = I18N.BEESWARM_UTIL_TIME_HOUR;
-    public static final String minuteI18n = I18N.BEESWARM_UTIL_TIME_MINUTE;
-    public static final String secondI18n = I18N.BEESWARM_UTIL_TIME_SECOND;
+    Collection<TimeField> fields = new HashSet<>();
+    long end;
 
-    final Set<TimeField> fields = new HashSet<>();
-    final long end;
-
-    boolean applyIfZero;
+    DecimalFormat format = new DecimalFormat("#.##");
 
     public static TimeFormatter of(TimeUnit timeUnit, long time) {
         return new TimeFormatter(timeUnit.toMillis(time));
@@ -41,51 +47,63 @@ public class TimeFormatter {
     }
 
     public TimeFormatter with(TimeField... timeFields) {
-        return with(CollectionUtils.setOf(timeFields));
+        return with(Arrays.asList(timeFields));
     }
 
     public String get(String beforeTime) {
-        val args = new ArrayList<>();
+        var args = new ArrayList<>();
         args.add(beforeTime);
 
         var difference = end;
 
         if (fields.contains(TimeField.YEAR)) {
-            val years = difference / YEAR;
+            var years = difference / YEAR;
             difference = difference % YEAR;
-            if (years > 0 || applyIfZero) args.add(I18n.of(yearI18n, years));
+            if (years > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_YEAR, years));
+            }
         }
         if (fields.contains(TimeField.MONTH)) {
-            val months = difference / MONTH;
+            var months = difference / MONTH;
             difference = difference % MONTH;
-            if (months > 0 || applyIfZero) args.add(I18n.of(monthI18n, months));
+            if (months > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_MONTH, months));
+            }
         }
         if (fields.contains(TimeField.WEEK)) {
-            val weeks = difference / WEEK;
+            var weeks = difference / WEEK;
             difference = difference % WEEK;
-            if (weeks > 0 || applyIfZero) args.add(I18n.of(weekI18n, weeks));
+            if (weeks > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_WEEK, weeks));
+            }
         }
         if (fields.contains(TimeField.DAY)) {
-            val days = difference / DAY;
+            var days = difference / DAY;
             difference = difference % DAY;
-            if (days > 0 || applyIfZero) args.add(I18n.of(dayI18n, days));
+            if (days > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_DAY, days));
+            }
         }
         if (fields.contains(TimeField.HOUR)) {
-            val hours = difference / HOUR;
+            var hours = difference / HOUR;
             difference = difference % HOUR;
-            if (hours > 0 || applyIfZero) args.add(I18n.of(hourI18n, hours));
+            if (hours > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_HOUR, hours));
+            }
         }
         if (fields.contains(TimeField.MINUTE)) {
-            val minutes = difference / MINUTE;
+            var minutes = difference / MINUTE;
             difference = difference % MINUTE;
-            if (minutes > 0 || applyIfZero) args.add(I18n.of(minuteI18n, minutes));
+            if (minutes > 0) {
+                args.add(I18n.of(WadaTranslate.UTIL_TIME_MINUTE, minutes));
+            }
         }
         if (fields.contains(TimeField.SECOND)) {
-            val seconds = difference / SECOND;
-            if (seconds > 0 || applyIfZero) args.add(I18n.of(secondI18n, seconds));
+            var ms = (double) difference / SECOND;
+            args.add(I18n.of(WadaTranslate.UTIL_TIME_SECOND, format.format(ms)));
         }
 
-        return I18n.of(I18N.BEESWARM_UTIL_TIME_TIME_LEFT, args.toArray());
+        return I18n.of(WadaTranslate.UTIL_TIME_TIME_LEFT, args.toArray());
     }
 
     public String get() {
@@ -99,7 +117,8 @@ public class TimeFormatter {
         DAY,
         HOUR,
         MINUTE,
-        SECOND
+        SECOND,
+        MILLISECOND,
     }
 
 }

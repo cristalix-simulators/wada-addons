@@ -14,8 +14,10 @@ public class ImageUtil {
     
     public void setTexture(Image element, String texture) {
         if (texture.startsWith("http")) {
-            Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture)
-                    .thenAccept(element::setTexture);
+            Enginex.getMinecraft().execute(() ->
+                    Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture)
+                            .thenAccept(element::setTexture)
+            );
         } else {
             element.setTexture(texture);
         }

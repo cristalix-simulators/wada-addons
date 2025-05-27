@@ -9,14 +9,14 @@ import org.bukkit.event.player.PlayerEvent;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlayerGiftBattlePassItemEvent extends PlayerEvent {
+public class PlayerGiftBattlePassEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
     String target;
     String tier;
 
-    public PlayerGiftBattlePassItemEvent(Player who, String target, String tier) {
+    public PlayerGiftBattlePassEvent(Player who, String target, String tier) {
         super(who);
         this.target = target;
         this.tier = tier;

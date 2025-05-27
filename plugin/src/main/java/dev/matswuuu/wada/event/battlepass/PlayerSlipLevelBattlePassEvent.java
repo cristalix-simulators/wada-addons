@@ -9,17 +9,15 @@ import org.bukkit.event.player.PlayerEvent;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlayerSlipLevelBattlePassItemEvent extends PlayerEvent {
+public class PlayerSlipLevelBattlePassEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
-    String target;
-    String tier;
+    int levels;
 
-    public PlayerSlipLevelBattlePassItemEvent(Player who, String target, String tier) {
+    public PlayerSlipLevelBattlePassEvent(Player who, int levels) {
         super(who);
-        this.target = target;
-        this.tier = tier;
+        this.levels = levels;
     }
 
     @Override

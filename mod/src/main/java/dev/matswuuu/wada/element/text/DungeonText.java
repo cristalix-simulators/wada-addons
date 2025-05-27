@@ -1,4 +1,4 @@
-package dev.matswuuu.wada;
+package dev.matswuuu.wada.element.text;
 
 import dev.xdark.clientapi.opengl.GlStateManager;
 import dev.xdark.clientapi.render.BufferBuilder;
@@ -10,7 +10,6 @@ import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.color.util.ColorUtil;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.manager.InteractionManager;
 import gg.cristalix.enginex.math.V3;
 import lombok.AccessLevel;

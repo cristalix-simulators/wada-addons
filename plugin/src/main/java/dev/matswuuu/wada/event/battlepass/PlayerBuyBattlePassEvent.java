@@ -1,6 +1,5 @@
 package dev.matswuuu.wada.event.battlepass;
 
-import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -10,13 +9,13 @@ import org.bukkit.event.player.PlayerEvent;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlayerBuyBattlePassItemEvent extends PlayerEvent {
+public class PlayerBuyBattlePassEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
     String tier;
 
-    public PlayerBuyBattlePassItemEvent(Player who, String tier) {
+    public PlayerBuyBattlePassEvent(Player who, String tier) {
         super(who);
         this.tier = tier;
     }

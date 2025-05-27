@@ -5,6 +5,7 @@ import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Accessors(chain = true)
@@ -15,10 +16,10 @@ import java.util.Map;
 public class BattlePassLevel {
 
     int requiredExperience;
-    Map<String, BattlePassItem> items = new HashMap<>();
+    Map<String, BattlePassItem> items = new LinkedHashMap<>();
 
-    public BattlePassLevel addItem(String grade, BattlePassItem item) {
-        items.put(grade, item);
+    public BattlePassLevel addItem(String tier, BattlePassItem item) {
+        items.put(tier, item);
         return this;
     }
 

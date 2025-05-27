@@ -20,6 +20,14 @@ public class WadaChannel {
     public final String ENTER_PROMO_CODE = register("menu:donate:p:ent");
     public final String RESULT_PROMO_CODE = register("menu:donate:p:res");
 
+    public final String SETTINGS_BATTLE_PASS_MENU = register("menu:bp:settings");
+    public final String OPEN_BATTLE_PASS_MENU = register("menu:bp:open");
+    public final String DATA_BATTLE_PASS_MENU = register("menu:bp:data");
+    public final String CLAIM_ITEM_BATTLE_PASS = register("menu:bp:claim");
+    public final String SKIP_LEVELS_BATTLE_PASS = register("menu:bp:skip");
+    public final String BUY_BATTLE_PASS = register("menu:bp:buy");
+    public final String GIFT_BATTLE_PASS = register("menu:bp:buy");
+
     public String register(String channel) {
         assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;
         CHANNELS.add(channel);

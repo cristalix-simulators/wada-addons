@@ -1,6 +1,7 @@
 package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
+import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
 import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.Listener;
@@ -57,6 +58,8 @@ public class WadaAddonsMod extends JavaMod {
         this.internalListener = this.clientApi.eventBus().createListener();
         this.modulesListener = this.clientApi.eventBus().createListener();
         Enginex.getInstance().setGlobalMod(true);
+
+        this.cleanAndReload();
     }
 
     @Override
@@ -103,6 +106,7 @@ public class WadaAddonsMod extends JavaMod {
         });
         this.registerModule(MenuManager.class);
         this.registerModule(DonateMenuManager.class);
+        this.registerModule(BattlePassMenuManager.class);
     }
 
     public <T extends AbstractModule> void registerModule(Class<T> clazz) {
@@ -143,6 +147,7 @@ public class WadaAddonsMod extends JavaMod {
         this.clientApi.eventBus().unregisterAll(this.listener);
         TextureManager textureManager = Enginex.getTextureManager();
         textureManager.loadStaticTextureFromUrl("https://storage.c7x.dev/wada/textures/end_screen_banner.png", "wada:textures/end_screen/banner");
+        textureManager.loadTextureFromJar("wada", "dungeon-font", "/assets/text/dungeonFont.png");
 
         for (AbstractModule module : this.modules.values()) {
             if (module.isForceLoad() && !module.isLoaded()) {

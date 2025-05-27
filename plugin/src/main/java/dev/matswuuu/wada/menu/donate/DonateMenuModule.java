@@ -38,7 +38,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     /**
      * key - ID игрока
-     * value - открытое меню
+     * value - настройки меню
      */
     final Map<UUID, DonateSettings> openSettings = new HashMap<>();
     final IAddonsMenuManager menuManager;
@@ -193,7 +193,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
                     new ModTransfer()
                             .writeByte(AddonsProtocolVersion.BALANCE_DONATE_MENU)
                             .writeJson(balanceData)
-                            .send("w2:" + WadaChannel.BALANCE_DONATE_MENU, players)
+                            .send("w2:" + WadaChannel.BALANCE_DONATE_MENU, player)
             );
         }
     }

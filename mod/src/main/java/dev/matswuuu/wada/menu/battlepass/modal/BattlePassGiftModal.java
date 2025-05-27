@@ -1,9 +1,12 @@
 package dev.matswuuu.wada.menu.battlepass.modal;
 
+import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -19,6 +22,7 @@ import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -26,65 +30,38 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 
-@Accessors(chain = true)
-@Setter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassGiftModal extends GuiModal {
 
-    DonateMenu donateMenu;
-    Text itemInfoText;
-    Image itemImage;
-
-    @NonFinal
-    DonateItemData itemData;
-    @NonFinal
-    String currencyKey;
-    @NonFinal
-    int amount;
-
-    public BattlePassGiftModal(DonateMenu donateMenu) {
-        this.donateMenu = donateMenu;
-
-        val titleText = new Text("Оформление подарка");
+    public BattlePassGiftModal(BattlePassMenu menu) {
+        val titleText = new Text("Подарить Боевой пропуск");
         val titleContainer = new Container()
                 .setSize(new V3(378, 16))
                 .addChild(titleText);
 
-        val line = new Rectangle()
-                .setColor(Palette.GREY_DARK)
-                .setSize(new V3(350, 2))
-                .setPos(new V3(0, -2));
-
-        val infoText = new Text("§7О подарке");
-        itemImage = new Image()
-                .setSize(new V3(68, 68));
-        itemInfoText = new Text();
-        val itemInfoLayout = new HorizontalLayout()
-                .setSpacing(24)
-                .addChild(itemImage, itemInfoText);
-        val infoLayout = new VerticalLayout()
-                .setInset(14)
-                .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(infoText, line, itemInfoLayout);
-
-        val receiverText = new Text("§7Получатель");
         val receiverInput = new Input()
                 .setPlaceholder("\uE0CD Поиск игрока")
-                .setTabCompletionId("donate-menu")
-                .setSize(new V3(350, 38));
-        val receiverLayout = new VerticalLayout()
-                .setInset(14)
-                .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(receiverText, line, receiverInput);
+                .setTabCompletionId("battle-pass-menu")
+                .setSize(new V3(378, 38));
 
-        val sendButton = new Button("Отправить")
+        val sendButton = new Button("Подарить")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(182, 38));
+        sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            val nick = receiverInput.getText();
+            if (nick.isEmpty()) {
+                receiverInput.playFailAnimation();
+                return;
+            }
+
+            val channelManager = menu.getMenuManager().getWada().getChannelManager();
+            val sendData = new ModTransfer()
+                    .writeString(nick);
+            channelManager.send(WadaChannel.GIFT_BATTLE_PASS, sendData);
+        });
         val cancelButton = new Button("Отмена")
                 .setButtonColor(ButtonColor.RED)
                 .setSize(new V3(182, 38));
+        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
         val buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(sendButton, cancelButton);
@@ -92,43 +69,20 @@ public class BattlePassGiftModal extends GuiModal {
         val root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(Palette.GRAY_DARK_62)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(titleContainer, infoLayout, receiverLayout, buttonLayout);
+                .addChild(titleContainer, receiverInput, buttonLayout);
         addChild(root);
 
-        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            if (Animation.hasAnimation(root, "open_close")) return;
-            close();
-
-            val buyModal = donateMenu.getBuyItemModal();
-            buyModal.setEnabled(true);
-            Animation.play(buyModal.getRoot(), "open_close", 0.26, (element, progress) -> {
-                element.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)).setAlpha(progress);
-            });
+        setCloseOnEsc(true);
+        setOpenAnimation(0.26, (element, progress) -> {
+            root.setScale(menu.getScaleGui() * (0.5 + 0.5 * progress));
+            menu.setModalBlur((float) (progress * 4));
         });
-
-        setOpenAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress))
-        );
-        setCloseAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress))
-        );
-    }
-
-    @Override
-    public void open() {
-        super.open();
-
-        ImageUtil.setTexture(itemImage, itemData.getImage());
-
-        val donateSettings = donateMenu.getDonateSettings();
-        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
-        itemInfoText.setValue(
-                itemData.getName(),
-                "Количество: §a" + amount,
-                ItemPriceText.format(itemData, donateSettings, balanceData, currencyKey, amount)
-        );
+        setCloseAnimation(0.26, (element, progress) -> {
+            root.setScale(menu.getScaleGui() * (1 - 0.5 * progress));
+            menu.setModalBlur((float) ((1 - progress) * 4));
+        });
     }
 
 }

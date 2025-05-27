@@ -1,5 +1,11 @@
 package dev.matswuuu.wada.menu.battlepass;
 
-public interface BattlePassDataProvider {
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
+import org.bukkit.entity.Player;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+
+public interface BattlePassDataProvider extends Function<Player, CompletableFuture<BattlePassData>> {
 
 }

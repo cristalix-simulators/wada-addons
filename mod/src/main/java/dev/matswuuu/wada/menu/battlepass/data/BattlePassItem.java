@@ -1,5 +1,7 @@
 package dev.matswuuu.wada.menu.battlepass.data;
 
+import dev.xdark.clientapi.item.ItemStack;
+import gg.cristalix.enginex.color.Color;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
@@ -11,8 +13,7 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 public class BattlePassItem {
 
-    String image;
-    int amount;
-    String tooltip;
+    ItemStack item;
+    Color color;
 
 }

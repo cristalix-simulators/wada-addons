@@ -37,6 +37,12 @@ public class DonateMenuManager extends AbstractModule {
     @Getter
     BalanceData balanceData;
 
+    private void setDonateSettings(DonateSettings donateSettings) {
+        this.donateSettings = donateSettings;
+        donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
+        balanceData = new BalanceData();
+    }
+
     @Override
     public void init() {
         GsonUtil.configure(gsonBuilder -> {
@@ -139,12 +145,6 @@ public class DonateMenuManager extends AbstractModule {
                 }
             }
         });
-    }
-
-    private void setDonateSettings(DonateSettings donateSettings) {
-        this.donateSettings = donateSettings;
-        donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
-        balanceData = new BalanceData();
     }
 
     @Override

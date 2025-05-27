@@ -1,4 +1,4 @@
-package dev.matswuuu.wada;
+package dev.matswuuu.wada.element.text;
 
 import lombok.Value;
 

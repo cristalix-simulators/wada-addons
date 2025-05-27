@@ -71,8 +71,8 @@ public class GiftItemModal extends GuiModal {
 
         val receiverText = new Text("§7Получатель");
         val receiverInput = new Input()
-                .setPlaceHolder("\uE0CD Поиск игрока")
-                .setActiveTabId("donate-menu")
+                .setPlaceholder("\uE0CD Поиск игрока")
+                .setTabCompletionId("donate-menu")
                 .setSize(new V3(350, 38));
         val receiverLayout = new VerticalLayout()
                 .setInset(14)

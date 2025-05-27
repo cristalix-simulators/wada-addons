@@ -23,62 +23,34 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 
-@Accessors(chain = true)
-@Setter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassBuyModal extends GuiModal {
 
-    BattlePassMenu menu;
-
-    @NonFinal
-    DonateItemData itemData;
-    @NonFinal
-    String currencyKey;
-    @NonFinal
-    int amount;
-
     public BattlePassBuyModal(BattlePassMenu menu) {
-        this.menu = menu;
+        val text = new Text("Вы уверены, что хотите купить Боевой пропуск?")
+                .setAutoSkip(378)
+                .setOriginAndAlign(Relative.CENTER);
 
-        val titleText = new Text("Подарить Боевой пропуск");
-        val titleContainer = new Container()
-                .setSize(new V3(378, 16))
-                .addChild(titleText);
-
-        val receiverInput = new Input()
-                .setPlaceholder("\uE0CD Поиск игрока")
-                .setTabCompletionId("donate-menu")
-                .setSize(new V3(378, 38));
-
-        val sendButton = new Button("Подарить")
+        val acceptButton = new Button("Да")
                 .setButtonColor(ButtonColor.GREEN)
-                .setSize(new V3(182, 38));
-        sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val nick = receiverInput.getText();
-            if (nick.isEmpty()) {
-                receiverInput.playFailAnimation();
-                return;
-            }
-
+                .setSize(new V3(160, 38));
+        acceptButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             val channelManager = menu.getMenuManager().getWada().getChannelManager();
-            val sendData = new ModTransfer()
-                    .writeString(nick);
-            channelManager.send(WadaChannel.GIFT_BATTLE_PASS, sendData);
+            channelManager.send(WadaChannel.BUY_BATTLE_PASS, new ModTransfer());
         });
-        val cancelButton = new Button("Отмена")
+        val cancelButton = new Button("Нет")
                 .setButtonColor(ButtonColor.RED)
-                .setSize(new V3(182, 38));
+                .setSize(new V3(160, 38));
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
         val buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(sendButton, cancelButton);
+                .addChild(acceptButton, cancelButton);
 
         val root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(Palette.GRAY_DARK_62)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(titleContainer, receiverInput, buttonLayout);
+                .addChild(text, buttonLayout);
         addChild(root);
 
         setCloseOnEsc(true);

@@ -2,11 +2,13 @@ package dev.matswuuu.wada.menu.battlepass.modal;
 
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.input.AbstractTextInput;
 import gg.cristalix.enginex.element.input.Input;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -20,30 +22,38 @@ import lombok.val;
 public class BattlePassSkipLevelModal extends GuiModal {
 
     public BattlePassSkipLevelModal(BattlePassMenu menu) {
-        val titleText = new Text("Подарить Боевой пропуск");
+        val titleText = new Text("Пропуск уровней");
         val titleContainer = new Container()
                 .setSize(new V3(378, 16))
                 .addChild(titleText);
 
         val receiverInput = new Input()
-                .setPlaceholder("\uE0CD Поиск игрока")
-                .setTabCompletionId("donate-menu")
+                .setFilter(AbstractTextInput.NUMBERS_FILTER)
+                .setPlaceholder("Количество уровней")
                 .setSize(new V3(378, 38));
 
-        val sendButton = new Button("Подарить")
+        val sendButton = new Button("Купить")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(182, 38));
         sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val nick = receiverInput.getText();
-            if (nick.isEmpty()) {
-                receiverInput.playFailAnimation();
-                return;
-            }
+            try {
+                val levels = Integer.parseInt(receiverInput.getText());
+                if (levels <= 0) return;
 
-            val channelManager = menu.getMenuManager().getWada().getChannelManager();
-            val sendData = new ModTransfer()
-                    .writeString(nick);
-            channelManager.send(WadaChannel.GIFT_BATTLE_PASS, sendData);
+                val max = menu.getBattlePassSettings().getLevels().size() -
+                        menu.getBattlePassMenuManager().getBattlePassData().getLevel();
+                if (levels > max) {
+                    receiverInput.playFailAnimation();
+                    return;
+                }
+
+                val channelManager = menu.getMenuManager().getWada().getChannelManager();
+                val sendData = new ModTransfer()
+                        .writeInt(levels);
+                channelManager.send(WadaChannel.SKIP_LEVELS_BATTLE_PASS, sendData);
+            } catch (NumberFormatException ignored) {
+                receiverInput.playFailAnimation();
+            }
         });
         val cancelButton = new Button("Отмена")
                 .setButtonColor(ButtonColor.RED)
