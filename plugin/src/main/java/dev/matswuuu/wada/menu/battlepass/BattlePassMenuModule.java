@@ -13,6 +13,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -62,19 +63,27 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             }
 
             new PlayerClaimBattlePassItemEvent(player, item).callEvent();
+            updatePlayerData(player);
         });
         Wada.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
             new PlayerBuyBattlePassEvent(player, null).callEvent();
+            updatePlayerData(player);
         });
         Wada.registerWadaChannel(WadaChannel.GIFT_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
             val targetNick = data.readString();
             new PlayerGiftBattlePassEvent(player, targetNick, null).callEvent();
+
+            val targetPlayer = Bukkit.getPlayer(targetNick);
+            if (targetPlayer != null) {
+                updatePlayerData(targetPlayer);
+            }
         });
         Wada.registerWadaChannel(WadaChannel.SKIP_LEVELS_BATTLE_PASS, (player, data) -> {
             val levels = data.readInt();
             new PlayerSlipLevelBattlePassEvent(player, levels).callEvent();
+            updatePlayerData(player);
         });
     }
 
@@ -98,6 +107,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
     @Override
     public void open(@NotNull Player... players) {
+        updatePlayerData(players);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.OPEN_BATTLE_PASS_MENU)
                 .send("w2:" + WadaChannel.OPEN_BATTLE_PASS_MENU, players);

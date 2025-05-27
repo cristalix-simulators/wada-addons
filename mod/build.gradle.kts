@@ -9,7 +9,7 @@ plugins {
 }
 
 apply {
-    plugin("gg.cristalix.bundler")
+    plugin("gg.cristalix.bundler")  
     plugin("dev.matswuuu.sprukkit.sprukkit-management")
 }
     
