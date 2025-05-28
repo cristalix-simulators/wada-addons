@@ -16,6 +16,8 @@ import ru.cristalix.wada.util.Color;
 @AllArgsConstructor
 public class BattlePassItem {
 
+    public final static BattlePassItem EMPTY = new BattlePassItem();
+
     ItemStack item;
     Color color;
 

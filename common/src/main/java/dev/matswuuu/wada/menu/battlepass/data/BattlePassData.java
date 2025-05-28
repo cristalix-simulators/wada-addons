@@ -17,18 +17,18 @@ public class BattlePassData {
     int level = 1;
     int experience;
     String tier;
-    Map<Integer, Map<String, Boolean>> collectedItems = new HashMap<>();
+    Map<Integer, Set<String>> claimedRewards = new HashMap<>();
     List<BattlePassMissionPeriod> missionPeriods = new ArrayList<>();
 
-    public BattlePassData addCollectedItem(int level, Map<String, Boolean> collectedItems) {
-        this.collectedItems.put(level, collectedItems);
+    public BattlePassData addClaimedItem(int level, Set<String> collectedItems) {
+        this.claimedRewards.put(level, collectedItems);
         return this;
     }
 
-    public BattlePassData addCollectedItem(int level, String tier, boolean collected) {
-        val map = new HashMap<String, Boolean>();
-        map.put(tier, collected);
-        return addCollectedItem(level, map);
+    public BattlePassData addClaimedItem(int level, String tier) {
+        val set = new HashSet<String>();
+        set.add(tier);
+        return addClaimedItem(level, set);
     }
 
 }

@@ -88,7 +88,7 @@ public class BattlePassRewardBlock extends Container {
         var maxY = 0D;
         for (var i = 0; i < levels.size(); i++) {
             val level = levels.get(i);
-            val collectedItem = data.getCollectedItems().get(i);
+            val collectedItem = data.getClaimedRewards().get(i);
             val canCollect = data.getLevel() - 1 >= i;
 
             val items = new ArrayList<AbstractElement<?>>();
@@ -98,7 +98,7 @@ public class BattlePassRewardBlock extends Container {
                 val tier = e.getKey();
                 val item = e.getValue();
                 val itemElement = new BattlePassItemElement(item, canCollect,
-                        collectedItem != null && collectedItem.getOrDefault(tier, false));
+                        collectedItem != null && collectedItem.contains(tier));
 
                 itemElement.registerEvent(MouseLeftReleaseEvent.class, event -> {
                     if (!canCollect || item == null) return;

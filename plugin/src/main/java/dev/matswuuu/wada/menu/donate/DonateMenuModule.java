@@ -187,7 +187,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
     }
 
     @Override
-    public void updateBalance(@NonNull @NotNull Player... players) {
+    public void updateBalance(@NotNull Player... players) {
         for (val player : players) {
             balanceProvider.apply(player.getUniqueId()).thenAccept(balanceData ->
                     new ModTransfer()

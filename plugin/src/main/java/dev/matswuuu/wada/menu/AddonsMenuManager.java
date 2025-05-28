@@ -17,6 +17,8 @@ import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.Color;
 import ru.cristalix.wada.util.ModTransfer;
 
+import java.util.Base64;
+
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AddonsMenuManager extends AbstractModule implements IAddonsMenuManager {
 
@@ -41,8 +43,11 @@ public class AddonsMenuManager extends AbstractModule implements IAddonsMenuMana
         });
         GlobalSerializers.configure(gsonBuilder -> {
             gsonBuilder.registerTypeAdapter(ItemStack.class, (JsonSerializer<ItemStack>) (o, type, context) -> {
-                val nbt = FastNbtSupport.support().getNbt(o);
-                return context.serialize(nbt);
+                val buffer = new ModTransfer().writeItem(o).getBuffer();
+                val bytes = new byte[buffer.readableBytes()];
+                buffer.getBytes(buffer.readerIndex(), bytes);
+                String base64 = Base64.getEncoder().encodeToString(bytes);
+                return new JsonPrimitive(base64);
             });
         });
     }

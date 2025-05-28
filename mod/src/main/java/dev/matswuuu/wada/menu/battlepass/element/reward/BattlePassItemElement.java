@@ -44,7 +44,7 @@ public class BattlePassItemElement extends CarvedRectangle {
     public BattlePassItemElement(BattlePassItem item,
                                  boolean canCollect,
                                  boolean collected) {
-        this.canCollect = canCollect && item != null;
+        this.canCollect = canCollect && item.getItem() != null;
 
         val itemRender = new ItemRender()
                 .setSize(new V3(100, 100))
@@ -55,7 +55,7 @@ public class BattlePassItemElement extends CarvedRectangle {
         setOriginAndAlign(Relative.CENTER);
         addChild(itemRender);
 
-        if (item == null) {
+        if (item.getItem() == null) {
             val emptyItem = ItemStack.of(Item.of(337), 1, 0);
             emptyItem.setTagInfo("other", NBTTagString.of("tochka"));
             itemRender.setItem(emptyItem);
