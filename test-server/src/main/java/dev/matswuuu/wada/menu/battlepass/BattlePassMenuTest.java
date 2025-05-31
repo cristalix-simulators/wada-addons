@@ -15,6 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.stereotype.Component;
+import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.Color;
 
 import java.time.Duration;
@@ -25,6 +26,8 @@ import java.util.concurrent.CompletableFuture;
 
 @Component
 public class BattlePassMenuTest {
+
+    BattlePassSettings settings;
 
     @PostConstruct
     public void init() {
@@ -48,7 +51,7 @@ public class BattlePassMenuTest {
             levels.add(level);
         }
 
-        val settings = new BattlePassSettings()
+        settings = new BattlePassSettings()
                 .setLevels(levels)
                 .setEndDate(System.currentTimeMillis() + Duration.ofDays(90).toMillis());
         WadaAddons.get().getMenuManager().getBattlePassMenu().setBattlePassSettings(settings);
@@ -90,6 +93,12 @@ public class BattlePassMenuTest {
         if (event.getMessage().equals("bp")) {
             event.setCancelled(true);
             WadaAddons.get().getMenuManager().getBattlePassMenu().open(event.getPlayer());
+        }
+
+        if (event.getMessage().equals("bp-u")) {
+            event.setCancelled(true);
+            var bpMenu = WadaAddons.get().getMenuManager().getBattlePassMenu();
+            bpMenu.sendSettings(settings, event.getPlayer());
         }
     }
 

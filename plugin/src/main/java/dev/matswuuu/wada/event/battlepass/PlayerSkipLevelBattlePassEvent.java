@@ -2,20 +2,28 @@ package dev.matswuuu.wada.event.battlepass;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
 
+import java.util.concurrent.CompletableFuture;
+
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlayerSlipLevelBattlePassEvent extends PlayerEvent {
+public class PlayerSkipLevelBattlePassEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
     int levels;
 
-    public PlayerSlipLevelBattlePassEvent(Player who, int levels) {
+    @Setter
+    @NonFinal
+    CompletableFuture<?> updateFuture;
+
+    public PlayerSkipLevelBattlePassEvent(Player who, int levels) {
         super(who);
         this.levels = levels;
     }

@@ -30,7 +30,10 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassGiftModal extends GuiModal {
+
+    Button sendButton;
 
     public BattlePassGiftModal(BattlePassMenu menu) {
         val titleText = new Text("Подарить Боевой пропуск");
@@ -43,7 +46,7 @@ public class BattlePassGiftModal extends GuiModal {
                 .setTabCompletionId("battle-pass-menu")
                 .setSize(new V3(378, 38));
 
-        val sendButton = new Button("Подарить")
+        sendButton = new Button("Подарить")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(182, 38));
         sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -52,6 +55,8 @@ public class BattlePassGiftModal extends GuiModal {
                 receiverInput.playFailAnimation();
                 return;
             }
+
+            sendButton.setActive(false);
 
             val channelManager = menu.getMenuManager().getWada().getChannelManager();
             val sendData = new ModTransfer()
@@ -83,6 +88,12 @@ public class BattlePassGiftModal extends GuiModal {
             root.setScale(menu.getScaleGui() * (1 - 0.5 * progress));
             menu.setModalBlur((float) ((1 - progress) * 4));
         });
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        sendButton.setActiveInstant(false);
     }
 
 }

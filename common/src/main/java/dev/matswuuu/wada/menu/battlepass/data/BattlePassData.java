@@ -18,7 +18,7 @@ public class BattlePassData {
     int experience;
     String tier;
     Map<Integer, Set<String>> claimedRewards = new HashMap<>();
-    List<BattlePassMissionPeriod> missionPeriods = new ArrayList<>();
+    List<? extends BattlePassMissionPeriod> missionPeriods = new ArrayList<>();
 
     public BattlePassData addClaimedItem(int level, Set<String> collectedItems) {
         this.claimedRewards.put(level, collectedItems);

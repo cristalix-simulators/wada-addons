@@ -23,17 +23,22 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassBuyModal extends GuiModal {
+
+    Button acceptButton;
 
     public BattlePassBuyModal(BattlePassMenu menu) {
         val text = new Text("Вы уверены, что хотите купить Боевой пропуск?")
                 .setAutoSkip(378)
                 .setOriginAndAlign(Relative.CENTER);
 
-        val acceptButton = new Button("Да")
+        acceptButton = new Button("Да")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(160, 38));
         acceptButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            acceptButton.setActive(false);
+
             val channelManager = menu.getMenuManager().getWada().getChannelManager();
             channelManager.send(WadaChannel.BUY_BATTLE_PASS, new ModTransfer());
         });
@@ -62,6 +67,12 @@ public class BattlePassBuyModal extends GuiModal {
             root.setScale(menu.getScaleGui() * (1 - 0.5 * progress));
             menu.setModalBlur((float) ((1 - progress) * 4));
         });
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        acceptButton.setActiveInstant(true);
     }
 
 }

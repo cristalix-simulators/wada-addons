@@ -33,7 +33,6 @@ public class BattlePassMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU) {
                 val json = data.readString();
                 val settings = GsonUtil.fromJson(json, BattlePassSettings.class);
-                System.out.println(settings);
                 setBattlePassSettings(settings);
             }
         });

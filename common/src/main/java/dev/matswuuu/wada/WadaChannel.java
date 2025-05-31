@@ -10,6 +10,8 @@ public class WadaChannel {
 
     private final Set<String> CHANNELS = new HashSet<>();
 
+    public final String PREFIX = "w3:";
+
     public final String SETTINGS_DONATE_MENU = register("menu:donate:settings");
     public final String OPEN_DONATE_MENU = register("menu:donate:open");
     public final String BALANCE_DONATE_MENU = register("menu:donate:balance");
@@ -24,9 +26,10 @@ public class WadaChannel {
     public final String OPEN_BATTLE_PASS_MENU = register("menu:bp:open");
     public final String DATA_BATTLE_PASS_MENU = register("menu:bp:data");
     public final String CLAIM_ITEM_BATTLE_PASS = register("menu:bp:claim");
+    public final String CLAIM_MISSION_XP_BATTLE_PASS = register("menu:bp:xp");
     public final String SKIP_LEVELS_BATTLE_PASS = register("menu:bp:skip");
     public final String BUY_BATTLE_PASS = register("menu:bp:buy");
-    public final String GIFT_BATTLE_PASS = register("menu:bp:buy");
+    public final String GIFT_BATTLE_PASS = register("menu:bp:gift");
 
     public String register(String channel) {
         assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;

@@ -20,4 +20,8 @@ public class BattlePassMissionPeriod {
     long updateTime;
     List<BattlePassMission> missions;
 
+    public boolean shouldUpdate() {
+        return System.currentTimeMillis() >= updateTime && updateTime > 0;
+    }
+
 }

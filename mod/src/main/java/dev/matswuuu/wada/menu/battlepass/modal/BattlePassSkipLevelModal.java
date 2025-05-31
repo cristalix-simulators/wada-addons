@@ -17,9 +17,14 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import lombok.val;
 
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassSkipLevelModal extends GuiModal {
+
+    Button sendButton;
 
     public BattlePassSkipLevelModal(BattlePassMenu menu) {
         val titleText = new Text("Пропуск уровней");
@@ -32,7 +37,7 @@ public class BattlePassSkipLevelModal extends GuiModal {
                 .setPlaceholder("Количество уровней")
                 .setSize(new V3(378, 38));
 
-        val sendButton = new Button("Купить")
+        sendButton = new Button("Купить")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(182, 38));
         sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -46,6 +51,8 @@ public class BattlePassSkipLevelModal extends GuiModal {
                     receiverInput.playFailAnimation();
                     return;
                 }
+
+                sendButton.setActive(false);
 
                 val channelManager = menu.getMenuManager().getWada().getChannelManager();
                 val sendData = new ModTransfer()
@@ -80,6 +87,12 @@ public class BattlePassSkipLevelModal extends GuiModal {
             root.setScale(menu.getScaleGui() * (1 - 0.5 * progress));
             menu.setModalBlur((float) ((1 - progress) * 4));
         });
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        sendButton.setActiveInstant(true);
     }
 
 }

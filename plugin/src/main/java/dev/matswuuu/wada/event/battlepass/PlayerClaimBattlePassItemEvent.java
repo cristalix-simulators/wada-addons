@@ -18,10 +18,15 @@ public class PlayerClaimBattlePassItemEvent extends PlayerEvent {
     public static final HandlerList handlers = new HandlerList();
 
     BattlePassItem item;
+    int level;
+    String tier;
 
-    public PlayerClaimBattlePassItemEvent(Player who, BattlePassItem item) {
+    public PlayerClaimBattlePassItemEvent(Player who, BattlePassItem item,
+                                          int level, String tier) {
         super(who);
         this.item = item;
+        this.level = level;
+        this.tier = tier;
     }
 
     @Override

@@ -15,8 +15,9 @@ import lombok.experimental.FieldDefaults;
 public class BattlePassMission {
 
     String text;
-    int progress;
-    int required;
+    long progress;
+    long required;
     int experienceReward;
+    boolean canGetReward = true;
 
 }

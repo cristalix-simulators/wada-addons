@@ -39,11 +39,12 @@ public class BattlePassMissionBlock extends Container {
         setOriginAndAlign(Relative.TOP);
     }
 
-    private void setupPeriods(List<BattlePassMissionPeriod> periods) {
+    private void setupPeriods(List<? extends BattlePassMissionPeriod> periods) {
         val periodsLayout = new VerticalLayout();
 
         val size = periods.size();
         for (var i = 0; i < size; i++) {
+            val periodIndex = i;
             val period = periods.get(i);
             val first = i == 0;
             val last = i == size - 1;
@@ -53,7 +54,7 @@ public class BattlePassMissionBlock extends Container {
                     .setColor(Palette.GRAY_DARK_62)
                     .setSize(new V3(224, 68));
             periodButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-                selectPeriod(period);
+                selectPeriod(periodIndex);
                 selectedButton = periodButton;
                 selectedButton.setActive(false);
             });
@@ -61,12 +62,17 @@ public class BattlePassMissionBlock extends Container {
             val updateTime = period.getUpdateTime();
             if (updateTime != 0) {
                 periodButton.registerEvent(PreTickEvent.class, event -> {
-                    val formatted = TimeFormatter.ofMilliseconds(updateTime)
-                            .with(TimeFormatter.TimeField.DAY)
-                            .with(TimeFormatter.TimeField.HOUR)
-                            .with(TimeFormatter.TimeField.MINUTE)
-                            .get("§7");
-                    periodButton.getTextElement().setValue(period.getText(), formatted);
+                    val time = updateTime - System.currentTimeMillis();
+                    if (time <= 1_000) {
+                        periodButton.getTextElement().setValue(period.getText());
+                    } else {
+                        val formatted = TimeFormatter.ofMilliseconds(time)
+                                .with(TimeFormatter.TimeField.DAY)
+                                .with(TimeFormatter.TimeField.HOUR)
+                                .with(TimeFormatter.TimeField.MINUTE)
+                                .get("§7");
+                        periodButton.getTextElement().setValue(period.getText(), formatted);
+                    }
                 });
             }
 
@@ -97,13 +103,20 @@ public class BattlePassMissionBlock extends Container {
         addChild(missionsScroll);
     }
 
-    private void selectPeriod(BattlePassMissionPeriod period) {
+    private void selectPeriod(int periodIndex) {
         missionsScroll.clearChildren();
         if (selectedButton != null) selectedButton.setActive(true);
         missionsScroll.setScrollProgress(0);
 
-        for (val mission : period.getMissions()) {
-            val element = new BattlePassMissionElement(mission)
+        val data = menu.getBattlePassMenuManager().getBattlePassData();
+        val periods = data.getMissionPeriods();
+        val period = periods.get(periodIndex);
+
+        val missions = period.getMissions();
+        for (var i = 0; i < missions.size(); i++) {
+            val mission = missions.get(i);
+
+            val element = new BattlePassMissionElement(menu, mission, periodIndex, i)
                     .setScale(0);
             missionsScroll.addChild(element);
 
@@ -120,7 +133,7 @@ public class BattlePassMissionBlock extends Container {
         setupPeriods(periods);
         setupScroll();
 
-        selectPeriod(periods.get(0));
+        selectPeriod(0);
     }
 
 }

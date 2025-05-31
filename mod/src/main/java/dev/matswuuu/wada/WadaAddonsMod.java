@@ -57,7 +57,7 @@ public class WadaAddonsMod extends JavaMod {
         });
         this.internalListener = this.clientApi.eventBus().createListener();
         this.modulesListener = this.clientApi.eventBus().createListener();
-        Enginex.getInstance().setGlobalMod(true);
+//        Enginex.getInstance().setGlobalMod(true);
 
         this.cleanAndReload();
     }
@@ -66,6 +66,7 @@ public class WadaAddonsMod extends JavaMod {
     public void asyncOnLoad() {
         this.channelManager = new ChannelManager(this.internalListener);
         this.registerChannels();
+        this.channelManager.send("ready_to_setup", new ModTransfer());
     }
 
     private void registerChannels() {
@@ -79,6 +80,7 @@ public class WadaAddonsMod extends JavaMod {
             this.cleanAndReload();
             this.channelManager.send("ready_to_setup", new ModTransfer());
         }, 1);
+
         this.channelManager.register("load", data -> {
             ProtocolVersion.loadProtocols(data);
             ParticleSystem.initialize(this);

@@ -1,12 +1,11 @@
 package dev.matswuuu.wada.menu.battlepass;
 
 import dev.matswuuu.wada.AddonsProtocolVersion;
+import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.WadaChannel;
-import dev.matswuuu.wada.event.battlepass.PlayerBuyBattlePassEvent;
-import dev.matswuuu.wada.event.battlepass.PlayerClaimBattlePassItemEvent;
-import dev.matswuuu.wada.event.battlepass.PlayerGiftBattlePassEvent;
-import dev.matswuuu.wada.event.battlepass.PlayerSlipLevelBattlePassEvent;
+import dev.matswuuu.wada.event.battlepass.*;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -49,7 +48,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         this.menuManager = menuManager;
 
         Wada.get().registerBukkitEvents(this);
-        Wada.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
             val playerId = player.getUniqueId();
             val level = data.readInt();
             val tier = data.readString();
@@ -62,15 +61,40 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
                 return;
             }
 
-            new PlayerClaimBattlePassItemEvent(player, item).callEvent();
+            new PlayerClaimBattlePassItemEvent(player, item, level, tier).callEvent();
             updatePlayerData(player);
         });
-        Wada.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.CLAIM_MISSION_XP_BATTLE_PASS, (player, data) -> {
+            val periodIndex = data.readInt();
+            val missionIndex = data.readInt();
+
+            dataProvider.apply(player).thenAccept(battlePassData -> {
+                val period = battlePassData.getMissionPeriods().get(periodIndex);
+                val mission = period.getMissions().get(missionIndex);
+
+                if (mission.getProgress() < mission.getRequired()) {
+                    log.warn("VIOLATION. Player {} tried to get reward for period {}, mission {}",
+                            player.getUniqueId(), period, mission);
+                    return;
+                }
+
+                mission.setCanGetReward(false);
+
+                val levels = battlePassSettings.getLevels();
+                val currentLevel = battlePassData.getLevel();
+                val nextLevel = currentLevel <= levels.size() ?
+                        levels.get(currentLevel - 1).getRequiredExperience() : -1;
+
+                new PlayerGetBattlePassMissionXpEvent(player, period, mission, nextLevel).callEvent();
+                updatePlayerData(player, battlePassData);
+            });
+        });
+        WadaAddons.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
             new PlayerBuyBattlePassEvent(player, null).callEvent();
             updatePlayerData(player);
         });
-        Wada.registerWadaChannel(WadaChannel.GIFT_BATTLE_PASS, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.GIFT_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
             val targetNick = data.readString();
             new PlayerGiftBattlePassEvent(player, targetNick, null).callEvent();
@@ -80,10 +104,11 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
                 updatePlayerData(targetPlayer);
             }
         });
-        Wada.registerWadaChannel(WadaChannel.SKIP_LEVELS_BATTLE_PASS, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.SKIP_LEVELS_BATTLE_PASS, (player, data) -> {
             val levels = data.readInt();
-            new PlayerSlipLevelBattlePassEvent(player, levels).callEvent();
-            updatePlayerData(player);
+            val event = new PlayerSkipLevelBattlePassEvent(player, levels);
+            event.callEvent();
+            event.getUpdateFuture().thenRun(() -> updatePlayerData(player));
         });
     }
 
@@ -102,7 +127,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU)
                 .writeJson(battlePassSettings)
-                .send("w2:" + WadaChannel.SETTINGS_BATTLE_PASS_MENU, players);
+                .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_BATTLE_PASS_MENU, players);
     }
 
     @Override
@@ -110,7 +135,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         updatePlayerData(players);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.OPEN_BATTLE_PASS_MENU)
-                .send("w2:" + WadaChannel.OPEN_BATTLE_PASS_MENU, players);
+                .send(WadaChannel.PREFIX + WadaChannel.OPEN_BATTLE_PASS_MENU, players);
     }
 
     @Override
@@ -118,15 +143,17 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         this.dataProvider = dataProvider;
     }
 
+    private void updatePlayerData(@NotNull Player player, BattlePassData battlePassData) {
+        new ModTransfer()
+                .writeByte(AddonsProtocolVersion.DATA_BATTLE_PASS_MENU)
+                .writeJson(battlePassData)
+                .send(WadaChannel.PREFIX + WadaChannel.DATA_BATTLE_PASS_MENU, player);
+    }
+
     @Override
     public void updatePlayerData(@NotNull Player... players) {
         for (val player : players) {
-            dataProvider.apply(player).thenAccept(balanceData ->
-                    new ModTransfer()
-                            .writeByte(AddonsProtocolVersion.DATA_BATTLE_PASS_MENU)
-                            .writeJson(balanceData)
-                            .send("w2:" + WadaChannel.DATA_BATTLE_PASS_MENU, player)
-            );
+            dataProvider.apply(player).thenAccept(battlePassData -> updatePlayerData(player, battlePassData));
         }
     }
 
