@@ -5,11 +5,13 @@ import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
 import dev.matswuuu.wada.util.WadaUtil;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -21,73 +23,49 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class BattlePassMissionElement extends Button {
-
-    BattlePassMenu menu;
-    int period;
-    int index;
+public class BattlePassMissionElement extends CarvedRectangle {
 
     public BattlePassMissionElement(BattlePassMenu menu,
                                     BattlePassMission mission,
                                     int period, int index) {
-        this.menu = menu;
-        this.period = period;
-        this.index = index;
-
-        val missionText = new Text(mission.getText())
-                .setAutoSkip(370)
-                .setPos(new V3(14, 14));
-
-        val experienceText = new Text("\uE1A6 " + mission.getExperienceReward());
-        val experienceLayout = new VerticalLayout()
-                .setInset(8)
-                .setPos(new V3(-14, 14))
-                .setOriginAndAlign(Relative.TOP_RIGHT)
-                .addChild(experienceText);
-
-        val line = new Rectangle()
-                .setColor(Palette.GRAY_62)
-                .setSize(new V3(482 - 14 * 2, 2));
-
         val progress = mission.getProgress();
         val required = mission.getRequired();
-        val progressText = new Text();
 
-        if (progress >= required) {
-            progressText.setValue("§7\uE3F2 Выполнено");
-        } else {
-            progressText.setValue(String.format(
-                    "§7Прогресс %s/%s",
-                    WadaUtil.format(mission.getProgress()), WadaUtil.format(mission.getRequired()))
-            );
-        }
+        val missionText = new Text(mission.getText())
+                .setAutoSkip(350)
+                .setPos(new V3(14, 14));
+        val givenText = new Text("\uE0EB")
+                .setColor(MinecraftColor.MINECRAFT_7)
+                .setPos(new V3(-14, 14))
+                .setOriginAndAlign(Relative.TOP_RIGHT)
+                .setEnabled(false);
 
-        val bottomLayout = new VerticalLayout()
-                .setSpacing(8)
-                .setPos(new V3(14, -14))
-                .setOriginAndAlign(Relative.BOTTOM_LEFT)
-                .addChild(line, progressText);
+        val progressBar = new ProgressBar()
+                .setProgress((double) progress / required)
+                .setCarveSize(2)
+                .setColor(Palette.GREY_DARK_62)
+                .setSize(new V3(334, 12))
+                .setPos(new V3(14, -58))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT);
+        progressBar.getBar()
+                .setColor(Palette.ORANGE);
+        progressBar.getTextElement()
+                .setAutoSkip(330)
+                .setValue(String.format("§7Выполнено §f%s§7/§f%s",
+                        WadaUtil.format(progress), WadaUtil.format(required)))
+                .setPos(new V3(0, -8))
+                .setOrigin(Relative.BOTTOM_LEFT)
+                .setAlign(Relative.TOP_LEFT);
 
-        if (mission.getProgress() >= mission.getRequired() && mission.isCanGetReward()) {
-            setActive(true);
-            setTooltip("\uE3FE Забрать награду");
-        } else {
-            setActive(false);
-        }
-
-        setButtonColor(ButtonColor.GRAY_62);
-        setSize(new V3(482, 160));
-        setOriginAndAlign(Relative.CENTER);
-        addChild(missionText, experienceLayout, bottomLayout);
-
-        registerEvents();
-    }
-
-    private void registerEvents() {
-        registerEvent(ButtonLeftActionEvent.class, event -> {
-            setActive(false);
-            setTooltip((TooltipData) null);
+        val experienceButton = new Button(String.format("Награда: %s \uE1A6", mission.getExperienceReward()))
+                .setCarveCorners(false, false, true, true)
+                .setButtonColor(ButtonColor.GRAY)
+                .setSize(new V3(362, 44))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT);
+        experienceButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            experienceButton.setActive(false);
+            givenText.setEnabled(true);
+            experienceButton.setTooltip((TooltipData) null);
 
             val channelManager = menu.getMenuManager().getWada().getChannelManager();
             val sendData = new ModTransfer()
@@ -95,6 +73,22 @@ public class BattlePassMissionElement extends Button {
                     .writeInt(index);
             channelManager.send(WadaChannel.CLAIM_MISSION_XP_BATTLE_PASS, sendData);
         });
+
+        val canGet = mission.isCanGetReward();
+        if (progress >= required && canGet) {
+            experienceButton.setActive(true);
+            experienceButton.setTooltip("\uE3FE Забрать награду");
+        } else if (!canGet) {
+            givenText.setEnabled(true);
+            experienceButton.setActive(false);
+        } else {
+            experienceButton.setActive(false);
+        }
+
+        setColor(Palette.GRAY_DARK_62);
+        setSize(new V3(362, 216));
+        setOriginAndAlign(Relative.CENTER);
+        addChild(missionText, givenText, progressBar, experienceButton);
     }
 
 }

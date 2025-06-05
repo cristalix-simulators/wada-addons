@@ -16,6 +16,7 @@ import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -37,72 +38,80 @@ public class BattlePassHeader extends HorizontalLayout {
     Text endDateText;
     Text experienceText;
 
-    HorizontalLayout buttonLayout;
-
     @Getter
     ProgressBar progressBar;
-    @Getter
-    Container textContainer;
 
     public BattlePassHeader(BattlePassMenu menu) {
         this.battlePassMenu = menu;
 
         levelText = new Text()
-                .setScale(1.32)
                 .setOriginAndAlign(Relative.CENTER);
         val levelCarved = new CarvedRectangle()
                 .setCarveCorners(true, false, false, true)
-                .setSize(new V3(224, 68))
+                .setSize(new V3(140, 62))
                 .setColor(Palette.GRAY_DARK_62)
-                .setOutlineColor(Palette.GRAY_28)
                 .addChild(levelText);
 
-        val buyPremiumButton = new Button()
-                .setButtonColor(ButtonColor.ORANGE)
-                .setId("buy-premium-button")
-                .setOriginAndAlign(Relative.RIGHT);
-        buyPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getBuyModal().open());
-        val giftPremiumButton = new Button()
-                .setButtonColor(ButtonColor.GREEN)
-                .setId("gift-premium-button")
-                .setOriginAndAlign(Relative.RIGHT);
-        giftPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getGiftModal().open());
-        val skipLevelButton = new Button()
-                .setId("skip-level-button")
-                .setOriginAndAlign(Relative.RIGHT);
-        skipLevelButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getSkipLevelModal().open());
-        buttonLayout = new HorizontalLayout()
-                .setSpacing(14)
-                .addChild(buyPremiumButton, giftPremiumButton, skipLevelButton);
-
+        experienceText = new Text()
+                .setPos(new V3(0, -8))
+                .setOrigin(Relative.BOTTOM_LEFT)
+                .setAlign(Relative.TOP_LEFT);
+        endDateText = new Text()
+                .setPos(new V3(0, -8))
+                .setOrigin(Relative.BOTTOM_RIGHT)
+                .setAlign(Relative.TOP_RIGHT);
         progressBar = new ProgressBar()
                 .setCarveSize(2)
                 .setProgress(0.5)
-                .setSize(new V3(1180, 10));
+                .setSize(new V3(650, 12))
+                .setPos(new V3(14, -10))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT)
+                .addChild(experienceText, endDateText);
         progressBar.getBar()
                 .setSizeY(16)
-                .setColor(Palette.BLUE);
+                .setColor(Palette.CYAN);
 
-        endDateText = new Text()
-                .setOriginAndAlign(Relative.TOP_LEFT);
-        experienceText = new Text()
-                .setOriginAndAlign(Relative.TOP_RIGHT);
-        textContainer = new Container()
-                .setSize(new V3(1180, 22))
-                .addChild(endDateText, experienceText);
+        val skipLevelButton = new Button("Пропустить уровень")
+                .setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        skipLevelButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getSkipLevelModal().open());
 
-        val mid = new VerticalLayout()
-                .setSpacing(8)
-                .addChild(textContainer, progressBar);
+        val midMask = new Mask()
+                .setSize(new V3(940, 62))
+                .addChild(progressBar, skipLevelButton);
+        val leftCarved = new HorizontalLayout()
+                .setColor(Palette.GRAY_DARK_62)
+                .addChild(levelCarved, midMask);
 
-        val rightBlock = new HorizontalLayout()
+        val buyPremiumButton = new Button("Купить")
+                .setButtonColor(ButtonColor.ORANGE);
+        buyPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getBuyModal().open());
+        val giftPremiumButton = new Button("Подарить")
+                .setButtonColor(ButtonColor.GREEN);
+        giftPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getGiftModal().open());
+        val buttonLayout = new HorizontalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .addChild(mid, buttonLayout);
+                .setOriginAndAlign(Relative.RIGHT)
+                .addChild(buyPremiumButton, giftPremiumButton);
 
-        setColor(Palette.GRAY_DARK_62);
-        setOutlineColor(Palette.GRAY_28);
-        addChild(levelCarved, rightBlock);
+        val vipTitleText = new Text("Подписка")
+                .setOriginAndAlign(Relative.CENTER);
+        val vipTitleCarved = new CarvedRectangle()
+                .setCarveCorners(true, false, false, true)
+                .setColor(Palette.GRAY_DARK_62)
+                .setSize(new V3(150, 62))
+                .addChild(vipTitleText);
+        val vipCarved = new CarvedRectangle()
+                .setColor(Palette.GRAY_DARK_62)
+                .setSize(new V3(422, 62))
+                .addChild(vipTitleCarved, buttonLayout);
+
+        val rightBlock = new HorizontalLayout()
+                .setSpacing(14)
+                .addChild(leftCarved, vipCarved);
+
+        addChild(rightBlock);
 
         registerEvents();
     }
@@ -129,30 +138,6 @@ public class BattlePassHeader extends HorizontalLayout {
 
             progressBar.setProgress((double) xp / required);
         });
-    }
-
-    @SuppressWarnings("unchecked")
-    public void changeButtonSize(String id, String text) {
-        val button = getElementById(id, AbstractButton.class);
-        button.setText(text);
-
-        val x = 32 + button.getTextElement().getSize().getX();
-        SimpleAnimation.playSize(
-                button,
-                new V3(x, button.getSize().getY()),
-                Animation.DEFAULT_ANIMATION_SPEED,
-                Animation.DEFAULT_OUT_ANIMATION
-        );
-    }
-
-    public double getWidth() {
-        val xWithoutButtons = getSize().getX() - buttonLayout.getSize().getX();
-        val children = buttonLayout.getChildren();
-        val buttonsX = children.stream()
-                .filter(child -> child instanceof AbstractButton)
-                .mapToDouble(button -> 32 + ((AbstractButton<?>) button).getTextElement().getSize().getX())
-                .sum();
-        return xWithoutButtons + buttonsX + (children.size() - 1) * buttonLayout.getSpacing();
     }
 
 }

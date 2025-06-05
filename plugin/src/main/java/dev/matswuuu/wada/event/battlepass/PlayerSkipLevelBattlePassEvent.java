@@ -21,7 +21,7 @@ public class PlayerSkipLevelBattlePassEvent extends PlayerEvent {
 
     @Setter
     @NonFinal
-    CompletableFuture<?> updateFuture;
+    CompletableFuture<?> updateFuture = CompletableFuture.completedFuture(null);
 
     public PlayerSkipLevelBattlePassEvent(Player who, int levels) {
         super(who);

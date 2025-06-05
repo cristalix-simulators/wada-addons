@@ -25,6 +25,7 @@ import ru.cristalix.wada.util.ModTransfer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @Slf4j
@@ -43,6 +44,8 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     BattlePassSettings battlePassSettings;
     @NonFinal
     BattlePassDataProvider dataProvider;
+    @NonFinal
+    BattlePassInfoProvider infoProvider;
 
     public BattlePassMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
@@ -54,15 +57,32 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             val tier = data.readString();
             val settings = openSettings.get(playerId);
 
-            val levelData =settings.getLevels().get(level);
+            val levelData = settings.getLevels().get(level);
             val item = levelData.getItems().get(tier);
             if (item == null) {
-                log.warn("VIOLATION. Player {} tried to claim non existing item for level {}, tier {}", playerId, level, tier);
+                log.warn("VIOLATION. Player {} tried to claim non-existing item for level {}, tier {}", playerId, level, tier);
                 return;
             }
 
-            new PlayerClaimBattlePassItemEvent(player, item, level, tier).callEvent();
-            updatePlayerData(player);
+            dataProvider.apply(player).thenAccept(battlePassData -> {
+                if (level > battlePassData.getLevel() - 1) {
+                    log.warn("VIOLATION. Player {} tried to claim upper-level reward for level {}, tier {}", playerId, level, tier);
+                    return;
+                }
+
+                if (!battlePassData.getTiers().contains(tier)) {
+                    log.warn("VIOLATION. Player {} tried to claim reward from blocked tier. Level {}, tier {}", playerId, level, tier);
+                }
+
+                val m = battlePassData.getClaimedRewards().get(level);
+                if (m != null && m.contains(tier)) {
+                    log.warn("VIOLATION. Player {} tried to claim already given reward for level {}, tier {}", playerId, level, tier);
+                    return;
+                }
+
+                new PlayerClaimBattlePassItemEvent(player, item, level, tier).callEvent();
+                updatePlayerData(player, battlePassData);
+            });
         });
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_MISSION_XP_BATTLE_PASS, (player, data) -> {
             val periodIndex = data.readInt();
@@ -91,8 +111,9 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         });
         WadaAddons.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
-            new PlayerBuyBattlePassEvent(player, null).callEvent();
-            updatePlayerData(player);
+            val event = new PlayerBuyBattlePassEvent(player, null);
+            event.callEvent();
+            event.getUpdateFuture().thenRun(() -> updatePlayerData(player));
         });
         WadaAddons.registerWadaChannel(WadaChannel.GIFT_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
@@ -103,6 +124,31 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             if (targetPlayer != null) {
                 updatePlayerData(targetPlayer);
             }
+        });
+        WadaAddons.registerWadaChannel(WadaChannel.BATTLE_PASS_INFO_REQUEST, (player, data) -> {
+            if (infoProvider == null) {
+                throw new IllegalStateException("Battle pass info provider not set");
+            }
+
+            String response;
+
+            val id = data.readInt();
+            if (id == 0) {
+                response = infoProvider.getBuyModalText(player);
+            } else if (id == 1) {
+                response = infoProvider.getGiftModalText(player);
+            } else if (id == 2) {
+                val levels = data.readInt();
+                response = infoProvider.getSkipLevelModalText(player, levels);
+            } else {
+                throw new IllegalArgumentException("Unknown id " + id);
+            }
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.SKIP_LEVEL_INFO_BATTLE_PASS_MENU)
+                    .writeInt(id)
+                    .writeString(response)
+                    .send(WadaChannel.PREFIX + WadaChannel.BATTLE_PASS_INFO_RESPONSE, player);
         });
         WadaAddons.registerWadaChannel(WadaChannel.SKIP_LEVELS_BATTLE_PASS, (player, data) -> {
             val levels = data.readInt();
@@ -141,6 +187,11 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     @Override
     public void setPlayerDataProvider(@Nullable BattlePassDataProvider dataProvider) {
         this.dataProvider = dataProvider;
+    }
+
+    @Override
+    public void setInfoProvider(@Nullable BattlePassInfoProvider infoProvider) {
+        this.infoProvider = infoProvider;
     }
 
     private void updatePlayerData(@NotNull Player player, BattlePassData battlePassData) {

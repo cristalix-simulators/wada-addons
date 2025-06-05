@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.battlepass.element.mission;
 
+import com.sun.scenario.effect.Merge;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import dev.matswuuu.wada.util.TimeFormatter;
@@ -8,111 +9,101 @@ import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.val;
 import lombok.var;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
-public class BattlePassMissionBlock extends Container {
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class BattlePassMissionBlock extends CarvedRectangle {
 
-    final BattlePassMenu menu;
-
+    BattlePassMenu menu;
+    DropDownList periodsDropDown;
+    Text updateTimeText;
     VerticalScrollView<GridLayout> missionsScroll;
-    Button selectedButton;
+
+    @NonFinal
+    List<? extends BattlePassMissionPeriod> periods;
+    @NonFinal
+    BattlePassMissionPeriod selectedPeriod;
 
     public BattlePassMissionBlock(BattlePassMenu menu) {
         this.menu = menu;
 
-        setSize(new V3(740 + 506, 508));
-        setOriginAndAlign(Relative.TOP);
-    }
+        periodsDropDown = new DropDownList("")
+                .setColor(Palette.GREY_DARK)
+                .setSize(new V3(292, 38))
+                .setPos(new V3(14, 14));
+        updateTimeText = new Text()
+                .setPos(new V3(-14, 14))
+                .setOriginAndAlign(Relative.TOP_RIGHT);
 
-    private void setupPeriods(List<? extends BattlePassMissionPeriod> periods) {
-        val periodsLayout = new VerticalLayout();
-
-        val size = periods.size();
-        for (var i = 0; i < size; i++) {
-            val periodIndex = i;
-            val period = periods.get(i);
-            val first = i == 0;
-            val last = i == size - 1;
-            val periodButton = new Button(period.getText(), ButtonColor.GRAY_62)
-                    .setCarveCorners(first, first, last, last)
-                    .setCarveOutlines(true, true, last, true)
-                    .setColor(Palette.GRAY_DARK_62)
-                    .setSize(new V3(224, 68));
-            periodButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-                selectPeriod(periodIndex);
-                selectedButton = periodButton;
-                selectedButton.setActive(false);
-            });
-
-            val updateTime = period.getUpdateTime();
-            if (updateTime != 0) {
-                periodButton.registerEvent(PreTickEvent.class, event -> {
-                    val time = updateTime - System.currentTimeMillis();
-                    if (time <= 1_000) {
-                        periodButton.getTextElement().setValue(period.getText());
-                    } else {
-                        val formatted = TimeFormatter.ofMilliseconds(time)
-                                .with(TimeFormatter.TimeField.DAY)
-                                .with(TimeFormatter.TimeField.HOUR)
-                                .with(TimeFormatter.TimeField.MINUTE)
-                                .get("§7");
-                        periodButton.getTextElement().setValue(period.getText(), formatted);
-                    }
-                });
-            }
-
-            periodsLayout.addChild(periodButton);
-        }
-
-        val root = new CarvedRectangle()
-                .setColor(Palette.GRAY_DARK_62)
-                .setSize(new V3(224, 508))
-                .addChild(periodsLayout);
-        addChild(root);
-    }
-
-    private void setupScroll() {
         missionsScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(992, 508))
-                .setPos(new V3(-14, 0))
+                .setSize(new V3(1490, 442))
+                .setPos(new V3(-14, 14 + 38 + 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
         missionsScroll.getHandle()
                 .setColor(Palette.GREY_62);
         missionsScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(Palette.GREY_DARK_62)
+                .setPos(new V3(-4, 0));
         missionsScroll.getLayout()
-                .setColumns(2)
+                .setColumns(4)
                 .setRows(-1)
-                .setSpacing(14);
+                .setSpacing(10);
 
-        addChild(missionsScroll);
+        setColor(Palette.GREY_DARK_62);
+        setSize(new V3(1518, 522));
+        setOriginAndAlign(Relative.TOP);
+        addChild(periodsDropDown, updateTimeText, missionsScroll);
+
+        registerEvents();
+    }
+
+    private void registerEvents() {
+        periodsDropDown.registerEvent(DropDownListSelectEvent.class, event -> selectPeriod(event.getIndex()));
+        updateTimeText.registerEvent(PreTickEvent.class, event -> {
+            if (selectedPeriod == null) return;
+
+            val updateTime = selectedPeriod.getUpdateTime();
+            val time = updateTime - System.currentTimeMillis();
+            if (updateTime > 0 && time > 1_000) {
+                val formatted = TimeFormatter.ofMilliseconds(time)
+                        .with(TimeFormatter.TimeField.DAY)
+                        .with(TimeFormatter.TimeField.HOUR)
+                        .with(TimeFormatter.TimeField.MINUTE)
+                        .get("§7Обновление через: §f");
+                updateTimeText.setValue(formatted);
+            } else {
+                updateTimeText.setValue("");
+            }
+        });
     }
 
     private void selectPeriod(int periodIndex) {
-        missionsScroll.clearChildren();
-        if (selectedButton != null) selectedButton.setActive(true);
-        missionsScroll.setScrollProgress(0);
-
         val data = menu.getBattlePassMenuManager().getBattlePassData();
         val periods = data.getMissionPeriods();
-        val period = periods.get(periodIndex);
+        this.selectedPeriod = periods.get(periodIndex);
 
-        val missions = period.getMissions();
+        missionsScroll.clearChildren();
+
+        val missions = selectedPeriod.getMissions();
         for (var i = 0; i < missions.size(); i++) {
             val mission = missions.get(i);
 
@@ -126,13 +117,13 @@ public class BattlePassMissionBlock extends Container {
     }
 
     public void update() {
-        clearChildren();
-
         val data = menu.getBattlePassMenuManager().getBattlePassData();
-        val periods = data.getMissionPeriods();
-        setupPeriods(periods);
-        setupScroll();
+        periods = data.getMissionPeriods();
 
+        val names = periods.stream()
+                .map(BattlePassMissionPeriod::getText)
+                .toArray(String[]::new);
+        periodsDropDown.setElements(names);
         selectPeriod(0);
     }
 

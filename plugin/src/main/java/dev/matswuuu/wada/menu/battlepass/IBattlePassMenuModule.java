@@ -28,6 +28,8 @@ public interface IBattlePassMenuModule extends IModule {
 
     void setPlayerDataProvider(@Nullable BattlePassDataProvider dataProvider);
 
+    void setInfoProvider(@Nullable BattlePassInfoProvider infoProvider);
+
     void updatePlayerData(@NotNull Player... players);
 
     default void updatePlayerData(@NotNull Collection<Player> players) {

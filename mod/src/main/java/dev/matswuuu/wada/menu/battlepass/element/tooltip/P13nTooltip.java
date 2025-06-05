@@ -39,7 +39,7 @@ public class P13nTooltip extends CarvedRectangle {
         setColor(Palette.GRAY_DARK);
         setOutlineColor(Palette.GRAY_MIDDLE);
         setSize(new V3(340, 380));
-        setPos(new V3(-14, 0));
+        setPos(new V3(-10, 0));
         setOrigin(Relative.BOTTOM_RIGHT);
         setAlign(Relative.BOTTOM_LEFT);
         addChild(playerModel);

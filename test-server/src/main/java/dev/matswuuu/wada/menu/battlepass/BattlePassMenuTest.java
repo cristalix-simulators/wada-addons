@@ -15,13 +15,11 @@ import org.bukkit.Material;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.stereotype.Component;
-import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.Color;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 @Component
@@ -32,21 +30,24 @@ public class BattlePassMenuTest {
     @PostConstruct
     public void init() {
         val levels = new ArrayList<BattlePassLevel>();
-        for (int i = 1; i <= 50; i++) {
+
+        for (int i = 1; i <= 10; i++) {
             var item = new ItemStack(Material.CLAY_BALL, i);
-            if (i == 50) {
-                item = NBTUtils.setString(item, "p13nModelId", "06b83dc5-d1a5-45b8-9777-4966113a49ae");
+            var item2 = new ItemStack(Material.CLAY_BALL, i);
+            if (i == 10) {
+                item = NBTUtils.setString(item, "p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee");
+                item2 = NBTUtils.setString(item, "p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6");
             }
 
             var freeItem = new BattlePassItem()
                     .setItem(item);
             var donateItem = new BattlePassItem()
-                    .setItem(item)
+                    .setItem(item2)
                     .setColor(new Color(224, 118, 20, 0.62));
 
             val level = new BattlePassLevel()
                     .setRequiredExperience(i * 1_000)
-                    .addItem("free", i == 50 || new Random().nextBoolean() ? freeItem : BattlePassItem.EMPTY)
+                    .addItem("free", freeItem)
                     .addItem("donate", donateItem);
             levels.add(level);
         }
@@ -80,9 +81,9 @@ public class BattlePassMenuTest {
 
         WadaAddons.get().getMenuManager().getBattlePassMenu().setPlayerDataProvider(player -> {
             val data = new BattlePassData()
-                    .setTier("donate")
+                    .setTiers("donate")
                     .setExperience(100)
-                    .setLevel(13)
+                    .setLevel(1)
                     .setMissionPeriods(Arrays.asList(period1, period2, period3));
             return CompletableFuture.completedFuture(data);
         });
@@ -90,10 +91,10 @@ public class BattlePassMenuTest {
 
     @GenericEventHandler
     public void onMessage(AsyncPlayerChatEvent event) {
-        if (event.getMessage().equals("bp")) {
-            event.setCancelled(true);
-            WadaAddons.get().getMenuManager().getBattlePassMenu().open(event.getPlayer());
-        }
+//        if (event.getMessage().equals("bp")) {
+//            event.setCancelled(true);
+//            WadaAddons.get().getMenuManager().getBattlePassMenu().open(event.getPlayer());
+//        }
 
         if (event.getMessage().equals("bp-u")) {
             event.setCancelled(true);

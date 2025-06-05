@@ -105,56 +105,27 @@ public class BattlePassMenu extends AbstractMenu<VerticalLayout> {
         selectTab(0);
     }
 
-    private void setHeaderWidth(double width, boolean collapse) {
-        if (collapse) {
-            header.changeButtonSize("buy-premium-button", "\uE3EB");
-            header.changeButtonSize("gift-premium-button", "\uE0B6");
-            header.changeButtonSize("skip-level-button", "\uE430");
-        } else {
-            header.changeButtonSize("buy-premium-button", "Купить");
-            header.changeButtonSize("gift-premium-button", "Подарить");
-            header.changeButtonSize("skip-level-button", "Пропустить уровни");
-        }
-
-        val progressBar = header.getProgressBar();
-        val textContainer = header.getTextContainer();
-        val originalWidth = progressBar.getSize().getX();
-        val headerWidth = header.getWidth() - originalWidth;
-        val targetWidth = width - headerWidth;
-
-        Animation.play(
-                progressBar,
-                "size",
-                Animation.DEFAULT_ANIMATION_SPEED,
-                Animation.DEFAULT_OUT_ANIMATION,
-                (e, progress) -> {
-                    val x = MathUtil.calculateDifference(originalWidth, targetWidth, progress);
-                    progressBar.setSizeX(x);
-                    textContainer.setSizeX(x);
-                    blockContainer.setSizeX(headerWidth + x);
-                }
-        );
-    }
-
     private void selectTab(int index) {
         val y = Math.max(rewardBlock.getSize().getY(), missionBlock.getSize().getY());
         blockContainer.setSizeY(y);
 
         if (index == 0) {
-            setHeaderWidth(rewardBlock.getSize().getX(), false);
             rewardBlock.setEnabled(true);
             missionBlock.setEnabled(false);
         } else if (index == 1) {
-            setHeaderWidth(missionBlock.getSize().getX(), true);
             rewardBlock.setEnabled(false);
             missionBlock.setEnabled(true);
         }
     }
 
-    @Override
-    public void open() {
+    public void update() {
         rewardBlock.update();
         missionBlock.update();
+    }
+
+    @Override
+    public void open() {
+        update();
         super.open();
     }
 

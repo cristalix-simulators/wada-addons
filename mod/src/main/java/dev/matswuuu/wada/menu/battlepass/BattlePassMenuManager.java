@@ -41,12 +41,35 @@ public class BattlePassMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.DATA_BATTLE_PASS_MENU) {
                 val json = data.readString();
                 this.battlePassData = GsonUtil.fromJson(json, BattlePassData.class);
+
+                for (val modal : battlePassMenu.getModalList()) {
+                    if (modal.isActive()) modal.close();
+                }
+
+                battlePassMenu.update();
             }
         });
         registerChannel(WadaChannel.OPEN_BATTLE_PASS_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_BATTLE_PASS_MENU) {
                 battlePassMenu.open();
+            }
+        });
+        registerChannel(WadaChannel.BATTLE_PASS_INFO_RESPONSE, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.SKIP_LEVEL_INFO_BATTLE_PASS_MENU) {
+                val id = data.readInt();
+                val text = data.readString();
+
+                if (id == 0) {
+                    battlePassMenu.getBuyModal().setInfoText(text);
+                } else if (id == 1) {
+                    battlePassMenu.getGiftModal().setInfoText(text);
+                } else if (id == 2) {
+                    battlePassMenu.getSkipLevelModal().setInfoText(text);
+                } else {
+                    throw new IllegalArgumentException("Unknown id " + id);
+                }
             }
         });
     }

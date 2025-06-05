@@ -7,6 +7,8 @@ import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.Listener;
 import dev.xdark.clientapi.event.network.ServerConnect;
 import dev.xdark.clientapi.event.network.ServerSwitch;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.manager.TextureManager;
 import gg.cristalix.particle.system.ParticleSystem;
 import lombok.Getter;
@@ -57,7 +59,6 @@ public class WadaAddonsMod extends JavaMod {
         });
         this.internalListener = this.clientApi.eventBus().createListener();
         this.modulesListener = this.clientApi.eventBus().createListener();
-//        Enginex.getInstance().setGlobalMod(true);
 
         this.cleanAndReload();
     }
@@ -70,17 +71,6 @@ public class WadaAddonsMod extends JavaMod {
     }
 
     private void registerChannels() {
-        Event.bus(ServerSwitch.class).register(this.internalListener, event -> {
-//            System.out.println("Wada Server Switch");
-            this.cleanAndReload();
-            this.channelManager.send("ready_to_setup", new ModTransfer());
-        }, 1);
-        Event.bus(ServerConnect.class).register(this.internalListener, event -> {
-//            System.out.println("Wada Server Connect");
-            this.cleanAndReload();
-            this.channelManager.send("ready_to_setup", new ModTransfer());
-        }, 1);
-
         this.channelManager.register("load", data -> {
             ProtocolVersion.loadProtocols(data);
             ParticleSystem.initialize(this);
@@ -140,16 +130,13 @@ public class WadaAddonsMod extends JavaMod {
     }
 
     private void cleanAndReload() {
-        this.unloadModules();
-        Enginex.unload();
-        Enginex.internalInitialize(this);
-        Enginex.finishInternalInitialize();
-        Enginex.getInstance().setGlobalMod(true);
-        this.debug = false;
-        this.clientApi.eventBus().unregisterAll(this.listener);
-        TextureManager textureManager = Enginex.getTextureManager();
-        textureManager.loadStaticTextureFromUrl("https://storage.c7x.dev/wada/textures/end_screen_banner.png", "wada:textures/end_screen/banner");
-        textureManager.loadTextureFromJar("wada", "dungeon-font", "/assets/text/dungeonFont.png");
+//        this.unloadModules();
+//        Enginex.unload();
+//        Enginex.internalInitialize(this);
+//        Enginex.finishInternalInitialize();
+//        Enginex.getInstance().setGlobalMod(true);
+//        this.debug = false;
+//        this.clientApi.eventBus().unregisterAll(this.listener);
 
         for (AbstractModule module : this.modules.values()) {
             if (module.isForceLoad() && !module.isLoaded()) {

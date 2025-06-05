@@ -15,5 +15,6 @@ public class AddonsProtocolVersion {
     public final byte SETTINGS_BATTLE_PASS_MENU = 1;
     public final byte OPEN_BATTLE_PASS_MENU = 1;
     public final byte DATA_BATTLE_PASS_MENU = 1;
+    public final byte SKIP_LEVEL_INFO_BATTLE_PASS_MENU = 1;
 
 }

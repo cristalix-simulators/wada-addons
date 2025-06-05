@@ -67,7 +67,7 @@ public class GiftItemModal extends GuiModal {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(infoText, line, itemInfoLayout);
+                .addChild(infoText, line.clone(), itemInfoLayout);
 
         val receiverText = new Text("§7Получатель");
         val receiverInput = new Input()
@@ -78,7 +78,7 @@ public class GiftItemModal extends GuiModal {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(receiverText, line, receiverInput);
+                .addChild(receiverText, line.clone(), receiverInput);
 
         val sendButton = new Button("Отправить")
                 .setButtonColor(ButtonColor.GREEN)

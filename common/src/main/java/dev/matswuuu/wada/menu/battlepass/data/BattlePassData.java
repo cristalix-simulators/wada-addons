@@ -16,7 +16,7 @@ public class BattlePassData {
 
     int level = 1;
     int experience;
-    String tier;
+    Set<String> tiers = new HashSet<>();
     Map<Integer, Set<String>> claimedRewards = new HashMap<>();
     List<? extends BattlePassMissionPeriod> missionPeriods = new ArrayList<>();
 

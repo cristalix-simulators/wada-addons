@@ -2,19 +2,12 @@ package dev.matswuuu.wada.menu.battlepass.element.reward;
 
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
-import gg.cristalix.enginex.event.HoverEvent;
-import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
-import gg.cristalix.enginex.event.input.MouseWheelEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.Sound;
@@ -28,61 +21,37 @@ import lombok.var;
 import java.util.ArrayList;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class BattlePassRewardBlock extends Container {
+public class BattlePassRewardBlock extends CarvedRectangle {
 
     BattlePassMenu menu;
 
     HorizontalScrollView<HorizontalLayout> columnsScroll;
-    Button lastButton;
-    Button nextButton;
 
     public BattlePassRewardBlock(BattlePassMenu menu) {
         this.menu = menu;
 
         columnsScroll = new HorizontalScrollView<>(HorizontalLayout.class)
-                .setSize(new V3(156 * 10 + 14 * 9, 426))
-                .setScrollStep(1700);
+                .setScrollStep(750)
+                .setSize(new V3(140 * 10 + 10 * 9, 0))
+                .setPos(new V3(14, 14));
         columnsScroll.getLayout()
-                .setSpacing(14);
+                .setSpacing(10);
+        columnsScroll.getHandle()
+                .setColor(Palette.GREY_62);
         columnsScroll.getBar()
-                .setAlpha(0);
+                .setPos(new V3(0, 16))
+                .setColor(Palette.GREY_DARK_62);
 
-        lastButton = getScrollButton("\uE40C", 120, new V3(-8, 0))
-                .setPos(new V3(-14, 0))
-                .setOrigin(Relative.TOP_RIGHT)
-                .setAlign(Relative.TOP_LEFT);
-        nextButton = getScrollButton("\uE40D", -120, new V3(8, 0))
-                .setPos(new V3(14, 0))
-                .setOrigin(Relative.TOP_LEFT)
-                .setAlign(Relative.TOP_RIGHT);
-
-        setSize(columnsScroll.getSize());
+        setColor(Palette.GREY_DARK_62);
         setOriginAndAlign(Relative.TOP);
-        addChild(lastButton, columnsScroll, nextButton);
-    }
-
-    private Button getScrollButton(String text, int wheel, V3 hoverPos) {
-        val transparent = new ButtonColor(Palette.WHITE_0, Palette.WHITE_0, Palette.WHITE_0, Palette.WHITE_0);
-        val button = new Button(text, transparent);
-        button.getTextElement()
-                .setScale(2);
-        button.registerEvent(ButtonLeftActionEvent.class, event ->
-                columnsScroll.fireEvent(new MouseWheelEvent(columnsScroll, wheel)));
-        button.registerEvent(HoverEvent.class, event ->
-                SimpleAnimation.playPosition(
-                        button.getTextElement(),
-                        event.isHover() ? hoverPos : new V3(),
-                        Animation.DEFAULT_ANIMATION_SPEED,
-                        event.isHover() ? Animation.DEFAULT_OUT_ANIMATION : Animation.DEFAULT_IN_ANIMATION
-                )
-        );
-        return button;
+        addChild(columnsScroll);
     }
 
     public void update() {
         columnsScroll.clearChildren();
 
         val data = menu.getBattlePassMenuManager().getBattlePassData();
+        val tiers = data.getTiers();
         val levels = menu.getBattlePassSettings().getLevels();
 
         var maxY = 0D;
@@ -94,15 +63,23 @@ public class BattlePassRewardBlock extends Container {
             val items = new ArrayList<AbstractElement<?>>();
             val index = i;
 
-            for (val e : level.getItems().entrySet()) {
+            val entries = new ArrayList<>(level.getItems().entrySet());
+            val itemsCount = entries.size();
+            for (int j = 0; j < itemsCount; j++) {
+                val e = entries.get(j);
                 val tier = e.getKey();
                 val item = e.getValue();
-                val itemElement = new BattlePassItemElement(item, canCollect,
+                val itemElement = new BattlePassItemElement(item, canCollect && tiers.contains(tier),
                         collectedItem != null && collectedItem.contains(tier));
 
+                itemElement.setCarveOutlines(j == itemsCount - 1 ?
+                        new Boolean[]{false, false, false, false} : new Boolean[]{false, false, true, false});
+
                 itemElement.registerEvent(MouseLeftReleaseEvent.class, event -> {
-                    if (!canCollect || item == null) return;
+                    if (!itemElement.isCanCollect()) return;
                     SoundPlayer.play(Sound.RANDOM_CLICK, 0.6F);
+
+                    itemElement.setCanCollect(false);
 
                     val channelManager = menu.getMenuManager().getWada().getChannelManager();
                     val sendData = new ModTransfer()
@@ -120,8 +97,7 @@ public class BattlePassRewardBlock extends Container {
         }
 
         columnsScroll.setSizeY(maxY);
-        lastButton.setSizeY(maxY);
-        nextButton.setSizeY(maxY);
+        setSize(columnsScroll.getSize().add(new V3(28, 14 + 16 + 4 + 14)));
     }
 
 }

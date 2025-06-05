@@ -33,7 +33,6 @@ import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.Rectangle;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BannerElement extends AbstractDonateElement {

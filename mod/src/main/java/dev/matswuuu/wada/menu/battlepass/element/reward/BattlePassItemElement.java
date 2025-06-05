@@ -12,11 +12,14 @@ import dev.xdark.clientapi.nbt.NBTTagString;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.player.PlayerModel;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
@@ -31,39 +34,71 @@ import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.util.EntityUtil;
 import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 
 import java.util.UUID;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Setter
+@Getter
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BattlePassItemElement extends CarvedRectangle {
 
+    ItemRender itemRender;
     boolean canCollect;
 
     public BattlePassItemElement(BattlePassItem item,
                                  boolean canCollect,
                                  boolean collected) {
-        this.canCollect = canCollect && item.getItem() != null;
+        this.canCollect = canCollect && item.getItem() != null && !collected;
 
-        val itemRender = new ItemRender()
-                .setSize(new V3(100, 100))
-                .setPos(new V3(14, 14));
+        val tierText = new Text()
+                .setColor(MinecraftColor.MINECRAFT_7)
+                .setPos(new V3(8, 8));
+        val stateText = new Text()
+                .setPos(new V3(-8, 8))
+                .setOriginAndAlign(Relative.TOP_RIGHT);
 
-        setColor(Palette.GREY_DARK_62);
-        setSize(new V3(128, 128));
+        itemRender = new ItemRender()
+                .setSize(new V3(84, 84))
+                .setPos(new V3(0, 10 + 84 / 2D))
+                .setOrigin(Relative.CENTER)
+                .setAlign(Relative.TOP);
+        val amountText = new Text()
+                .setColor(MinecraftColor.MINECRAFT_7)
+                .setPos(new V3(0, -14))
+                .setOriginAndAlign(Relative.BOTTOM);
+
+        setCarveSize(0);
+        setColor(Palette.WHITE_0);
+        setOutlineColor(Palette.getOutlineColor(Palette.GREY_DARK_62));
+        setSize(new V3(140, 130));
         setOriginAndAlign(Relative.CENTER);
-        addChild(itemRender);
+        addChild(tierText, stateText, itemRender, amountText);
+
+        if (collected) {
+            stateText.setValue("\uE0EB");
+        } else if (!canCollect) {
+            stateText.setValue("\uE0F4");
+        }
 
         if (item.getItem() == null) {
             val emptyItem = ItemStack.of(Item.of(337), 1, 0);
             emptyItem.setTagInfo("other", NBTTagString.of("tochka"));
             itemRender.setItem(emptyItem);
+
+            amountText.setValue("\uE0EC");
         } else {
             val itemStack = item.getItem();
             itemRender.setItem(itemStack);
 
             val nbt = itemStack.getTagCompound();
+
+            val amount = nbt == null ? 1 : Math.max(1, nbt.getInteger("amount"));
+            amountText.setValue(amount + " шт.");
+
             if (nbt != null && nbt.hasKey("p13nModelId")) {
                 val tooltip = new P13nTooltip(itemStack);
                 addChild(tooltip);
@@ -77,21 +112,6 @@ public class BattlePassItemElement extends CarvedRectangle {
                     Enginex.getCustomTooltip().render(tooltipData);
                 });
             }
-
-            val color = item.getColor();
-            if (color != null) {
-                setColor(color);
-            }
-        }
-
-        if (this.canCollect) {
-            setColor(Palette.BLUE_62);
-        } else if (!canCollect) {
-            val emojiText = new Text(collected ? "\uE0EB" : "\uE0F4")
-                    .setScale(1.2)
-                    .setPos(new V3(8, -8))
-                    .setOriginAndAlign(Relative.TOP_RIGHT);
-            addChild(emojiText);
         }
 
         registerEvents();
@@ -100,8 +120,9 @@ public class BattlePassItemElement extends CarvedRectangle {
     private void registerEvents() {
         val color = getColor();
         registerEvent(HoverEvent.class, event -> {
-            if (!canCollect) return;
-            val target = event.isHover() ? Palette.getHoverColor(color) : color;
+            val hover = event.isHover();
+            if (!canCollect && hover) return;
+            val target = hover ? Palette.getHoverColor(color) : color;
             smoothChangeColor(target, Animation.DEFAULT_ANIMATION_SPEED);
         });
     }
