@@ -36,9 +36,11 @@ public class DonateElement extends AbstractDonateElement {
                 .setPos(new V3(14, 14));
         val itemImage = new Image()
                 .setSize(new V3(96, 96))
+                .setPos(new V3(0, -28))
                 .setOriginAndAlign(Relative.CENTER);
         ImageUtil.setTexture(itemImage, itemData.getImage());
-        val itemNameText = new Text(itemData.getName());
+        val itemNameText = new Text(itemData.getName())
+                .setAutoSkip(190);
         itemPriceText = new ItemPriceText(donateMenu, itemData);
 
         val textLayout = new VerticalLayout()

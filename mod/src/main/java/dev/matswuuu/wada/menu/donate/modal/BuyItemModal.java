@@ -48,7 +48,6 @@ import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.Rectangle;
-import gg.cristalix.enginex.element.input.Input;
 import gg.cristalix.enginex.element.Container;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)

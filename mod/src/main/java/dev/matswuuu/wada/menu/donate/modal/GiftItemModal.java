@@ -67,18 +67,18 @@ public class GiftItemModal extends GuiModal {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(infoText, line, itemInfoLayout);
+                .addChild(infoText, line.clone(), itemInfoLayout);
 
         val receiverText = new Text("§7Получатель");
         val receiverInput = new Input()
-                .setPlaceHolder("\uE0CD Поиск игрока")
-                .setActiveTabId("donate-menu")
+                .setPlaceholder("\uE0CD Поиск игрока")
+                .setTabCompletionId("donate-menu")
                 .setSize(new V3(350, 38));
         val receiverLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                .addChild(receiverText, line, receiverInput);
+                .addChild(receiverText, line.clone(), receiverInput);
 
         val sendButton = new Button("Отправить")
                 .setButtonColor(ButtonColor.GREEN)

@@ -12,6 +12,7 @@ import java.util.List;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class DonateCategoryData {
 

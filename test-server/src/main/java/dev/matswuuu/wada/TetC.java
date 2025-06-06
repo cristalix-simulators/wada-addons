@@ -23,13 +23,6 @@ import java.util.function.Function;
 @Configuration
 public class TetC {
 
-    @GenericEventHandler
-    public void a(AsyncPlayerChatEvent event) {
-        if (event.getMessage().equals("1")) {
-            WadaAddons.get().getMenuManager().getDonateMenu().open(event.getPlayer());
-        }
-    }
-
     @Bean
     public Function<UUID, CompletableFuture<BalanceData>> balanceProvider(IInvoiceService invoiceService) {
         return playerId -> invoiceService.getBalanceData(playerId).thenApply(balance -> {

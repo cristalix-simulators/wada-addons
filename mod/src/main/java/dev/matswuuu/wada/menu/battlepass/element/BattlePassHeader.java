@@ -1,0 +1,143 @@
+package dev.matswuuu.wada.menu.battlepass.element;
+
+import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
+import dev.matswuuu.wada.util.TimeFormatter;
+import dev.matswuuu.wada.util.WadaUtil;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.carved.ProgressBar;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.math.util.MathUtil;
+import gg.cristalix.enginex.transfer.ModTransfer;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.checkerframework.checker.units.qual.A;
+
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class BattlePassHeader extends HorizontalLayout {
+
+    BattlePassMenu battlePassMenu;
+
+    Text levelText;
+    Text endDateText;
+    Text experienceText;
+
+    @Getter
+    ProgressBar progressBar;
+
+    public BattlePassHeader(BattlePassMenu menu) {
+        this.battlePassMenu = menu;
+
+        levelText = new Text()
+                .setOriginAndAlign(Relative.CENTER);
+        val levelCarved = new CarvedRectangle()
+                .setCarveCorners(true, false, false, true)
+                .setSize(new V3(140, 62))
+                .setColor(Palette.GRAY_DARK_62)
+                .addChild(levelText);
+
+        experienceText = new Text()
+                .setPos(new V3(0, -8))
+                .setOrigin(Relative.BOTTOM_LEFT)
+                .setAlign(Relative.TOP_LEFT);
+        endDateText = new Text()
+                .setPos(new V3(0, -8))
+                .setOrigin(Relative.BOTTOM_RIGHT)
+                .setAlign(Relative.TOP_RIGHT);
+        progressBar = new ProgressBar()
+                .setCarveSize(2)
+                .setProgress(0.5)
+                .setSize(new V3(650, 12))
+                .setPos(new V3(14, -10))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT)
+                .addChild(experienceText, endDateText);
+        progressBar.getBar()
+                .setSizeY(16)
+                .setColor(Palette.CYAN);
+
+        val skipLevelButton = new Button("Пропустить уровень")
+                .setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
+        skipLevelButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getSkipLevelModal().open());
+
+        val midMask = new Mask()
+                .setSize(new V3(940, 62))
+                .addChild(progressBar, skipLevelButton);
+        val leftCarved = new HorizontalLayout()
+                .setColor(Palette.GRAY_DARK_62)
+                .addChild(levelCarved, midMask);
+
+        val buyPremiumButton = new Button("Купить")
+                .setButtonColor(ButtonColor.ORANGE);
+        buyPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getBuyModal().open());
+        val giftPremiumButton = new Button("Подарить")
+                .setButtonColor(ButtonColor.GREEN);
+        giftPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getGiftModal().open());
+        val buttonLayout = new HorizontalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setOriginAndAlign(Relative.RIGHT)
+                .addChild(buyPremiumButton, giftPremiumButton);
+
+        val vipTitleText = new Text("Подписка")
+                .setOriginAndAlign(Relative.CENTER);
+        val vipTitleCarved = new CarvedRectangle()
+                .setCarveCorners(true, false, false, true)
+                .setColor(Palette.GRAY_DARK_62)
+                .setSize(new V3(150, 62))
+                .addChild(vipTitleText);
+        val vipCarved = new CarvedRectangle()
+                .setColor(Palette.GRAY_DARK_62)
+                .setSize(new V3(422, 62))
+                .addChild(vipTitleCarved, buttonLayout);
+
+        val rightBlock = new HorizontalLayout()
+                .setSpacing(14)
+                .addChild(leftCarved, vipCarved);
+
+        addChild(rightBlock);
+
+        registerEvents();
+    }
+
+    private void registerEvents() {
+        registerEvent(PreTickEvent.class, event -> {
+            val data = battlePassMenu.getBattlePassMenuManager().getBattlePassData();
+            val battlePassSettings = battlePassMenu.getBattlePassSettings();
+            val level = data.getLevel();
+
+            levelText.setValue("Уровень " + level);
+
+            val left = battlePassSettings.getEndDate() - System.currentTimeMillis();
+            val formatted = TimeFormatter.ofMilliseconds(left)
+                    .with(TimeFormatter.TimeField.DAY)
+                    .with(TimeFormatter.TimeField.HOUR)
+                    .with(TimeFormatter.TimeField.MINUTE)
+                    .get("§7Конец сезона через: §a");
+            endDateText.setValue(formatted);
+
+            val xp = data.getExperience();
+            val required = battlePassSettings.getLevels().get(level - 1).getRequiredExperience();
+            experienceText.setValue(String.format("§7Опыт §r%s§7/§r%s", WadaUtil.format(xp), WadaUtil.format(required)));
+
+            progressBar.setProgress((double) xp / required);
+        });
+    }
+
+}

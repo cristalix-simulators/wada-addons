@@ -12,7 +12,7 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.5"
+    version = "0.0.8"
 
     java {
         withSourcesJar()
@@ -30,8 +30,8 @@ allprojects {
         maven {
             url = uri("https://repo.c7x.dev/repository/maven-public")
             credentials {
-                username = System.getenv("C7X_USERNAME")
-                password = System.getenv("C7X_PASSWORD")
+                username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("C7X_USERNAME")
+                password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
             }
         }
     }
@@ -61,8 +61,8 @@ allprojects {
                     url = uri("https://repo.c7x.dev/repository/maven-releases")
                     name = "c7x-releases"
                     credentials {
-                        username = System.getenv("C7X_USERNAME")
-                        password = System.getenv("C7X_PASSWORD")
+                        username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("C7X_USERNAME")
+                        password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
                     }
                 }
             }

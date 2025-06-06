@@ -12,4 +12,9 @@ public class AddonsProtocolVersion {
     public final byte RESULT_BUY = 1;
     public final byte RESULT_PROMO_CODE = 1;
 
+    public final byte SETTINGS_BATTLE_PASS_MENU = 1;
+    public final byte OPEN_BATTLE_PASS_MENU = 1;
+    public final byte DATA_BATTLE_PASS_MENU = 1;
+    public final byte SKIP_LEVEL_INFO_BATTLE_PASS_MENU = 1;
+
 }

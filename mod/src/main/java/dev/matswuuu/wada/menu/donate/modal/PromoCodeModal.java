@@ -32,7 +32,7 @@ public class PromoCodeModal extends GuiModal {
 
     public PromoCodeModal(DonateMenu donateMenu) {
         input = new Input()
-                .setPlaceHolder("Промокод")
+                .setPlaceholder("Промокод")
                 .setSize(new V3(294, 38));
         val proceedButton = new Button("Применить")
                 .setButtonColor(ButtonColor.GREEN)

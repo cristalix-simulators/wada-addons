@@ -19,6 +19,7 @@ import java.util.*;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class DonateItemData {
 

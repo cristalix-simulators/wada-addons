@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class SpecialItemData extends DonateItemData {
 
@@ -17,5 +18,4 @@ public class SpecialItemData extends DonateItemData {
      */
     @NonNull
     String bannerImage;
-
 }

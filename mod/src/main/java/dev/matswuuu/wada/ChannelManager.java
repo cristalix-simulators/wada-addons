@@ -12,7 +12,7 @@ import gg.cristalix.enginex.transfer.ModTransfer;
 
 public class ChannelManager {
    private final Map<String, Consumer<ModTransfer>> listeners = new HashMap<>();
-   private final String channel = "w2:";
+   private final String channel = WadaChannel.PREFIX;
 
    public ChannelManager(Listener internalListener) {
       Event.bus(PluginMessage.class).register(internalListener, event -> {

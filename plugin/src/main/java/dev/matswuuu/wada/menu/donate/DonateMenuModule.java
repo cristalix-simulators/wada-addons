@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.AddonsProtocolVersion;
+import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.donate.PlayerDonateEvent;
 import dev.matswuuu.wada.event.donate.PlayerEnterPromoCodeEvent;
@@ -38,7 +39,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     /**
      * key - ID игрока
-     * value - открытое меню
+     * value - настройки меню
      */
     final Map<UUID, DonateSettings> openSettings = new HashMap<>();
     final IAddonsMenuManager menuManager;
@@ -50,7 +51,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         this.menuManager = menuManager;
 
         Wada.get().registerBukkitEvents(this);
-        Wada.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);
             val key = data.readString();
             val itemData = getItemData(donateSettings, key);
@@ -61,10 +62,10 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
                             sendData.writeItem(value.getItemStack())
                                     .writeInt(value.getRarityColor().getDecimal())
                     )
-                    .send("w2:" + WadaChannel.ITEM_DONATE_MENU, player);
+                    .send(WadaChannel.PREFIX + WadaChannel.ITEM_DONATE_MENU, player);
 
         });
-        Wada.registerWadaChannel(WadaChannel.BUY_DONATE_MENU, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.BUY_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);
             val playerId = player.getUniqueId();
             val key = data.readString();
@@ -88,17 +89,17 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
                 new ModTransfer()
                         .writeByte(AddonsProtocolVersion.RESULT_BUY)
                         .writeInt(result.ordinal())
-                        .send("w2:" + WadaChannel.RESULT_BUY_DONATE_MENU, player);
+                        .send(WadaChannel.PREFIX + WadaChannel.RESULT_BUY_DONATE_MENU, player);
             });
         });
-        Wada.registerWadaChannel(WadaChannel.ENTER_PROMO_CODE, (player, data) -> {
+        WadaAddons.registerWadaChannel(WadaChannel.ENTER_PROMO_CODE, (player, data) -> {
             val promoCode = data.readString();
             val event = new PlayerEnterPromoCodeEvent(player, promoCode);
             event.callEvent();
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.RESULT_PROMO_CODE)
                     .writeInt(event.getResult().ordinal())
-                    .send("w2:" + WadaChannel.RESULT_PROMO_CODE, player);
+                    .send(WadaChannel.PREFIX + WadaChannel.RESULT_PROMO_CODE, player);
         });
     }
 
@@ -183,17 +184,17 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_DONATE_MENU)
                 .writeJson(donateSettings)
-                .send("w2:" + WadaChannel.SETTINGS_DONATE_MENU, players);
+                .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_DONATE_MENU, players);
     }
 
     @Override
-    public void updateBalance(@NonNull @NotNull Player... players) {
+    public void updateBalance(@NotNull Player... players) {
         for (val player : players) {
             balanceProvider.apply(player.getUniqueId()).thenAccept(balanceData ->
                     new ModTransfer()
                             .writeByte(AddonsProtocolVersion.BALANCE_DONATE_MENU)
                             .writeJson(balanceData)
-                            .send("w2:" + WadaChannel.BALANCE_DONATE_MENU, players)
+                            .send(WadaChannel.PREFIX + WadaChannel.BALANCE_DONATE_MENU, player)
             );
         }
     }
@@ -203,7 +204,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         updateBalance(players);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
-                .send("w2:" + WadaChannel.OPEN_DONATE_MENU, players);
+                .send(WadaChannel.PREFIX + WadaChannel.OPEN_DONATE_MENU, players);
     }
 
     @EventHandler

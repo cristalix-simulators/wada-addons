@@ -1,20 +1,29 @@
 package dev.matswuuu.wada.menu;
 
 import com.google.gson.*;
+import dev.matswuuu.wada.menu.battlepass.BattlePassMenuModule;
+import dev.matswuuu.wada.menu.battlepass.IBattlePassMenuModule;
 import dev.matswuuu.wada.menu.donate.DonateMenuModule;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import net.minecraft.server.v1_12_R1.EntityNpcPlayer;
+import org.bukkit.inventory.ItemStack;
 import ru.cristalix.core.GlobalSerializers;
+import ru.cristalix.core.nbt.FastNbtSupport;
 import ru.cristalix.wada.AbstractModule;
 import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.Color;
+import ru.cristalix.wada.util.ModTransfer;
+
+import java.util.Base64;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AddonsMenuManager extends AbstractModule implements IAddonsMenuManager {
 
     IDonateMenuModule donateMenuModule = new DonateMenuModule(this);
+    IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule(this);
 
     public AddonsMenuManager(Wada wada) {
         super(wada);
@@ -32,11 +41,25 @@ public class AddonsMenuManager extends AbstractModule implements IAddonsMenuMana
                 return new Color(r, g, b, alpha);
             });
         });
+        GlobalSerializers.configure(gsonBuilder -> {
+            gsonBuilder.registerTypeAdapter(ItemStack.class, (JsonSerializer<ItemStack>) (o, type, context) -> {
+                val buffer = new ModTransfer().writeItem(o).getBuffer();
+                val bytes = new byte[buffer.readableBytes()];
+                buffer.getBytes(buffer.readerIndex(), bytes);
+                String base64 = Base64.getEncoder().encodeToString(bytes);
+                return new JsonPrimitive(base64);
+            });
+        });
     }
 
     @Override
     public IDonateMenuModule getDonateMenu() {
         return donateMenuModule;
+    }
+
+    @Override
+    public IBattlePassMenuModule getBattlePassMenu() {
+        return battlePassMenuModule;
     }
 
 }

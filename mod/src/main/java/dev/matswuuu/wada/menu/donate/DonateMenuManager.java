@@ -37,6 +37,12 @@ public class DonateMenuManager extends AbstractModule {
     @Getter
     BalanceData balanceData;
 
+    private void setDonateSettings(DonateSettings donateSettings) {
+        this.donateSettings = donateSettings;
+        donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
+        balanceData = new BalanceData();
+    }
+
     @Override
     public void init() {
         GsonUtil.configure(gsonBuilder -> {
@@ -92,7 +98,7 @@ public class DonateMenuManager extends AbstractModule {
         });
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
+            if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU) {
                 donateMenu.open();
             }
         });
@@ -139,12 +145,6 @@ public class DonateMenuManager extends AbstractModule {
                 }
             }
         });
-    }
-
-    private void setDonateSettings(DonateSettings donateSettings) {
-        this.donateSettings = donateSettings;
-        donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
-        balanceData = new BalanceData();
     }
 
     @Override

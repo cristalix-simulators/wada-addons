@@ -1,4 +1,4 @@
-package dev.matswuuu.wada.menu.donate.test;
+package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.sprukkit.listener.event.annotations.GenericEventHandler;
 import dev.matswuuu.wada.WadaAddons;
@@ -156,6 +156,14 @@ public class DonateMenuTest {
 //                    return null;
 //                })
 //        );
+    }
+
+    @GenericEventHandler
+    public void onMessage(AsyncPlayerChatEvent event) {
+        if (event.getMessage().equals("donate")) {
+            event.setCancelled(true);
+            WadaAddons.get().getMenuManager().getDonateMenu().open(event.getPlayer());
+        }
     }
 
 }
