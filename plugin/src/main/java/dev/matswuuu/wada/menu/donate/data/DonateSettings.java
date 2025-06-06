@@ -14,6 +14,7 @@ import java.util.List;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
+@AllArgsConstructor
 public class DonateSettings {
 
     String title = "\uE215\uE216 Донат-магазин";
