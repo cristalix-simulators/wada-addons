@@ -18,4 +18,10 @@ public class SpecialItemData extends DonateItemData {
     @NonNull
     String bannerImage;
 
+    public SpecialItemData(String bannerImage) {
+        this.bannerImage = bannerImage;
+    }
+
+    public SpecialItemData() {
+    }
 }

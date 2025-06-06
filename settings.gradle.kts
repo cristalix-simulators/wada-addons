@@ -6,8 +6,8 @@ pluginManagement {
         maven {
             url = uri("https://repo.c7x.dev/repository/maven-public/")
             credentials {
-                username = System.getenv("C7X_USERNAME")
-                password = System.getenv("C7X_PASSWORD")
+                username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("C7X_USERNAME")
+                password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
             }
         }
     }

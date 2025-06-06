@@ -17,4 +17,11 @@ public class ContentItem {
     @NonNull
     Color rarityColor = Color.DARK_GREY;
 
+    public ContentItem(ItemStack itemStack, Color rarityColor) {
+        this.itemStack = itemStack;
+        this.rarityColor = rarityColor;
+    }
+
+    public ContentItem() {
+    }
 }
