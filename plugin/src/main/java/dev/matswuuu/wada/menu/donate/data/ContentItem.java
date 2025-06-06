@@ -9,6 +9,7 @@ import ru.cristalix.wada.util.Color;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class ContentItem {
 
@@ -16,12 +17,4 @@ public class ContentItem {
     ItemStack itemStack;
     @NonNull
     Color rarityColor = Color.DARK_GREY;
-
-    public ContentItem(ItemStack itemStack, Color rarityColor) {
-        this.itemStack = itemStack;
-        this.rarityColor = rarityColor;
-    }
-
-    public ContentItem() {
-    }
 }

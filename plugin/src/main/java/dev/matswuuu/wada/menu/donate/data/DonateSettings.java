@@ -14,6 +14,7 @@ import java.util.List;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
+@AllArgsConstructor
 public class DonateSettings {
 
     String title = "\uE215\uE216 Донат-магазин";
@@ -30,19 +31,6 @@ public class DonateSettings {
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
      */
     double discount;
-
-    public DonateSettings(String title, List<Currency> currencies, List<BannerData> banners, List<DonateCategoryData> categories, List<SpecialItemData> special, boolean promoCode, double discount) {
-        this.title = title;
-        this.currencies = currencies;
-        this.banners = banners;
-        this.categories = categories;
-        this.special = special;
-        this.promoCode = promoCode;
-        this.discount = discount;
-    }
-
-    public DonateSettings() {
-    }
 
     private void applyGlobalDiscount() {
         categories.stream()

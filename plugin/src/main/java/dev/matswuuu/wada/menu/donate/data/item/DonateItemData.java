@@ -19,6 +19,7 @@ import java.util.*;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class DonateItemData {
 
@@ -56,23 +57,6 @@ public class DonateItemData {
     @Expose
     @NonNull
     List<ContentItem> content = new ArrayList<>();
-
-    public DonateItemData(List<TagData> tags, String image, String key, String name, String description, double discount, ItemPrice price, ItemAmount amount, Set<String> gift, Color rarityColor, List<ContentItem> content) {
-        this.tags = tags;
-        this.image = image;
-        this.key = key;
-        this.name = name;
-        this.description = description;
-        this.discount = discount;
-        this.price = price;
-        this.amount = amount;
-        this.gift = gift;
-        this.rarityColor = rarityColor;
-        this.content = content;
-    }
-
-    public DonateItemData() {
-    }
 
     public DonateItemData setTags(List<TagData> tags) {
         this.tags = tags;
