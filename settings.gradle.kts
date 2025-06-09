@@ -10,6 +10,12 @@ pluginManagement {
                 password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
             }
         }
+        maven("https://repo.c7x.dev/repository/prison/") {
+            credentials {
+                username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("CRI_REPO_LOGIN")
+                password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("CRI_REPO_PASSWORD")
+            }
+        }
     }
 }
 

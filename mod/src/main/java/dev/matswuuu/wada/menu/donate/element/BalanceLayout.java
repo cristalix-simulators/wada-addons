@@ -29,6 +29,8 @@ public class BalanceLayout extends HorizontalLayout {
         clearChildren();
         val donateSettings = donateMenu.getDonateSettings();
         for (val currency : donateSettings.getCurrencies()) {
+            if (currency.isHidden()) continue;
+
             val balance = WadaUtil.format(balanceData.getBalance(currency.getKey()));
             val text = new Text(currency.getEmoji() + " " + balance)
                     .setTooltip(currency.getTooltip());

@@ -21,13 +21,12 @@ public class DonateCategoryData {
     @NonNull
     List<? extends DonateItemData> items = new ArrayList<>();
 
-    public DonateCategoryData setItems(List<? extends DonateItemData> items) {
+    public <I extends DonateItemData> DonateCategoryData setItems(List<I> items) {
         this.items = items;
         return this;
     }
 
-    public DonateCategoryData setItems(DonateItemData... items) {
+    public <I extends DonateItemData> DonateCategoryData setItems(I... items) {
         return setItems(Arrays.asList(items));
     }
-
 }

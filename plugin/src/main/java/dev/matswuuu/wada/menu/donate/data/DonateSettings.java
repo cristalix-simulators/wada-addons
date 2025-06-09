@@ -10,13 +10,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-@Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
+@Accessors(chain = true)
+@SuppressWarnings("unchecked")
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateSettings {
-
     String title = "\uE215\uE216 Донат-магазин";
     List<Currency> currencies = new ArrayList<>();
     @NonNull
@@ -39,40 +39,40 @@ public class DonateSettings {
                 .forEach(item -> item.setDiscount(discount));
     }
 
-    public DonateSettings setCurrencies(List<Currency> currencies) {
-        this.currencies = currencies;
+    public <C extends Currency> DonateSettings setCurrencies(List<C> currencies) {
+        this.currencies = (List<Currency>) currencies;
         return this;
     }
 
-    public DonateSettings setCurrencies(Currency... currencies) {
+    public <C extends Currency> DonateSettings setCurrencies(C... currencies) {
         return setCurrencies(Arrays.asList(currencies));
     }
 
-    public DonateSettings setBanners(List<BannerData> banners) {
-        this.banners = banners;
+    public <B extends BannerData> DonateSettings setBanners(List<B> banners) {
+        this.banners = (List<BannerData>) banners;
         return this;
     }
 
-    public DonateSettings setBanners(BannerData... banners) {
+    public <B extends BannerData> DonateSettings setBanners(B... banners) {
         return setBanners(Arrays.asList(banners));
     }
 
-    public DonateSettings setCategories(List<DonateCategoryData> categories) {
-        this.categories = categories;
+    public <C extends DonateCategoryData> DonateSettings setCategories(List<C> categories) {
+        this.categories = (List<DonateCategoryData>) categories;
         applyGlobalDiscount();
         return this;
     }
 
-    public DonateSettings setCategories(DonateCategoryData... categories) {
+    public <C extends DonateCategoryData> DonateSettings setCategories(C... categories) {
         return setCategories(Arrays.asList(categories));
     }
 
-    public DonateSettings setSpecial(List<SpecialItemData> special) {
-        this.special = special;
+    public <S extends SpecialItemData> DonateSettings setSpecial(List<S> special) {
+        this.special = (List<SpecialItemData>) special;
         return this;
     }
 
-    public DonateSettings setSpecial(SpecialItemData... special) {
+    public <S extends SpecialItemData> DonateSettings setSpecial(S... special) {
         return setSpecial(Arrays.asList(special));
     }
 

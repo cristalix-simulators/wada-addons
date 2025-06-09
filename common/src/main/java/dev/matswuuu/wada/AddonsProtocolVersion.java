@@ -10,6 +10,7 @@ public class AddonsProtocolVersion {
     public final byte OPEN_DONATE_MENU = 1;
     public final byte ITEM_DONATE_MENU = 1;
     public final byte RESULT_BUY = 1;
+    public final byte RESULT_GIFT = 1;
     public final byte RESULT_PROMO_CODE = 1;
 
     public final byte SETTINGS_BATTLE_PASS_MENU = 1;

@@ -18,7 +18,9 @@ public class WadaChannel {
     public final String REQUEST_ITEM_DONATE_MENU = register("menu:donate:req");
     public final String ITEM_DONATE_MENU = register("menu:donate:item");
     public final String BUY_DONATE_MENU = register("menu:donate:buy");
+    public final String GIFT_DONATE_MENU = register("menu:donate:gift");
     public final String RESULT_BUY_DONATE_MENU = register("menu:donate:b:res");
+    public final String RESULT_GIFT_DONATE_MENU = register("menu:donate:g:res");
     public final String ENTER_PROMO_CODE = register("menu:donate:p:ent");
     public final String RESULT_PROMO_CODE = register("menu:donate:p:res");
 

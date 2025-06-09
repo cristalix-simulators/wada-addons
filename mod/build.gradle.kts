@@ -1,16 +1,9 @@
-import dev.matswuuu.sprukkit.extension.SprukkitRemoteExtension.Remote
-import dev.matswuuu.sprukkit.task.UploadDependenciesTask
-import dev.matswuuu.sprukkit.task.UploadJarTask
-import dev.matswuuu.sprukkit.extension.SprukkitExtension
-
 plugins {
     id("gg.cristalix.bundler") version "6.0.7"
-    id("dev.matswuuu.sprukkit.sprukkit-management") version "0.0.8"
 }
 
 apply {
-    plugin("gg.cristalix.bundler")  
-    plugin("dev.matswuuu.sprukkit.sprukkit-management")
+    plugin("gg.cristalix.bundler")
 }
     
 ext {
@@ -18,19 +11,9 @@ ext {
     set("fileName", "mod-bundle-${version}.jar")
 }
 
-sprukkitManagement {
-    type = SprukkitExtension.Type.MOD
-}
-
-remote {
-    hosts = setOf(
-        Remote("dev", "new2b2t.dedi.c7x.dev")
-    )
-}
-
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.1.0")
+    implementation("gg.cristalix:enginex:5.0.1")
     implementation("gg.cristalix:particle-system:2.0.0")
 }
 
@@ -61,11 +44,11 @@ tasks {
         options.compilerArgs.add("-Xlint:deprecation")
     }
 }
-
-afterEvaluate {
-    tasks {
-        withType(UploadJarTask::class.java).configureEach {
-            remotePath = ext.get("${remoteName.get()}-outPath") as String
-        }
-    }
-}
+//
+//afterEvaluate {
+//    tasks {
+//        withType(UploadJarTask::class.java).configureEach {
+//            remotePath = ext.get("${remoteName.get()}-outPath") as String
+//        }
+//    }
+//}
