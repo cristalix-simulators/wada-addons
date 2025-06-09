@@ -14,6 +14,8 @@ import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
+import gg.cristalix.enginex.sound.Sound;
+import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -212,6 +214,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     public void openItem(DonateItemData itemData) {
         val balanceData = donateMenuManager.getBalanceData();
         if (!balanceData.getPurchasedItems().contains(itemData.getKey())) {
+            SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
             buyItemModal.preLoad(itemData, balanceData);
         }
     }
