@@ -142,7 +142,7 @@ public class DonateMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.RESULT_GIFT) {
                 val modal = donateMenu.getGiftItemModal();
                 modal.getElementById("gift-topUp-button", AbstractButton.class).setActive(true);
-                if (data.readInt() == 1) {
+                if (data.readInt() == 0) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
                     return;
                 }

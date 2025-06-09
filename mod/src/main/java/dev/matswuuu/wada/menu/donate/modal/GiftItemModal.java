@@ -5,6 +5,7 @@ import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.element.input.AbstractTextInput;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.Setter;
@@ -75,6 +76,8 @@ public class GiftItemModal extends GuiModal {
                 .setPlaceholder("\uE0CD Поиск игрока")
                 .setTabCompletionId("donate-menu")
                 .setSize(new V3(350, 38))
+                .setFilter(AbstractTextInput.EXTENDED_FILTER)
+                .setMaxLength(16)
                 .setId("player-search-input");
         val receiverLayout = new VerticalLayout()
                 .setInset(14)
