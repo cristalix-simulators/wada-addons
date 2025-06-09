@@ -16,6 +16,8 @@ import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
 import dev.matswuuu.wada.util.GsonUtil;
+import gg.cristalix.enginex.element.input.AbstractTextInput;
+import gg.cristalix.enginex.sound.Sound;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -126,12 +128,25 @@ public class DonateMenuManager extends AbstractModule {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_BUY) {
                 val success = data.readInt() == 0;
-                if (success) {
-                    SoundPlayer.play(DonateMenu.SUCCESS);
-                    val modal = donateMenu.getBuyItemModal();
-                    modal.getElementById("buy-topUp-button", AbstractButton.class).setActive(true);
-                } else {
+                val modal = donateMenu.getBuyItemModal();
+                modal.getElementById("buy-topUp-button", AbstractButton.class).setActive(true);
+                if (!success) {
+                    SoundPlayer.play(Sound.NOTE_BASS);
+                    return;
                 }
+                SoundPlayer.play(DonateMenu.SUCCESS);
+            }
+        });
+        registerChannel(WadaChannel.RESULT_GIFT_DONATE_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.RESULT_GIFT) {
+                val modal = donateMenu.getGiftItemModal();
+                modal.getElementById("gift-topUp-button", AbstractButton.class).setActive(true);
+                if (data.readInt() == 1) {
+                    SoundPlayer.play(DonateMenu.SUCCESS);
+                    return;
+                }
+                SoundPlayer.play(Sound.NOTE_BASS);
             }
         });
         registerChannel(WadaChannel.RESULT_PROMO_CODE, data -> {
@@ -139,10 +154,11 @@ public class DonateMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.RESULT_PROMO_CODE) {
                 val success = data.readInt() == 0;
                 if (success) {
-                    // todo: play sound
-                } else {
-                    donateMenu.getPromoCodeModal().getInput().playFailAnimation();
+                    SoundPlayer.play(DonateMenu.SUCCESS);
+                    return;
                 }
+                SoundPlayer.play(Sound.NOTE_BASS);
+                donateMenu.getPromoCodeModal().getInput().playFailAnimation();
             }
         });
     }

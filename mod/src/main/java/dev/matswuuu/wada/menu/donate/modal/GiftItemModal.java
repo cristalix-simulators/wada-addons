@@ -1,9 +1,11 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
+import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,7 +13,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
 import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.Relative;
@@ -73,7 +74,8 @@ public class GiftItemModal extends GuiModal {
         val receiverInput = new Input()
                 .setPlaceholder("\uE0CD Поиск игрока")
                 .setTabCompletionId("donate-menu")
-                .setSize(new V3(350, 38));
+                .setSize(new V3(350, 38))
+                .setId("player-search-input");
         val receiverLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -82,7 +84,8 @@ public class GiftItemModal extends GuiModal {
 
         val sendButton = new Button("Отправить")
                 .setButtonColor(ButtonColor.GREEN)
-                .setSize(new V3(182, 38));
+                .setSize(new V3(182, 38))
+                .setId("gift-topUp-button");
         val cancelButton = new Button("Отмена")
                 .setButtonColor(ButtonColor.RED)
                 .setSize(new V3(182, 38));
@@ -98,23 +101,37 @@ public class GiftItemModal extends GuiModal {
                 .addChild(titleContainer, infoLayout, receiverLayout, buttonLayout);
         addChild(root);
 
-        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            if (Animation.hasAnimation(root, "open_close")) return;
-            close();
+        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> animateClosing(root));
 
-            val buyModal = donateMenu.getBuyItemModal();
-            buyModal.setEnabled(true);
-            Animation.play(buyModal.getRoot(), "open_close", 0.26, (element, progress) -> {
-                element.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)).setAlpha(progress);
-            });
+        sendButton.registerEvent(ButtonLeftActionEvent.class, e -> {
+            animateClosing(root);
+
+            val sendData = new ModTransfer()
+                    .writeString(itemData.getKey())
+                    .writeInt(amount)
+                    .writeString(currencyKey)
+                    .writeString(receiverInput.getText());
+            donateMenu.getMenuManager()
+                    .getWada()
+                    .getChannelManager()
+                    .send(WadaChannel.GIFT_DONATE_MENU, sendData);
+
+            receiverInput.setText("");
         });
 
-        setOpenAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress))
-        );
-        setCloseAnimation(0.26, (element, progress) ->
-                root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress))
-        );
+        setOpenAnimation(0.26, (element, progress) -> root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)));
+        setCloseAnimation(0.26, (element, progress) -> root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress)));
+    }
+
+    private void animateClosing(VerticalLayout root) {
+        if (Animation.hasAnimation(root, "open_close")) return;
+        close();
+
+        val buyModal = donateMenu.getBuyItemModal();
+        buyModal.setEnabled(true);
+        Animation.play(buyModal.getRoot(), "open_close", 0.26, (element, progress) -> {
+            element.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)).setAlpha(progress);
+        });
     }
 
     @Override

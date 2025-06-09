@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
 @NoArgsConstructor
 public class Currency {
 
@@ -28,5 +29,5 @@ public class Currency {
     @NonNull
     String emoji;
     String tooltip;
-
+    boolean hidden = false;
 }

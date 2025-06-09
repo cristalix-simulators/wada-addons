@@ -5,6 +5,7 @@ import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.donate.PlayerDonateEvent;
 import dev.matswuuu.wada.event.donate.PlayerEnterPromoCodeEvent;
+import dev.matswuuu.wada.event.donate.PlayerPurchaseGiftEvent;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
@@ -12,14 +13,12 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import lombok.AccessLevel;
-import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
@@ -90,6 +89,34 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
                         .writeByte(AddonsProtocolVersion.RESULT_BUY)
                         .writeInt(result.ordinal())
                         .send(WadaChannel.PREFIX + WadaChannel.RESULT_BUY_DONATE_MENU, player);
+            });
+        });
+        WadaAddons.registerWadaChannel(WadaChannel.GIFT_DONATE_MENU, (player, data) -> {
+            val donateSettings = getPlayerDonateSettings(player);
+            val playerId = player.getUniqueId();
+            val key = data.readString();
+            val amount = data.readInt();
+            val currencyKey = data.readString();
+            val playerName = data.readString();
+            val itemData = getItemData(donateSettings, key);
+
+            if (!isInRange(itemData, amount)) {
+                log.warn("VIOLATION. Player {} tried to purchase gift with impossible amount for key '{}'. Amount: {}", playerId, key, amount);
+                return;
+            }
+
+            val event = new PlayerPurchaseGiftEvent(player, key, amount, currencyKey, playerName);
+            event.callEvent();
+
+            event.getResult().thenAccept(result -> {
+                if (result == PlayerDonateEvent.Result.SUCCESS) {
+                    updateBalance(player);
+                }
+
+                new ModTransfer()
+                        .writeByte(AddonsProtocolVersion.RESULT_GIFT)
+                        .writeInt(result.ordinal())
+                        .send(WadaChannel.PREFIX + WadaChannel.RESULT_GIFT_DONATE_MENU, player);
             });
         });
         WadaAddons.registerWadaChannel(WadaChannel.ENTER_PROMO_CODE, (player, data) -> {
