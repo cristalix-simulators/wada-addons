@@ -137,9 +137,9 @@ public class BattlePassSkipLevelModal extends UpdatingModal {
     public void open() {
         levels = 0;
         super.open();
-        updateControlButtons();
         sendButton.setActiveInstant(true);
         cancelButton.setActiveInstant(true);
+        updateControlButtons();
     }
 
 }
