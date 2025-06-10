@@ -1,5 +1,8 @@
 package dev.matswuuu.wada.menu.donate.element;
 
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.sound.Sound;
+import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -57,8 +60,10 @@ public class AmountInput extends Input {
             val color = event.isHover() ? ButtonColor.GRAY.getHoverColor() : ButtonColor.GRAY.getDefaultColor();
             leftButton.smoothChangeColor(color, 0.13);
         });
-        leftButton.registerEvent(MouseLeftReleaseEvent.class,
-                event -> setText(String.valueOf(amount - 1)));
+        leftButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
+            setText(String.valueOf(amount - 1));
+            SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
+        });
 
         val rightText = new Text("\uE40C")
                 .setRotation(new V3(0, 0, 90))
@@ -77,8 +82,10 @@ public class AmountInput extends Input {
             val color = event.isHover() ? ButtonColor.GRAY.getHoverColor() : ButtonColor.GRAY.getDefaultColor();
             rightButton.smoothChangeColor(color, 0.13);
         });
-        rightButton.registerEvent(MouseLeftReleaseEvent.class,
-                event -> setText(String.valueOf(amount + 1)));
+        rightButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
+            setText(String.valueOf(amount + 1));
+            SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
+        });
 
         setTextAlignment(Relative.CENTER);
         setFilter(Input.NUMBERS_FILTER);

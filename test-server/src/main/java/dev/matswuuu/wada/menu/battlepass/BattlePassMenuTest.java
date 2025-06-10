@@ -20,6 +20,7 @@ import ru.cristalix.wada.util.Color;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @Component
@@ -31,10 +32,10 @@ public class BattlePassMenuTest {
     public void init() {
         val levels = new ArrayList<BattlePassLevel>();
 
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= 50; i++) {
             var item = new ItemStack(Material.CLAY_BALL, i);
             var item2 = new ItemStack(Material.CLAY_BALL, i);
-            if (i == 10) {
+            if (i == 50) {
                 item = NBTUtils.setString(item, "p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee");
                 item2 = NBTUtils.setString(item, "p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6");
             }
@@ -81,7 +82,7 @@ public class BattlePassMenuTest {
 
         WadaAddons.get().getMenuManager().getBattlePassMenu().setPlayerDataProvider(player -> {
             val data = new BattlePassData()
-                    .setTiers("donate")
+                    .setTiers(Set.of("free", "donate"))
                     .setExperience(100)
                     .setLevel(1)
                     .setMissionPeriods(Arrays.asList(period1, period2, period3));
@@ -91,11 +92,6 @@ public class BattlePassMenuTest {
 
     @GenericEventHandler
     public void onMessage(AsyncPlayerChatEvent event) {
-//        if (event.getMessage().equals("bp")) {
-//            event.setCancelled(true);
-//            WadaAddons.get().getMenuManager().getBattlePassMenu().open(event.getPlayer());
-//        }
-
         if (event.getMessage().equals("bp-u")) {
             event.setCancelled(true);
             var bpMenu = WadaAddons.get().getMenuManager().getBattlePassMenu();

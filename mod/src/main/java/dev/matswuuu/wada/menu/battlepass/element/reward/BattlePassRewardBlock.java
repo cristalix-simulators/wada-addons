@@ -31,7 +31,7 @@ public class BattlePassRewardBlock extends CarvedRectangle {
         this.menu = menu;
 
         columnsScroll = new HorizontalScrollView<>(HorizontalLayout.class)
-                .setScrollStep(750)
+                .setScrollStep(1500)
                 .setSize(new V3(140 * 10 + 10 * 9, 0))
                 .setPos(new V3(14, 14));
         columnsScroll.getLayout()
