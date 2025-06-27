@@ -1,93 +1,205 @@
-# wada-addons
+# WADA-Addons
 
-
+Готовые визуальные решения
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://repo.c7x.dev/repository/maven-public/") {
+        credentials {
+            username = System.getenv("CRISTALIX_REPO_USER")
+            password = System.getenv("CRISTALIX_REPO_PASSWORD")
+        }
+    }
+}
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+dependencies {
+    implementation("dev.matswuuu.wada:addons:0.0.11") // Актуальную версию смотрите в репозитории
+}
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Cristalix/butowka/matswuuu/wada-addons.git
-git branch -M main
-git push -uf origin main
+
+### Инициализация в плагине
+```java
+var plugin = ... // Ваш плагин
+var wada = new Wada(plugin);
+WadaAddons.initialize(wada);
 ```
 
-## Integrate with your tools
+## DonateMenu
 
-- [ ] [Set up project integrations](https://gitlab.com/Cristalix/butowka/matswuuu/wada-addons/-/settings/integrations)
+### Базовое использование
+```java
+var donateSettings = new DonateSettings(); // Класс с настройками меню
 
-## Collaborate with your team
+var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu(); // Модуль для управления донат меню
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+// Пример получения данных игрока
+donateMenu.setBalanceProvider(playerId ->
+        IInvoiceService.get().getBalanceData(playerId).thenApply(balance -> {
+            // Баланс игрока
+            var balanceMap = new HashMap<String, Integer>();
+            balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals()); // Кристалики
+            balanceMap.put(Currency.COINS.getKey(), balance.getCoins()); // Бонусы
+            balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000)); // Кастомная валюта
+            
+            // Список вещей, которые покупаются один раз
+            // Храните и получайте удобным вам способом
+            var purchasedItems = ...; 
+            return new BalanceData(balanceMap, purchasedItems);
+        }));
 
-## Test and Deploy
+// Открываем меню игроку (-ам)
+var players = ...
+donateMenu.open(players);
 
-Use the built-in continuous integration in GitLab.
+// Обрабатываем покупку через PlayerDonateEvent
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Различные валюты
+```java
+var customCurrency = new Currency()
+                .setEmoji("\uE040")
+                .setKey("gold")
+                .setTooltip("custom");
 
-***
+// При использовании Currency.DONATE возвращайте в BalanceProvider мапу
+// с ключами Currency.CRYSTALS.getKey() и Currency.COINS.getKey(),
+// потому что они суммируются
+var donateSettings = new DonateSettings()
+        .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency);
 
-# Editing this README
+// Устанавливаем различные цены для предмета в разных валютах
+// У игрока будет возможность выбрать необходимую
+var kingSpecialItem = new DonateItemData();
+kingSpecialItem.setStaticPrice(Currency.DONATE.getKey(), 999)
+        .setStaticPrice("gold", 1_399);
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+// Цены, которые зависят от количества выбранного предмета
+var queenSpecialItem = new DonateItemData();
+queenSpecialItem.setDynamicPrice(Currency.DONATE.getKey(), 1, 111)
+        .setDynamicPrice(Currency.DONATE.getKey(), 2, 200)
+        .setDynamicPrice("gold", 1, 222)
+        .setDynamicPrice("gold", 2, 300);
+```
 
-## Suggestions for a good README
+### Теги
+```java
+// Теги можно вешать на предметы (DonateItemData#setTags) и баннера (BannerData#setTags)
+var discountTagData = new TagData("\uE38C", "Скидки");
+var limitTagData = new TagData("\uE3F8", "Лимитированное");
+var temporalTagData = new TagData("\uE0C7", "Временное");
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Выбор количества товара
 
-## Name
-Choose a self-explaining name for your project.
+```java
+// Будет использован Input (Enginex) для выбора количества товара.
+// В данном случае, игрок сможет выбрать от 5 до 10 ед.
+var item = new DonateItemData()
+        .setAmount(new InputItemAmount(5, 10));
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+// Будет использован DropDownList (Enginex) для выбора количества товара.
+// Игрок сможет выбрать только указанные числа
+var item = new DonateItemData()
+        .setAmount(new DropDownItemAmount(Arrays.asList(1, 2, 3, 4)));
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Категории
+```java
+var categories = Arrays.asList(
+    new DonateCategoryData()
+            .setName("Популярное")
+            .setItems(items),
+    new DonateCategoryData()
+            .setName("Подписки")
+            .setItems(kingItem, queenItem)
+// Дальше в настройках устанавливаем их DonateSettings#setCategories
+);
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Баннеры
+Необязательны к использованию. Если их не указать, то меню подстроится под это
+```java
+// Большие баннеры
+var firstBanner = new BannerData()
+        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png")
+        .setType("¨ffca42Новая коллекция")
+        .setTitle("¨4a8cecПробуждение пасхального яйца")
+        .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
+        .setTags(Arrays.asList(discountTagData, limitTagData, temporalTagData))
+        .setClickAction(BannerData.ClickAction.OPEN_CATEGORY) // Открывает категорию при клике
+        .setClickValue(1); // Индекс категории
+var secondBanner = new BannerData()
+        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_30-world-preview.png")
+        .setType("¨ffca42Вторая новая коллекция")
+        .setTitle("¨4a8cecВторое пробуждение пасхального яйца")
+        .setDescription("Почувствуйте себя дважды настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
+        .setTags(Arrays.asList(limitTagData, temporalTagData))
+        .setClickAction(BannerData.ClickAction.OPEN_ITEM) // Открывает предмет
+        .setClickValue("king-subscription"); // ID предмета
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+// Маленькие баннеры
+var kingSpecialItem = new SpecialItemData();
+        kingSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_10-world-preview.png")
+                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
+                .setStaticPrice(Currency.DONATE.getKey(), 999)
+        .setStaticPrice("gold", 1_399)
+                .setKey("king-subscription")
+                .setName("Подписка “Король”")
+                .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
+                .setTags(temporalTagData, limitTagData)
+                .setAmount(1)
+                .setGift(Currency.DONATE.getKey());
+var queenSpecialItem = new SpecialItemData();
+        queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
+                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
+                .setStaticPrice(Currency.DONATE.getKey(), 111)
+        .setStaticPrice("gold", 222)
+                .setKey("queen-subscription")
+                .setName("Подписка “Королева”")
+                .setDescription("Почувствуйте себя настоящей героиней и защитницей этого прекрасного праздника с великолепным набором!")
+                .setTags(discountTagData, limitTagData)
+                .setAmount(1)
+                .setGift(Currency.DONATE.getKey());
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+var donateSettings = ... 
+donateSettings.setBanners(firstBanner, secondBanner)
+    .setSpecial(kingSpecialItem, queenSpecialItem);
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Товар с наполнением (набор)
+```java
+// Используется для хранения ItemStack и дальнейшей отправки на клиент 
+var itemContent = new ContentItem()
+        .setItemStack(new ItemStack(Material.STAINED_CLAY))
+        .setRarityColor(Color.LIGHT_ORANGE); // Цвет обводки
+var itemContent2 = new ContentItem()
+        .setItemStack(new ItemStack(Material.CLAY_BALL))
+        .setRarityColor(Color.PURPLE);
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+// Все предметы в наборе динамично подгружаются на клиент при открытии товара
+var item = new DonateItemData()
+        .setContent(itemContent, itemContent2);
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Подарки
+```java
+// Список ID валют, за которые можно подарить предмет
+var giftCurrencies = new HashSet<String>();
+giftCurrencies.add(Currency.DOANTE.getKey());
+var item = new DonateItemData()
+        .setGift(giftCurrencies);
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+// Для дальнейшей обработки на сервере используйте PlayerPurchaseGiftEvent
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Промокоды
+```java
+var donateSettings = ...
+donateSettings.setPromoCode(true); // Если указать true, то появится кнопка для вводом промокода
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+// Когда игрок ввел промокод, на сервере вызовется событие PlayerEnterPromoCodeEvent
+```
