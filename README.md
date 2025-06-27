@@ -214,3 +214,240 @@ donateSettings.setPromoCode(true); // Если указать true, то поя�
 
 // Когда игрок ввел промокод, на сервере вызовется событие PlayerEnterPromoCodeEvent
 ```
+
+
+## BattlePass
+
+![](/assets/battle-pass/battle-pass-reward.png)
+![](/assets/battle-pass/battle-pass-missions.png)
+
+### Базовое использование
+
+```java
+var battlePassSettings = new BattlePassSettings()
+        // Дата окончания. Если указать -1, то не будет показываться
+        .setEndDate(System.currentTimeMillis() + Duration.ofDays(90).toMillis());
+var battlePassMenu = WadaAddons.get().getMenuManager().getBattlePassMenu();
+battlePassMenu.setBattlePassSettings(battlePassSettings);
+
+// Храните данные игрока любым удобным способом. Возвращайте их в виде BattlePassData
+battlePassMenu.setPlayerDataProvider(player -> {
+    val data = new BattlePassData()
+        .setTiers(Set.of("free", "donate")) // Доступные тиры игрока
+        .setExperience(100) // Текущий прогресс
+        .setLevel(1) // Текущий уровень
+        .setMissionPeriods(Arrays.asList(period1, period2, period3)) // Задания игрока
+        .setClaimedRewards(Map.of( // Награды, которые игрок уже забрал
+                1, Set.of("free"), // 1 - уровень, Set.of("free") - тиры, за которые игрок забрал награду
+                2, Set.of("free", "donate"),
+                3, Set.of()
+        ));
+    return CompletableFuture.completedFuture(data);
+});
+```
+
+## Награды
+```java
+var levels = new ArrayList<BattlePassLevel>();
+
+for (int i = 1; i <= 50; i++) {
+    var item = new ItemStack(Material.CLAY_BALL, i); // Награда за тир "free"
+    var item2 = new ItemStack(Material.CLAY_BALL, i); // Награда за тир "donate"
+    if (i == 50) {
+        // Если ItemStack установить NBT для отображения персонализации,
+        // то при наведении на этот предмет в меню БП будет тултип с рендером 
+        // игрока и этой персонализации
+        item = NBTUtils.setString(item, "p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee");
+        item2 = NBTUtils.setString(item, "p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6");
+    }
+
+    var freeItem = new BattlePassItem()
+            .setItem(item);
+    var donateItem = new BattlePassItem()
+            .setItem(item2)
+            .setColor(new Color(224, 118, 20, 0.62));
+
+    var level = new BattlePassLevel()
+            .setRequiredExperience(i * 1_000) // Количество опыта, необходимое, чтобы получить награду
+            .addItem("free", freeItem) // Награда за "free" тир. Тиров может быть сколько угодно (чаще всего - 2)
+            .addItem("donate", donateItem);
+    levels.add(level);
+}
+
+var battlePassSettings = ...
+battlePassSettings.setLevels(levels);
+```
+
+## Задания
+```java
+// Пример заданий
+var missions1 = new ArrayList<BattlePassMission>();
+for (var i = 1; i <= 10; i++) {
+    var mission = new BattlePassMission()
+        .setText("Убейте улитку")
+        .setRequired(i * 10) // Количество чего-то, что необходимо, чтобы выполнить задание
+        .setExperienceReward(i * 100) // Награда в виде опыта БП
+        .setProgress(i * 5); // Текущий прогресс выполнения
+        missions.add(mission);
+}
+
+var missions2 = new ArrayList<BattlePassMission>();
+for (var i = 1; i <= 5; i++) {
+    var mission = new BattlePassMission()
+        .setText("Убейте жука")
+        .setRequired(i * 30)
+        .setExperienceReward(i * 150)
+        .setProgress(i * 3);
+        missions.add(mission);
+}
+
+// Если указать время обновление -1 (например, если это сезонное задание),
+// то не будет показано время обновления
+var period1 = new BattlePassMissionPeriod()
+        .setText("Ежечасные")
+        .setMissions(missions1); 
+var period2 = new BattlePassMissionPeriod()
+        .setText("Ежедневные")
+        .setUpdateTime(Duration.ofHours(7).toMillis())
+        .setMissions(missions2);
+```
+
+### BattlePassInfoProvider
+
+Используется, чтобы отправлять на клиент различную информацию 
+
+```java
+// Пример реализации
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequiredArgsConstructor
+public class BeeSwarmBattlePassInfoProvider implements BattlePassInfoProvider {
+
+    DonateService donateService;
+
+    // Используется для получения текста, который отображается в модалке
+    // с покупкой премиального БП
+    @Override
+    public String getBuyModalText(Player player) {
+        var price = donateService.getDiscountPrice(player.getUniqueId(), "donate-battle-pass", 1);
+        return I18n.of(I18N.BEESWARM_BATTLE_PASS_MENU_BUY_MODAL_INFO_TEXT, price);
+    }
+
+    // Используется для получения текста, который отображается в модалке
+    // с дарением премиального БП
+    @Override
+    public String getGiftModalText(Player player) {
+        var price = donateService.getDiscountPrice(player.getUniqueId(), "gift-donate-battle-pass", 1);
+        return I18n.of(I18N.BEESWARM_BATTLE_PASS_MENU_GIFT_MODAL_INFO_TEXT, price);
+    }
+
+    // Используется для получения текста, который отображается в модалке
+    // с покупкой пропуска уровней
+    @Override
+    public String getSkipLevelModalText(Player player, int levels) {
+        var originalPrice = 0;
+        var price = 0;
+        var discount = 0;
+
+        if (levels > 0) {
+            var donateProperties = donateService.getDonateItem("skip-battle-pass-level");
+            originalPrice = donateProperties.getPrice(1) * levels;
+            price = donateProperties.getPrice(levels);
+            discount = ((originalPrice - price) / originalPrice) * 100;
+        }
+
+        return I18n.of(I18N.BEESWARM_BATTLE_PASS_MENU_SKIP_LEVEL_MODAL_INFO_TEXT, levels, originalPrice, discount, price);
+    }
+
+}
+```
+
+### PlayerBuyBattlePassEvent
+
+Вызывается, когда игрок покупает боевой пропуск
+
+```java
+// Пример обработки
+@EventHandler
+public void onEvent(PlayerBuyBattlePassEvent event) {
+    var player = event.getPlayer();
+    var gamePlayer = GamePlayerUtil.getGamePlayer(player);
+    var battlePassData = gamePlayer.getBattlePassData();
+
+    if (battlePassData.getTiers().contains(BattlePassConfiguration.DONATE_TIER)) {
+        MessageUtil.sendMessage(gamePlayer, I18N.BEESWARM_BATTLE_PASS_NOTIFICATION_ALREADY_YOU);
+        return;
+    }
+
+    var future = donateService.buy(player, "donate-battle-pass", 1).thenAccept(result -> {
+        if (result.isSuccess()) battlePassData.getTiers().add(BattlePassConfiguration.DONATE_TIER);
+    });
+    event.setUpdateFuture(future); // По завершению на клиент отправится обновленная информация
+}
+```
+
+### PlayerClaimBattlePassItemEvent
+
+Вызывается, когда игрок забирает (кликает по предмету) за пройденный (открытый) уровень
+
+```java
+// Пример обработки
+@EventHandler
+public void onEvent(PlayerClaimBattlePassItemEvent event) {
+    var gamePlayer = GamePlayerUtil.getGamePlayer(event.getPlayer());
+    var level = event.getLevel();
+    var tier = event.getTier();
+    battlePassService.rewardPlayer(gamePlayer, level, tier);
+}
+```
+
+### PlayerGetBattlePassMissionXpEvent
+
+Вызывается, когда игрок забирает (кликает) награду за завершенное задание
+
+```java
+// Пример обработки
+@EventHandler
+public void onEvent(PlayerGetBattlePassMissionXpEvent event) {
+    var gamePlayer = GamePlayerUtil.getGamePlayer(event.getPlayer());
+    var missionData = (BattlePassMissionData) event.getMission();
+    battlePassService.addMissionXp(gamePlayer, missionData);
+}
+```
+
+### PlayerGiftBattlePassEvent
+
+Вызывается, когда один игрок дарит другому премиальный БП
+
+```java
+@EventHandler
+public void onEvent(PlayerGiftBattlePassEvent event) {
+    var giver = event.getPlayer();
+    var target = event.getTarget();
+    var giverPlayer = GamePlayerUtil.getGamePlayer(giver);
+    
+    // ... Дальнейшая обработка
+}
+```
+
+### PlayerSkipLevelBattlePassEvent
+
+Вызывается, когда игрок покупает пропуск уровней
+
+```java
+// Пример обработки
+@EventHandler
+public void onEvent(PlayerSkipLevelBattlePassEvent event) {
+    var player = event.getPlayer();
+    var levels = event.getLevels();
+
+    // Пример реализации доната
+    var future = donateService.buy(player, "skip-battle-pass-level", levels).thenAccept(result -> {
+        if (result != null && !result.isSuccess()) return;
+
+        var gamePlayer = GamePlayerUtil.getGamePlayer(player);
+        var battlePassData = gamePlayer.getBattlePassData();
+        battlePassData.setLevel(battlePassData.getLevel() + levels);
+    });
+    event.setUpdateFuture(future); // По завершению на клиент отправится обновленная информация
+}
+```

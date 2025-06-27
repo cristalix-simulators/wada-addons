@@ -20,6 +20,7 @@ import ru.cristalix.wada.util.Color;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -85,7 +86,12 @@ public class BattlePassMenuTest {
                     .setTiers(Set.of("free", "donate"))
                     .setExperience(100)
                     .setLevel(1)
-                    .setMissionPeriods(Arrays.asList(period1, period2, period3));
+                    .setMissionPeriods(Arrays.asList(period1, period2, period3))
+                    .setClaimedRewards(Map.of(
+                            0, Set.of("free"),
+                            1, Set.of("free", "donate"),
+                            2, Set.of()
+                    ));
             return CompletableFuture.completedFuture(data);
         });
     }
