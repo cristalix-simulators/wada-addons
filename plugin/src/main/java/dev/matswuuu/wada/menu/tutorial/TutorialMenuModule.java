@@ -58,7 +58,7 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     }
 
     @Override
-    public void setTutorialMenuSettings(@Nullable TutorialSettings tutorialSettings) {
+    public void setTutorialSettings(@Nullable TutorialSettings tutorialSettings) {
         this.tutorialSettings = tutorialSettings;
     }
 

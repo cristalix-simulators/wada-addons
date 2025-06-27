@@ -12,7 +12,7 @@ import java.util.Collection;
 
 public interface ITutorialMenuModule extends IModule {
 
-    void setTutorialMenuSettings(@Nullable TutorialSettings tutorialSettings);
+    void setTutorialSettings(@Nullable TutorialSettings tutorialSettings);
 
     void sendSettings(@NotNull TutorialSettings tutorialSettings,
                       @NotNull Player... players);
