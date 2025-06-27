@@ -30,6 +30,11 @@ WadaAddons.initialize(wada);
 
 ## DonateMenu
 
+![](/assets/donate/donate-menu-full.png)
+![](/assets/donate/donate-menu-medium.png)
+![](/assets/donate/donate-menu-small.png)
+![](/assets/donate/item.png)
+
 ### Базовое использование
 ```java
 var donateSettings = new DonateSettings(); // Класс с настройками меню
@@ -171,6 +176,9 @@ donateSettings.setBanners(firstBanner, secondBanner)
 ```
 
 ### Товар с наполнением (набор)
+
+![](/assets/donate/item-with-content.png)
+
 ```java
 // Используется для хранения ItemStack и дальнейшей отправки на клиент 
 var itemContent = new ContentItem()
@@ -186,6 +194,9 @@ var item = new DonateItemData()
 ```
 
 ### Подарки
+
+![](/assets/donate/gift.png)
+
 ```java
 // Список ID валют, за которые можно подарить предмет
 var giftCurrencies = new HashSet<String>();
