@@ -25,7 +25,7 @@ public class TutorialCommand {
     public void execute(@Sender Player player,
                         @DefaultValue boolean forceLoad) {
         val menu = WadaAddons.get().getMenuManager().getTutorialMenu();
-        if (forceLoad) menu.sendSettings(tutorialMenuTest.getSettings(), player);
+        if (forceLoad) menu.sendSettings(tutorialMenuTest.getTutorialSettings(), player);
         menu.open(player);
     }
 

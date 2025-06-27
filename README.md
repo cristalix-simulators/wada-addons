@@ -451,3 +451,99 @@ public void onEvent(PlayerSkipLevelBattlePassEvent event) {
     event.setUpdateFuture(future); // По завершению на клиент отправится обновленная информация
 }
 ```
+
+## TutorialMenu
+
+![](/assets/tutorial/tutorial-menu.png)
+
+### Базовое использование
+
+```java
+var tutorialSettings = new TutorialSettings();
+
+var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
+tutorialMenu.setTutorialMenuSettings(tutorialSettings);
+
+// Открываем меню игроку (-ам)
+var players = ...
+tutorialMenu.open(players);
+```
+
+### Секции, топики
+```java
+// Пример создания топика
+var pages1 = new ArrayList<TutorialTopicData.Page>();
+val pagesCount = 1 + new Random().nextInt(5);
+for (var i = 0; i < pagesCount; i++) {
+    val page = new TutorialTopicData.Page()
+            // Картинку необязательно устанавливать
+            .setImage(new Random().nextBoolean() ? "https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png" : null)
+            .setText("veeeeeeeeeeery long tutorial text");
+    pages1.add(page);
+}
+
+var pages2 = new ArrayList<TutorialTopicData.Page>();
+for (var i = 0; i < pagesCount; i++) {
+val page = new TutorialTopicData.Page()
+        .setText("veeeeeeeeeeery long tutorial text. Second edition");
+    pages2.add(page);
+}
+
+var tutorial1 = new TutorialTopicData()
+        .setId("1") // Уникальный ID топика, по которому можно будет открыть его
+        .setTitle("title 1") // Заголовок 
+        .setPages(pages1); // Страницы. Должна быть как минимум 1
+var tutorial2 = new TutorialTopicData()
+        .setId("2")
+        .setTitle("title 2")
+        .setPages(pages2);
+
+// Пример создания секций
+var section1 = new TutorialSectionData()
+        .setSectionName("section 1") // Название секции
+        .setSectionDescription("section description 1") // Тултип при наведении на название секции
+        .setTopics(tutorials1); // Топики этой секциии
+var section2 = new TutorialSectionData()
+        .setSectionName("section 2")
+        .setSectionDescription("section description 2")
+        .setTopics(tutorials1);
+var sections = new ArrayList<TutorialSectionData>();
+sections.add(section1);
+sections.add(section2);
+
+var tutorialSettings ...
+tutorialSettings.setSections(sections);
+```
+
+### TutorialSearchMode
+
+CLIENT - ищет топики по схожему тексту в заголовках<br>
+CLIENT_AGGRESSIVE - ищет топики по схожему тексту в заголовках и текстах на всех страницах<br>
+SERVER - обращается к серверу для поиска топиков<br>
+
+```java
+// Устанавливаем режим поиска
+var tutorialSettings = ...;
+tutorialSettings.setSearchMode(TutorialSearchMode.CLIENT_AGGRESSIVE);
+```
+
+```java
+// Пример реализации поиска через обращение к серверу
+// Кейсы использования минимальны, поэтому рекомендуется
+// использовать поиск топиков на стороне клиента 
+public class SCPSearchEngine implements SearchEngine {
+
+    @Override
+    public List<String> search(Player player, // Игрок, который ищет
+                               int currentSection, // Индекс секции, в который игрок ищет топики
+                               String input) { // Текст, который игрок ввел
+        if (currentSection != 0) return List.of();
+
+        // Предположим, что есть топики с ID "scp-106" и "scp-096"
+        // По какой-то неведомой причине мы хотим обрабатывать это на сервере
+        return input.contains("scp") ? List.of("scp-106", "scp-096") : List.of();
+    }
+
+}
+
+```

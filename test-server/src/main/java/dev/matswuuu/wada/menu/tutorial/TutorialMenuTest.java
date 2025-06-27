@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSectionData;
@@ -23,7 +24,7 @@ public class TutorialMenuTest {
 
     final WadaAddons wadaAddons;
 
-    TutorialSettings settings;
+    TutorialSettings tutorialSettings;
 
     @PostConstruct
     public void init() {
@@ -60,10 +61,11 @@ public class TutorialMenuTest {
         sections.add(section1);
         sections.add(section2);
 
-        settings = new TutorialSettings()
+        tutorialSettings = new TutorialSettings()
+                .setSearchMode(TutorialSearchMode.CLIENT_AGGRESSIVE)
                 .setSections(sections);
         var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
-        tutorialMenu.setTutorialMenuSettings(settings);
+        tutorialMenu.setTutorialMenuSettings(tutorialSettings);
     }
 
 }
