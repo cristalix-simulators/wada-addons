@@ -5,6 +5,8 @@ import dev.matswuuu.wada.menu.battlepass.BattlePassMenuModule;
 import dev.matswuuu.wada.menu.battlepass.IBattlePassMenuModule;
 import dev.matswuuu.wada.menu.donate.DonateMenuModule;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
+import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
+import dev.matswuuu.wada.menu.tutorial.TutorialMenuModule;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -24,6 +26,7 @@ public class AddonsMenuManager extends AbstractModule implements IAddonsMenuMana
 
     IDonateMenuModule donateMenuModule = new DonateMenuModule(this);
     IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule(this);
+    ITutorialMenuModule tutorialMenuModule = new TutorialMenuModule(this);
 
     public AddonsMenuManager(Wada wada) {
         super(wada);
@@ -60,6 +63,11 @@ public class AddonsMenuManager extends AbstractModule implements IAddonsMenuMana
     @Override
     public IBattlePassMenuModule getBattlePassMenu() {
         return battlePassMenuModule;
+    }
+
+    @Override
+    public ITutorialMenuModule getTutorialMenu() {
+        return tutorialMenuModule;
     }
 
 }

@@ -35,6 +35,12 @@ public class WadaChannel {
     public final String BUY_BATTLE_PASS = register("menu:bp:buy");
     public final String GIFT_BATTLE_PASS = register("menu:bp:gift");
 
+    public final String SETTINGS_TUTORIAL_MENU = register("menu:tt:settings");
+    public final String OPEN_TUTORIAL_MENU = register("menu:tt:open");
+    public final String OPEN_TOPIC_TUTORIAL_MENU = register("menu:tt:open");
+    public final String SEARCH_TOPICS_TUTORIAL_MENU = register("menu:tt:srch");
+    public final String SEARCH_RESULTS_TUTORIAL_MENU = register("menu:tt:srch:res");
+
     public String register(String channel) {
         assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;
         CHANNELS.add(channel);

@@ -37,7 +37,7 @@ import java.util.function.BiConsumer;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class WadaAddons implements Listener {
 
-    private static final WadaAddons instance = new WadaAddons();
+    private static WadaAddons instance;
 
     private final ConcurrentHashMap<UUID, CopyOnWriteArrayList<PacketPlayOutCustomPayload>> playerWaitingPackets = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> playerLoadStatus = new HashMap<>();
@@ -45,11 +45,11 @@ public class WadaAddons implements Listener {
     @Getter(lazy = true)
     IAddonsMenuManager menuManager = new AddonsMenuManager(Wada.get());
 
-    public WadaAddons() {
+    private WadaAddons(Wada wada) {
         val mod = WadaAddons.class.getResourceAsStream("/mods/wada-mod.jar");
-        Wada.get().getModLoader().load("wada", mod);
+        wada.getModLoader().load("wada-addons", mod);
 
-        Wada.get().registerBukkitEvents(this);
+        wada.registerBukkitEvents(this);
 
         WadaAddons.registerWadaChannel("loaded", (player, data) -> {
             playerLoadStatus.put(player.getUniqueId(), true);
@@ -69,8 +69,21 @@ public class WadaAddons implements Listener {
         return instance;
     }
 
+    /**
+     * @deprecated Use {@link WadaAddons#initialize(Wada wada)}
+     */
+    @Deprecated
     public static WadaAddons initialize() {
-        return get();
+        return initialize(Wada.get());
+    }
+
+    public static WadaAddons initialize(Wada wada) {
+        if (instance != null) {
+            throw new IllegalStateException("Wada Addons has already been initialized");
+        }
+
+        instance = new WadaAddons(wada);
+        return instance;
     }
 
     public static void registerWadaChannel(String channel, BiConsumer<Player, ModTransfer> consumer) {

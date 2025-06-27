@@ -114,9 +114,7 @@ public class GiftItemModal extends GuiModal {
                     .writeInt(amount)
                     .writeString(currencyKey)
                     .writeString(receiverInput.getText());
-            donateMenu.getMenuManager()
-                    .getWada()
-                    .getChannelManager()
+            donateMenu.getMenuManager().getWada().getChannelManager()
                     .send(WadaChannel.GIFT_DONATE_MENU, sendData);
 
             receiverInput.setText("");

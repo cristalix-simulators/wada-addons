@@ -12,7 +12,10 @@ import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.util.GzipUtils;
+import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
+import lombok.SneakyThrows;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -49,7 +52,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
     public DonateMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
 
-        Wada.get().registerBukkitEvents(this);
+        getWada().registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);
             val key = data.readString();
@@ -201,6 +204,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         this.balanceProvider = balanceProvider;
     }
 
+    @SneakyThrows
     @Override
     public void sendSettings(@NotNull DonateSettings donateSettings,
                              @NotNull Player... players) {
@@ -208,9 +212,10 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
             openSettings.put(player.getUniqueId(), donateSettings);
         }
 
+        val bytes = GzipUtils.jsonCompress(donateSettings);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_DONATE_MENU)
-                .writeJson(donateSettings)
+                .writeBuffer(Unpooled.wrappedBuffer(bytes))
                 .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_DONATE_MENU, players);
     }
 

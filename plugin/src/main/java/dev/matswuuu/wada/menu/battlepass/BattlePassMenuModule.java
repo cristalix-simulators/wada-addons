@@ -7,7 +7,10 @@ import dev.matswuuu.wada.event.battlepass.*;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
+import dev.matswuuu.wada.util.GzipUtils;
+import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
+import lombok.SneakyThrows;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
@@ -20,9 +23,11 @@ import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.ModTransfer;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -50,7 +55,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     public BattlePassMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
 
-        Wada.get().registerBukkitEvents(this);
+        getWada().registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
             val playerId = player.getUniqueId();
             val level = data.readInt();
@@ -163,6 +168,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         this.battlePassSettings = battlePassSettings;
     }
 
+    @SneakyThrows
     @Override
     public void sendSettings(@NotNull BattlePassSettings battlePassSettings,
                              @NotNull Player... players) {
@@ -170,9 +176,10 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             openSettings.put(player.getUniqueId(), battlePassSettings);
         }
 
+        val bytes = GzipUtils.jsonCompress(battlePassSettings);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU)
-                .writeJson(battlePassSettings)
+                .writeBuffer(Unpooled.wrappedBuffer(bytes))
                 .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_BATTLE_PASS_MENU, players);
     }
 
@@ -194,10 +201,12 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         this.infoProvider = infoProvider;
     }
 
+    @SneakyThrows
     private void updatePlayerData(@NotNull Player player, BattlePassData battlePassData) {
+        val bytes = GzipUtils.jsonCompress(battlePassData);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.DATA_BATTLE_PASS_MENU)
-                .writeJson(battlePassData)
+                .writeBuffer(Unpooled.wrappedBuffer(bytes))
                 .send(WadaChannel.PREFIX + WadaChannel.DATA_BATTLE_PASS_MENU, player);
     }
 

@@ -1,0 +1,32 @@
+package dev.matswuuu.wada.menu.tutorial.command;
+
+import dev.matswuuu.sprukkit.command.annotations.Command;
+import dev.matswuuu.sprukkit.command.annotations.CommandHandler;
+import dev.matswuuu.sprukkit.command.annotations.validation.DefaultValue;
+import dev.matswuuu.sprukkit.command.annotations.validation.Sender;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.tutorial.TutorialMenuTest;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.bukkit.entity.Player;
+import org.springframework.stereotype.Component;
+
+@Command(aliases = "tt")
+@Component
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequiredArgsConstructor
+public class TutorialCommand {
+
+    TutorialMenuTest tutorialMenuTest;
+
+    @CommandHandler
+    public void execute(@Sender Player player,
+                        @DefaultValue boolean forceLoad) {
+        val menu = WadaAddons.get().getMenuManager().getTutorialMenu();
+        if (forceLoad) menu.sendSettings(tutorialMenuTest.getSettings(), player);
+        menu.open(player);
+    }
+
+}

@@ -16,6 +16,7 @@ import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
 import dev.matswuuu.wada.util.GsonUtil;
+import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.enginex.element.input.AbstractTextInput;
 import gg.cristalix.enginex.sound.Sound;
 import lombok.AccessLevel;
@@ -93,7 +94,7 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
-                val json = data.readString();
+                val json = GzipUtils.readCompressedString(data.getBuffer());
                 val settings = GsonUtil.fromJson(json, DonateSettings.class);
                 setDonateSettings(settings);
             }

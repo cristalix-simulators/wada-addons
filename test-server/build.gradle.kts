@@ -39,7 +39,7 @@ remote {
 dependencies {
     implementation(project(":common"))
     implementation(project(":plugin"))
-    implementation("dev.matswuuu.sprukkit:sprukkit-plugin:0.0.8")
+    implementation("dev.matswuuu.sprukkit:sprukkit-plugin:0.0.9-test")
     implementation("ru.cristalix.core:bukkit-api:1.8.0")
     implementation("ru.cristalix.core:custom-blocks:1.4.8")
 }
