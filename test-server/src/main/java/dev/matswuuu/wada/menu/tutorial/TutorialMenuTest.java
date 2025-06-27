@@ -62,7 +62,8 @@ public class TutorialMenuTest {
 
         settings = new TutorialSettings()
                 .setSections(sections);
-        wadaAddons.getMenuManager().getTutorialMenu().setTutorialMenuSettings(settings);
+        var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
+        tutorialMenu.setTutorialMenuSettings(settings);
     }
 
 }

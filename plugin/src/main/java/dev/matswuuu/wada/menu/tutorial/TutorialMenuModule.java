@@ -17,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.ModTransfer;
 
