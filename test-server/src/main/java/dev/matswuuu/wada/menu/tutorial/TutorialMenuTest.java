@@ -65,7 +65,7 @@ public class TutorialMenuTest {
                 .setSearchMode(TutorialSearchMode.CLIENT_AGGRESSIVE)
                 .setSections(sections);
         var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
-        tutorialMenu.setTutorialMenuSettings(tutorialSettings);
+        tutorialMenu.setTutorialSettings(tutorialSettings);
     }
 
 }

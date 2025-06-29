@@ -240,13 +240,14 @@ public class BuyItemModal extends GuiModal {
         val price = getPrice();
 
         giftButton.setEnabled(itemData.getGift().contains(selectedCurrency));
+        val currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
 
         if (balanceData.getBalance(selectedCurrency) >= price) {
             giftButton.setActive(true);
             buyButton.setButtonColor(ButtonColor.BLUE)
                     .setText("\uE111 Купить")
                     .setActive(true);
-        } else if (selectedCurrency.equals("donate")) {
+        } else if (currency.isCanTopUp()) {
             giftButton.setActive(false);
             buyButton.setButtonColor(ButtonColor.PURPLE)
                     .setText("\uE0E9 Пополнить")

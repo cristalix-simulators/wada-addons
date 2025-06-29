@@ -14,7 +14,8 @@ public class Currency {
     public static final Currency CRYSTALS = new Currency()
             .setKey("crystals")
             .setEmoji("\uE03B")
-            .setTooltip("Кристаллики");
+            .setTooltip("Кристаллики")
+            .setCanTopUp(true);
     public static final Currency COINS = new Currency()
             .setKey("coins")
             .setEmoji("\uE10F")
@@ -22,12 +23,14 @@ public class Currency {
     public static final Currency DONATE = new Currency()
             .setKey("donate")
             .setEmoji("\uE03B")
-            .setTooltip("Донат-валюта");
+            .setTooltip("Донат-валюта")
+            .setCanTopUp(true);
 
     @NonNull
     String key;
     @NonNull
     String emoji;
     String tooltip;
-    boolean hidden = false;
+    boolean hidden;
+    boolean canTopUp;
 }

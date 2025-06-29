@@ -39,6 +39,7 @@ public class DonateMenuTest {
         var customCurrency = new Currency()
                 .setEmoji("\uE040")
                 .setKey("gold")
+                .setHidden(true)
                 .setTooltip("custom");
         var discountTagData = new TagData("\uE38C", "Скидки");
         var limitTagData = new TagData("\uE3F8", "Лимитированное");
@@ -93,12 +94,13 @@ public class DonateMenuTest {
         var kingItem = new DonateItemData()
                 .setContent(itemContent)
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
-                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
+                .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
                 .setKey("king-subscription")
-                .setName("Подписка “Король”")
-                .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
-                .setTags(temporalTagData)
-                .setAmount(new InputItemAmount(5, 10));
+                .setName("Тестовый предмет №2”")
+                .setDescription("Это второй крутой тестовый предмет")
+                .setRarityColor(Color.ORANGE)
+                .setAmount(new InputItemAmount(5, 10))
+                .setGift("donate");
         var queenItem = new DonateItemData()
                 .setContent(itemContent)
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
@@ -121,6 +123,7 @@ public class DonateMenuTest {
                     .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
                     .setTags(i % 2 == 0 ? temporalTagData : limitTagData)
                     .setDiscount(i / 100D)
+                    .setStaticPrice("donate", 20)
                     .setAmount(new InputItemAmount(5, 10));
             items.add(item);
         }
@@ -149,7 +152,7 @@ public class DonateMenuTest {
                         balanceMap.put(Currency.COINS.getKey(), balance.getCoins());
                         balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000));
 
-                        val purchasedItems = Set.of(kingSpecialItem.getKey());
+                        val purchasedItems = Set.of(queenItem.getKey());
                         return new BalanceData(balanceMap, purchasedItems);
                 }).exceptionally(e -> {
                     e.printStackTrace();

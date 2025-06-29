@@ -172,7 +172,10 @@ public class TutorialMenu extends AbstractMenu<VerticalLayout> {
         val tabs = sections.stream()
                 .map(section -> {
                     val element = new TabsElement(section.getSectionName(), tabWidth);
-                    element.getTextElement().setTooltip(section.getSectionDescription());
+                    val description = section.getSectionDescription();
+                    if (description != null && !description.isEmpty()) {
+                        element.getTextElement().setTooltip(description);
+                    }
                     return element;
                 })
                 .collect(Collectors.toList());
