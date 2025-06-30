@@ -17,6 +17,7 @@ import java.util.List;
 @SuppressWarnings("unchecked")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateSettings {
+
     String title = "\uE215\uE216 Донат-магазин";
     List<Currency> currencies = new ArrayList<>();
     @NonNull

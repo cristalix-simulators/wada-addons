@@ -12,6 +12,7 @@ import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
+import org.jetbrains.annotations.NotNull;
 import ru.cristalix.wada.util.Color;
 
 import java.util.*;
@@ -23,39 +24,39 @@ import java.util.*;
 @NoArgsConstructor
 public class DonateItemData {
 
-    @NonNull
+    @NotNull
     List<TagData> tags = new ArrayList<>();
     /**
      * URL или ResourceLocation
      */
-    @NonNull
+    @NotNull
     String image;
     /**
      * ID предмета
      */
-    @NonNull
+    @NotNull
     String key;
-    @NonNull
+    @NotNull
     String name;
-    @NonNull
+    @NotNull
     String description;
     /**
      * Скидка в диапазоне от 0 до 1
      */
     double discount;
-    @NonNull
+    @NotNull
     ItemPrice price;
-    @NonNull
+    @NotNull
     ItemAmount amount;
     /**
      * Список валют, за которые можно подарить предмет.
      * Если список пустой, то кнопки "Подарить" не будет.
      */
     Set<String> gift = new HashSet<>();
-    Color rarityColor = new Color(38, 43, 48, 0.28);
+    Color rarityColor = new Color(38, 43, 48, 0.28); // GRAY_DARK_62
 
     @Expose
-    @NonNull
+    @NotNull
     List<ContentItem> content = new ArrayList<>();
 
     public DonateItemData setTags(List<TagData> tags) {
