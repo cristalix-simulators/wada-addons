@@ -10,6 +10,7 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -31,6 +32,7 @@ public class DonateMenuTest {
 
     IInvoiceService invoiceService;
 
+    @Getter
     @NonFinal
     DonateSettings donateSettings;
 
@@ -88,7 +90,7 @@ public class DonateMenuTest {
                 .setGift(Currency.DONATE.getKey());
 
         var itemContent = new ContentItem()
-                .setItemStack(new ItemStack(Material.STAINED_CLAY))
+                .setItemStack(new ItemStack(Material.STONE))
                 .setRarityColor(Color.LIGHT_ORANGE);
 
         var kingItem = new DonateItemData()
@@ -140,7 +142,7 @@ public class DonateMenuTest {
         donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
                 .setBanners(firstBanner, secondBanner)
-//                .setSpecial(kingSpecialItem, queenSpecialItem)
+                .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
                 .setPromoCode(true);
         var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
@@ -159,14 +161,6 @@ public class DonateMenuTest {
                     return null;
                 })
         );
-    }
-
-    @GenericEventHandler
-    public void onMessage(AsyncPlayerChatEvent event) {
-        if (event.getMessage().equals("donate")) {
-            event.setCancelled(true);
-            WadaAddons.get().getMenuManager().getDonateMenu().open(event.getPlayer());
-        }
     }
 
 }

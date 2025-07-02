@@ -132,9 +132,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val banners = donateSettings.getBanners();
         if (banners.isEmpty()) return;
 
-        val specialBannerLayout = new VerticalLayout()
-                .setSpacing(14);
         val special = donateSettings.getSpecial();
+        val specialBannerLayout = new VerticalLayout()
+                .setSpacing(14)
+                .setEnabled(!special.isEmpty());
         for (val specialItemData : special) {
             val element = new SpecialDonateElement(this, specialItemData);
             specialBannerLayout.addChild(element);
@@ -150,10 +151,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val categories = donateSettings.getCategories();
 
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(1_184 - 14, 498));
+                .setSize(new V3(1_184 - 4, 498)); // 4 - bar size
         itemsScroll.getHandle()
                 .setColor(Palette.GREY_62);
         itemsScroll.getBar()
+                .setPos(new V3())
                 .setColor(Palette.GREY_DARK_62);
         itemsScroll.getLayout()
                 .setColumns(5)

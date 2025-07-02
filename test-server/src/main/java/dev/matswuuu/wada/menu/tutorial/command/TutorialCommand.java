@@ -20,11 +20,12 @@ import org.springframework.stereotype.Component;
 public class TutorialCommand {
 
     TutorialMenuTest tutorialMenuTest;
+    WadaAddons wadaAddons;
 
     @CommandHandler
     public void execute(@Sender Player player,
                         @DefaultValue boolean forceLoad) {
-        val menu = WadaAddons.get().getMenuManager().getTutorialMenu();
+        val menu = wadaAddons.getMenuManager().getTutorialMenu();
         if (forceLoad) menu.sendSettings(tutorialMenuTest.getTutorialSettings(), player);
         menu.open(player);
     }
