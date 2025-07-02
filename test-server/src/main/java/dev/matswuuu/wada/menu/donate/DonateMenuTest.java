@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.wada.util.Color;
 
+import java.time.Duration;
 import java.util.*;
 
 @Component
@@ -144,7 +145,8 @@ public class DonateMenuTest {
                 .setBanners(firstBanner, secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
-                .setPromoCode(true);
+                .setPromoCode(true)
+                .setBannerChangePeriod(Duration.ofSeconds(3));
         var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setDonateSettings(donateSettings);
         donateMenu.setBalanceProvider(playerId ->

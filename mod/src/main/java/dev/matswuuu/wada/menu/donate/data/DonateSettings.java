@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +27,8 @@ public class DonateSettings {
     @Builder.Default
     List<SpecialItemData> special = new ArrayList<>();
     boolean promoCode;
+    @Builder.Default
+    Duration bannerChangePeriod = Duration.ofSeconds(-1);
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;

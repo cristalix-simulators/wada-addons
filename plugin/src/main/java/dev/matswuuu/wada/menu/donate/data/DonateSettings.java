@@ -5,7 +5,9 @@ import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
+import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,13 +20,15 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateSettings {
 
+    @NotNull
     String title = "\uE215\uE216 Донат-магазин";
+    @NotNull
     List<Currency> currencies = new ArrayList<>();
-    @NonNull
+    @NotNull
     List<BannerData> banners = new ArrayList<>();
-    @NonNull
+    @NotNull
     List<DonateCategoryData> categories = new ArrayList<>();
-    @NonNull
+    @NotNull
     List<SpecialItemData> special = new ArrayList<>();
     boolean promoCode;
     /**
@@ -32,6 +36,8 @@ public class DonateSettings {
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
      */
     double discount;
+    @NotNull
+    Duration bannerChangePeriod = Duration.ofSeconds(-1);
 
     private void applyGlobalDiscount() {
         categories.stream()

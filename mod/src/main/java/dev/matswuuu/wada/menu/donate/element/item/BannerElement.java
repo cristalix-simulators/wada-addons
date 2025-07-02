@@ -4,6 +4,7 @@ import dev.matswuuu.wada.menu.donate.data.BannerData;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.element.button.AbstractButton;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -25,6 +26,7 @@ import gg.cristalix.enginex.math.V3;
 
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.time.Duration;
 import java.util.ArrayList;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -77,9 +79,12 @@ public class BannerElement extends AbstractDonateElement {
                 .setSize(imageSize);
 
         val bannerButtonColor = new ButtonColor(C7xColor.BLACK_62, C7xColor.BLUE_LIGHT, C7xColor.BLUE_MIDDLE, C7xColor.BLUE);
-        var index = 1;
+        var index = 0;
         for (val bannerData : banners) {
-            val bannerButton = new Button(String.valueOf(index), bannerButtonColor);
+            val bannerButton = new Button(bannerButtonColor)
+                    .setId(String.format("%s-button", index))
+                    .setText(String.valueOf(index + 1))
+                    .setSize(new V3(40, 40));
             bannerButton.registerEvent(ButtonLeftActionEvent.class, event -> {
                 selectBanner(bannerData);
                 bannerButtonLayout.getChildren().forEach(child -> ((Button) child).setActive(true));
@@ -87,9 +92,19 @@ public class BannerElement extends AbstractDonateElement {
             });
             bannerButtonLayout.addChild(bannerButton);
 
-            if (index++ == 1) {
+            if (index++ == 0) {
                 bannerButton.fireEvent(new ButtonLeftActionEvent(bannerButton));
             }
+        }
+
+        val changePeriod = donateSettings.getBannerChangePeriod();
+        if (!changePeriod.isNegative()) {
+            Enginex.getTimerManager().every(changePeriod.getSeconds(), self -> {
+                var currentIndex = banners.indexOf(bannerData);
+                currentIndex = currentIndex + 1 == banners.size() ? 0 : currentIndex + 1;
+                val bannerButton = getElementById(String.format("%s-button", currentIndex), Button.class);
+                bannerButton.fireEvent(new ButtonLeftActionEvent(bannerButton));
+            });
         }
 
         textCarved.setPos(new V3(0, textCarved.getSize().getY()));
@@ -157,7 +172,7 @@ public class BannerElement extends AbstractDonateElement {
         return string == null || string.isEmpty();
     }
 
-    private void selectBanner(BannerData bannerData) {
+    public void selectBanner(BannerData bannerData) {
         this.bannerData = bannerData;
 
         Animation.play(image, "alpha", Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_IN_ANIMATION, (e, progress) -> e.setAlpha(1 - progress))
