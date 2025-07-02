@@ -17,6 +17,7 @@ public interface SearchEngine {
 
     /**
      * @param player Игрок, который ищет топики
+     * @param currentSection Индекс текущей секции
      * @param input Текст, который ввел игрок для поиска
      * @return Список ID найденных топиков
      */
