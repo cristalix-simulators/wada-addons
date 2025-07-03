@@ -19,6 +19,7 @@ import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.Color;
 import ru.cristalix.wada.util.ModTransfer;
 
+import java.time.Duration;
 import java.util.Base64;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -51,6 +52,12 @@ public class AddonsMenuManager extends AbstractModule implements IAddonsMenuMana
                 buffer.getBytes(buffer.readerIndex(), bytes);
                 String base64 = Base64.getEncoder().encodeToString(bytes);
                 return new JsonPrimitive(base64);
+            });
+        });
+        GlobalSerializers.configure(gsonBuilder -> {
+            gsonBuilder.registerTypeAdapter(Duration.class, (JsonSerializer<Duration>) (o, type, context) -> {
+                val millis = o.toMillis();
+                return new JsonPrimitive(millis);
             });
         });
     }
