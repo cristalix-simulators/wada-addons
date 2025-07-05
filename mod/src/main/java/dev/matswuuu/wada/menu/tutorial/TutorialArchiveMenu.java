@@ -73,7 +73,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             this.searchEngine = null;
         }
 
-        sectionsTabs = new Tabs()
+        sectionsTabs = new Tabs("")
+                .setMaxSizeX(200)
                 .setSize(new V3(1136, 22));
         sectionsTabs.registerEvent(TabsUpdateEvent.class, event -> {
             val index = event.getIndex();
@@ -180,7 +181,6 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 })
                 .collect(Collectors.toList());
         sectionsTabs.setElements(tabs);
-        sectionsTabs.setMaxSizeX(200); // todo: remove when Lisov fix (if he)
     }
 
     private void searchTopics(String input) {
