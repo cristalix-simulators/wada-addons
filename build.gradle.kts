@@ -12,7 +12,7 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.17"
+    version = "0.0.18"
 
     java {
         withSourcesJar()
@@ -30,8 +30,8 @@ allprojects {
         maven {
             url = uri("https://repo.c7x.dev/repository/maven-public")
             credentials {
-                username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("C7X_USERNAME")
-                password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
+                username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
+                password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
             }
         }
     }
@@ -62,11 +62,20 @@ allprojects {
                     url = uri("https://repo.c7x.dev/repository/maven-releases")
                     name = "c7x-releases"
                     credentials {
-                        username = System.getenv("REPO_C7X_USERNAME") ?: System.getenv("C7X_USERNAME")
-                        password = System.getenv("REPO_C7X_PASSWORD") ?: System.getenv("C7X_PASSWORD")
+                        username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
+                        password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
                     }
                 }
             }
         }
     }
+}
+
+fun getEnv(vararg keys: String): String {
+    for (key in keys) {
+        val value = System.getenv(key)
+        if (value != null) return value
+    }
+
+    throw IllegalArgumentException("No environment variable '$keys'")
 }

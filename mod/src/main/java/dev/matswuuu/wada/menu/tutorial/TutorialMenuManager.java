@@ -4,12 +4,14 @@ import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GsonUtil;
 import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import lombok.var;
 
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -18,11 +20,21 @@ import java.util.stream.Collectors;
 public class TutorialMenuManager extends AbstractModule {
 
     TutorialSettings tutorialSettings;
+    TutorialArchiveMenu archiveTutorialMenu;
     TutorialMenu tutorialMenu;
 
     private void setTutorialSettings(TutorialSettings tutorialSettings) {
         this.tutorialSettings = tutorialSettings;
-        tutorialMenu = new TutorialMenu(wada.getMenuManager(), tutorialSettings);
+        archiveTutorialMenu = new TutorialArchiveMenu(wada.getMenuManager(), tutorialSettings);
+        tutorialMenu = new TutorialMenu(wada.getMenuManager());
+    }
+
+    private TutorialTopicData getTutorialTopic(String topicId) {
+        return tutorialSettings.getSections().stream()
+                .flatMap(section -> section.getTopics().stream())
+                .filter(topic -> topic.getId().equals(topicId))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
@@ -35,18 +47,18 @@ public class TutorialMenuManager extends AbstractModule {
                 setTutorialSettings(settings);
             }
         });
-        registerChannel(WadaChannel.OPEN_TUTORIAL_MENU, data -> {
+        registerChannel(WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, data -> {
             val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.OPEN_TUTORIAL_MENU) {
-                tutorialMenu.openMenu();
+            if (protocolVersion == AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU) {
+                archiveTutorialMenu.openMenu();
             }
         });
-        registerChannel(WadaChannel.OPEN_TOPIC_TUTORIAL_MENU, data -> {
+        registerChannel(WadaChannel.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU, data -> {
             val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.OPEN_TOPIC_TUTORIAL_MENU) {
+            if (protocolVersion == AddonsProtocolVersion.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU) {
                 val topicId = data.readString();
                 val pageIndex = data.readInt();
-                tutorialMenu.openTopic(topicId, pageIndex);
+                archiveTutorialMenu.openTopic(topicId, pageIndex);
             }
         });
         registerChannel(WadaChannel.SEARCH_RESULTS_TUTORIAL_MENU, data -> {
@@ -54,10 +66,18 @@ public class TutorialMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.SEARCH_RESULTS_TUTORIAL_MENU) {
                 val ids = data.readCollection(ArrayList::new, ModTransfer::readString);
                 val topics = ids.stream()
-                        .map(tutorialMenu::getTopic)
+                        .map(archiveTutorialMenu::getTopic)
                         .collect(Collectors.toList());
-                tutorialMenu.getElementById("loading-text").setEnabled(false);
-                tutorialMenu.setTopics(topics);
+                archiveTutorialMenu.getElementById("loading-text").setEnabled(false);
+                archiveTutorialMenu.setTopics(topics);
+            }
+        });
+        registerChannel(WadaChannel.OPEN_TUTORIAL_MENU, data -> {
+            val protocolVersion = data.readByte();
+            if (protocolVersion == AddonsProtocolVersion.OPEN_TUTORIAL_MENU) {
+                val topicId = data.readString();
+                val tutorialData = getTutorialTopic(topicId);
+                tutorialMenu.openTutorial(tutorialData);
             }
         });
     }
@@ -69,7 +89,7 @@ public class TutorialMenuManager extends AbstractModule {
 
     @Override
     public void unload() {
-        tutorialMenu = null;
+        archiveTutorialMenu = null;
     }
 
 }

@@ -13,7 +13,7 @@ import lombok.val;
 import org.bukkit.entity.Player;
 import org.springframework.stereotype.Component;
 
-@Command(aliases = "tt")
+@Command(aliases = "tts")
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
@@ -24,10 +24,11 @@ public class TutorialCommand {
 
     @CommandHandler
     public void execute(@Sender Player player,
+                        String topicId,
                         @DefaultValue boolean forceLoad) {
         val menu = wadaAddons.getMenuManager().getTutorialMenu();
         if (forceLoad) menu.sendSettings(tutorialMenuTest.getTutorialSettings(), player);
-        menu.open(player);
+        menu.openTutorial(topicId, player);
     }
 
 }

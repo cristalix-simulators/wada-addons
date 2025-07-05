@@ -29,11 +29,11 @@ public class TutorialMenuTest {
     @PostConstruct
     public void init() {
         var pages1 = new ArrayList<TutorialTopicData.Page>();
-        val pagesCount = new Random().nextInt(5);
+        var pagesCount = new Random().nextInt(5) + 1;
         for (var i = 0; i < pagesCount; i++) {
-            val page = new TutorialTopicData.Page()
+            var page = new TutorialTopicData.Page()
                     .setImage(new Random().nextBoolean() ? "https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png" : null)
-                    .setText("veeeeeeeeeeery long tutorial text");
+                    .setText("Это здание, в котором ты можешь продавать и покупать различные ванильные и особые предметы. Достаточно выгодный способ заработка в начале сезона и на этапе Лагеря.");
             pages1.add(page);
         }
 
@@ -41,13 +41,27 @@ public class TutorialMenuTest {
                 .setId("1")
                 .setTitle("title 1")
                 .setPages(pages1);
-        var tutorial2 = new TutorialTopicData()
+        var tutorial12 = new TutorialTopicData()
                 .setId("2")
                 .setTitle("title 2")
+                .setSubtitle("subtitle")
                 .setPages(pages1);
         var tutorials1 = new ArrayList<TutorialTopicData>();
         tutorials1.add(tutorial1);
-        tutorials1.add(tutorial2);
+        tutorials1.add(tutorial12);
+
+        var page2 = new TutorialTopicData.Page()
+                .setImage(new Random().nextBoolean() ? "https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png" : null)
+                .setText("Это здание, в котором ты можешь продавать и покупать различные ванильные и особые предметы. Достаточно выгодный способ заработка в начале сезона и на этапе Лагеря.");
+        var pages2 = new ArrayList<TutorialTopicData.Page>();
+        pages2.add(page2);
+        var tutorial2 = new TutorialTopicData()
+                .setId("3")
+                .setTitle("title 3")
+                .setSubtitle("subtitle")
+                .setPages(pages2);
+        var tutorials2 = new ArrayList<TutorialTopicData>();
+        tutorials2.add(tutorial2);
 
         var section1 = new TutorialSectionData()
                 .setSectionName("section 1")
@@ -56,7 +70,7 @@ public class TutorialMenuTest {
         var section2 = new TutorialSectionData()
                 .setSectionName("section 2")
                 .setSectionDescription("section description 2")
-                .setTopics(tutorials1);
+                .setTopics(tutorials2);
         var sections = new ArrayList<TutorialSectionData>();
         sections.add(section1);
         sections.add(section2);

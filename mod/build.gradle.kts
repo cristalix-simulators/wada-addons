@@ -1,5 +1,4 @@
 import dev.matswuuu.sprukkit.extension.SprukkitRemoteExtension.Remote
-import dev.matswuuu.sprukkit.task.UploadDependenciesTask
 import dev.matswuuu.sprukkit.task.UploadJarTask
 import dev.matswuuu.sprukkit.extension.SprukkitExtension
 
@@ -30,8 +29,9 @@ remote {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.1.0")
-    implementation("gg.cristalix:particle-system:2.0.0")
+    implementation("gg.cristalix:enginex:5.1.11")
+    implementation("gg.cristalix:particle-system:2.0.4")
+    implementation("dev.matswuuu.wada:tutorial:0.0.1")
 }
 
 tasks {

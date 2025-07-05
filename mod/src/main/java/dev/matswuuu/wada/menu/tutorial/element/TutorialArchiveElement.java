@@ -8,9 +8,9 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.val;
 
-public class TutorialElement extends Button {
+public class TutorialArchiveElement extends Button {
 
-    public TutorialElement(TutorialTopicData tutorial) {
+    public TutorialArchiveElement(TutorialTopicData tutorial) {
         super(tutorial.getTitle());
 
         val buttonColor = new ButtonColor(C7xColor.GRAY_DARK_62, C7xColor.GRAY_DARK_86, C7xColor.GRAY_MIDDLE_62, C7xColor.BLUE);

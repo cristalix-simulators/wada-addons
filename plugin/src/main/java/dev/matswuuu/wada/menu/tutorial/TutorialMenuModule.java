@@ -5,6 +5,7 @@ import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GzipUtils;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
@@ -17,7 +18,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.wada.Wada;
 import ru.cristalix.wada.util.ModTransfer;
 
@@ -79,7 +79,36 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     }
 
     @Override
-    public void open(@NotNull Player... players) {
+    public void openArchive(@NotNull Player... players) {
+        for (val player : players) {
+            val playerId = player.getUniqueId();
+            if (!playerTutorialMap.containsKey(playerId) && tutorialSettings != null) {
+                sendSettings(tutorialSettings, player);
+            }
+        }
+
+        new ModTransfer()
+                .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU)
+                .send(WadaChannel.PREFIX + WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, players);
+    }
+
+    @Override
+    public void openTopic(@NotNull Player player, @NotNull String topicId, int pageIndex) {
+        new ModTransfer()
+                .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU)
+                .writeString(topicId)
+                .writeInt(pageIndex)
+                .send(WadaChannel.PREFIX + WadaChannel.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU, player);
+    }
+
+    @Override
+    public void setSearchEngine(@Nullable SearchEngine searchEngine) {
+        this.searchEngine = searchEngine;
+    }
+
+    @SneakyThrows
+    @Override
+    public void openTutorial(@NotNull String topicId, @NotNull Player... players) {
         for (val player : players) {
             val playerId = player.getUniqueId();
             if (!playerTutorialMap.containsKey(playerId) && tutorialSettings != null) {
@@ -89,21 +118,8 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.OPEN_TUTORIAL_MENU)
-                .send(WadaChannel.PREFIX + WadaChannel.OPEN_TUTORIAL_MENU, players);
-    }
-
-    @Override
-    public void openTopic(@NotNull Player player, @NotNull String topicId, int pageIndex) {
-        new ModTransfer()
-                .writeByte(AddonsProtocolVersion.OPEN_TOPIC_TUTORIAL_MENU)
                 .writeString(topicId)
-                .writeInt(pageIndex)
-                .send(WadaChannel.OPEN_TOPIC_TUTORIAL_MENU, player);
-    }
-
-    @Override
-    public void setSearchEngine(@Nullable SearchEngine searchEngine) {
-        this.searchEngine = searchEngine;
+                .send(WadaChannel.PREFIX + WadaChannel.OPEN_TUTORIAL_MENU, players);
     }
 
     @EventHandler

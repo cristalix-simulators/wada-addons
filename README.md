@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.13") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.18") // Актуальную версию смотрите в репозитории
 }
 
 ```
@@ -452,26 +452,37 @@ public void onEvent(PlayerSkipLevelBattlePassEvent event) {
 }
 ```
 
-## TutorialMenu
+## TutorialArchiveMenu & TutorialMenu
 
+*TutorialMenu*
 ![](/assets/tutorial/tutorial-menu.png)
+*TutorialArchiveMenu*
+![](/assets/tutorial/tutorial-archive-menu.png)
 
 ### Базовое использование
 
 ```java
+// Класс со всеми топиками
 var tutorialSettings = new TutorialSettings();
 
 var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
 tutorialMenu.setTutorialMenuSettings(tutorialSettings);
 
-// Открываем меню игроку (-ам)
+// Этот ID берется из указанного ранее TutorialSettings,
+// в котором должен быть TutorialTopicData с этим ID
+var topicId = "my-super-topic-id"; 
 var players = ...
-tutorialMenu.open(players);
+// Открываем меню с туториалом игроку (-ам)
+tutorialMenu.openTutorial(topicId, players);
+
+// Открываем меню всех туториалов игроку (-ам)
+tutorialMenu.openArchive(players);
 ```
 
 ### Секции, топики
 ```java
 // Пример создания топика
+// Это топик используется и в меню архива (скрин 2), и просто для показа игроку (скрин 1)
 var pages1 = new ArrayList<TutorialTopicData.Page>();
 val pagesCount = 1 + new Random().nextInt(5);
 for (var i = 0; i < pagesCount; i++) {
