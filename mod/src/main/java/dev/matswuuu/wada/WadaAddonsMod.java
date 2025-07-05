@@ -1,6 +1,7 @@
 package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
+import dev.matswuuu.wada.menu.Test;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;
@@ -82,6 +83,7 @@ public class WadaAddonsMod extends JavaMod {
         this.registerModule(DonateMenuManager.class);
         this.registerModule(BattlePassMenuManager.class);
         this.registerModule(TutorialMenuManager.class);
+//        this.registerModule(Test.class);
     }
 
     public <T extends AbstractModule> void registerModule(Class<T> clazz) {

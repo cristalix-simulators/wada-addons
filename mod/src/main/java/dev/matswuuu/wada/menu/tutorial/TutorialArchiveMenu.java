@@ -223,6 +223,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void switchSection(int index) {
+        selectedTopic = null;
         sectionsTabs.setSelected(index, false);
         // Вызовется событие с обновлением текста => топики заполнятся
         searchInput.setText("");
