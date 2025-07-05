@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.18") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.19") // Актуальную версию смотрите в репозитории
 }
 
 ```
