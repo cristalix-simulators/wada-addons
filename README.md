@@ -24,7 +24,7 @@ dependencies {
 ### Инициализация в плагине
 ```java
 var plugin = ... // Ваш плагин
-var wada = new Wada(plugin);
+var wada = Wada.initialize(plugin);
 WadaAddons.initialize(wada);
 ```
 
@@ -501,11 +501,11 @@ val page = new TutorialTopicData.Page()
 }
 
 var tutorial1 = new TutorialTopicData()
-        .setId("1") // Уникальный ID топика, по которому можно будет открыть его
+        .setId("my-super-topic-id") // Уникальный ID топика, по которому можно будет открыть его
         .setTitle("title 1") // Заголовок 
         .setPages(pages1); // Страницы. Должна быть как минимум 1
 var tutorial2 = new TutorialTopicData()
-        .setId("2")
+        .setId("my-super-topic-id-2")
         .setTitle("title 2")
         .setPages(pages2);
 
