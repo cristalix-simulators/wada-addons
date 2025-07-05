@@ -129,7 +129,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .addChild(rightLayout, controlContainer);
 
         val layout = new HorizontalLayout()
-                .setSpacing(14 + 14) // +14 - Scroll bar pos
+                .setSpacing(14) // +14 - Scroll bar pos
                 .addChild(leftBlock, rightBlock);
 
         setOpenAnimation(true);
@@ -162,7 +162,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setOriginAndAlign(Relative.CENTER);
 
         return new Container()
-                .setSize(new V3(738, 38))
+                .setSize(new V3(750, 38))
                 .setOriginAndAlign(Relative.BOTTOM)
                 .addChild(previousButton, nextButton, pageLayout);
     }
@@ -180,6 +180,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                     return element;
                 })
                 .collect(Collectors.toList());
+        sectionsTabs.clearChildren();
         sectionsTabs.setElements(tabs);
     }
 
