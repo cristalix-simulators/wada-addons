@@ -1,13 +1,15 @@
 package dev.matswuuu.wada.menu.donate.data.amount;
 
-import lombok.AccessLevel;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
+import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 @EqualsAndHashCode(callSuper = true)
+@Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@NoArgsConstructor
+@AllArgsConstructor
 public class InputItemAmount extends ItemAmount {
 
     int min;

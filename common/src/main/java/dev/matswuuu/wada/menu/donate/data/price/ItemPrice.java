@@ -1,14 +1,17 @@
 package dev.matswuuu.wada.menu.donate.data.price;
 
 import lombok.*;
+import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 import java.util.Collection;
 import java.util.Map;
 
+@Accessors(chain = true)
 @Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@NoArgsConstructor
 @AllArgsConstructor
-@FieldDefaults(level = AccessLevel.PROTECTED)
 public abstract class ItemPrice {
 
     int type;

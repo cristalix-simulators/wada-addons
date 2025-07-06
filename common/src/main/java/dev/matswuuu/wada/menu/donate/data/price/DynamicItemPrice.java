@@ -8,8 +8,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 @ToString
+@Setter
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DynamicItemPrice extends ItemPrice {
 
     public static final int TYPE = 1;

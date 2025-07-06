@@ -6,8 +6,9 @@ import lombok.experimental.FieldDefaults;
 import java.util.*;
 
 @ToString
+@Setter
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class StaticItemPrice extends ItemPrice {
 
     public static final int TYPE = 0;
@@ -15,7 +16,7 @@ public class StaticItemPrice extends ItemPrice {
     Map<String, Integer> price;
 
     /**
-     * key - {@link Currency#getKey()}; ключ валюты
+     * key - {@link dev.matswuuu.wada.menu.donate.data.Currency#getKey()}; ключ валюты
      * </br>
      * value - цена в этой валюте
      */

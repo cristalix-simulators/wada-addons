@@ -129,7 +129,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .addChild(rightLayout, controlContainer);
 
         val layout = new HorizontalLayout()
-                .setSpacing(14) // +14 - Scroll bar pos
+                .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
 
         setOpenAnimation(true);
