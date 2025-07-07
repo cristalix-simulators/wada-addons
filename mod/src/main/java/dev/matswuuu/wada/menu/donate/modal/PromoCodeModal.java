@@ -35,6 +35,7 @@ public class PromoCodeModal extends GuiModal {
                 .setPlaceholder("Промокод")
                 .setSize(new V3(294, 38));
         val proceedButton = new Button("Применить")
+                .setId("apply-button")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(140, 38));
         proceedButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -52,6 +53,8 @@ public class PromoCodeModal extends GuiModal {
             val sendData = new ModTransfer()
                     .writeString(text);
             channelManager.send(WadaChannel.ENTER_PROMO_CODE, sendData);
+
+            proceedButton.setActive(false);
         });
 
         val cancelButton = new Button("Отмена")

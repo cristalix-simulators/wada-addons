@@ -9,7 +9,6 @@ import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
-import lombok.var;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
@@ -35,6 +34,7 @@ import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import lombok.var;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BannerElement extends AbstractDonateElement {

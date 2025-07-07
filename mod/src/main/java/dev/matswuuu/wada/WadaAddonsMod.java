@@ -1,7 +1,6 @@
 package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
-import dev.matswuuu.wada.menu.Test;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;

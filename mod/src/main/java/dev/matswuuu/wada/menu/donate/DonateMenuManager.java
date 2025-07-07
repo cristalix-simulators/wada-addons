@@ -154,8 +154,12 @@ public class DonateMenuManager extends AbstractModule {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_PROMO_CODE) {
                 val success = data.readInt() == 0;
+
+                val modal = donateMenu.getPromoCodeModal();
+                modal.getElementById("apply-button", AbstractButton.class).setActive(true);
                 if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
+                    modal.close();
                     return;
                 }
                 SoundPlayer.play(Sound.NOTE_BASS);

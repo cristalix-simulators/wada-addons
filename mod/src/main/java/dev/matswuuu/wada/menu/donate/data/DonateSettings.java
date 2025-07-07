@@ -32,6 +32,7 @@ public class DonateSettings {
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;
+
         return currencies.stream()
                 .filter(v -> v.getKey().equals(currencyKey))
                 .findFirst()
