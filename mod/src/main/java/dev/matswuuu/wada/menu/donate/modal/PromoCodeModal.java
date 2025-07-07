@@ -34,11 +34,11 @@ public class PromoCodeModal extends GuiModal {
         input = new Input()
                 .setPlaceholder("Промокод")
                 .setSize(new V3(294, 38));
-        val proceedButton = new Button("Применить")
+        val applyButton = new Button("Применить")
                 .setId("apply-button")
                 .setButtonColor(ButtonColor.GREEN)
                 .setSize(new V3(140, 38));
-        proceedButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+        applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (entered) return;
 
             val text = input.getText();
@@ -54,7 +54,7 @@ public class PromoCodeModal extends GuiModal {
                     .writeString(text);
             channelManager.send(WadaChannel.ENTER_PROMO_CODE, sendData);
 
-            proceedButton.setActive(false);
+            applyButton.setActive(false);
         });
 
         val cancelButton = new Button("Отмена")
@@ -64,7 +64,7 @@ public class PromoCodeModal extends GuiModal {
 
         val buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(proceedButton, cancelButton);
+                .addChild(applyButton, cancelButton);
 
         val root = new VerticalLayout()
                 .setInset(14)

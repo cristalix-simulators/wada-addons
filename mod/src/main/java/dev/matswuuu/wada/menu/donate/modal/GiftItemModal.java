@@ -75,10 +75,10 @@ public class GiftItemModal extends GuiModal {
         val receiverInput = new Input()
                 .setPlaceholder("\uE0CD Поиск игрока")
                 .setTabCompletionId("donate-menu")
-                .setSize(new V3(350, 38))
                 .setFilter(AbstractTextInput.EXTENDED_FILTER)
-                .setMaxLength(16)
-                .setId("player-search-input");
+                .setId("player-search-input")
+                .setSize(new V3(350, 38))
+                .setMaxLength(16);
         val receiverLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -86,9 +86,9 @@ public class GiftItemModal extends GuiModal {
                 .addChild(receiverText, line.clone(), receiverInput);
 
         val sendButton = new Button("Отправить")
+                .setId("gift-topUp-button")
                 .setButtonColor(ButtonColor.GREEN)
-                .setSize(new V3(182, 38))
-                .setId("gift-topUp-button");
+                .setSize(new V3(182, 38));
         val cancelButton = new Button("Отмена")
                 .setButtonColor(ButtonColor.RED)
                 .setSize(new V3(182, 38));
