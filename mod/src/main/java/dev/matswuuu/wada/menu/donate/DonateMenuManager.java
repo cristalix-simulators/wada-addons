@@ -129,37 +129,46 @@ public class DonateMenuManager extends AbstractModule {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_BUY) {
                 val success = data.readInt() == 0;
+
                 val modal = donateMenu.getBuyItemModal();
                 modal.getElementById("buy-topUp-button", AbstractButton.class).setActive(true);
-                if (!success) {
+                if (success) {
+                    SoundPlayer.play(DonateMenu.SUCCESS);
+                    modal.close();
+                } else {
                     SoundPlayer.play(Sound.NOTE_BASS);
-                    return;
                 }
-                SoundPlayer.play(DonateMenu.SUCCESS);
             }
         });
         registerChannel(WadaChannel.RESULT_GIFT_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_GIFT) {
+                val success = data.readInt() == 0;
+
                 val modal = donateMenu.getGiftItemModal();
                 modal.getElementById("gift-topUp-button", AbstractButton.class).setActive(true);
-                if (data.readInt() == 0) {
+                if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
-                    return;
+                    modal.close();
+                } else {
+                    SoundPlayer.play(Sound.NOTE_BASS);
                 }
-                SoundPlayer.play(Sound.NOTE_BASS);
             }
         });
         registerChannel(WadaChannel.RESULT_PROMO_CODE, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_PROMO_CODE) {
                 val success = data.readInt() == 0;
+
+                val modal = donateMenu.getPromoCodeModal();
+                modal.getElementById("apply-button", AbstractButton.class).setActive(true);
                 if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
-                    return;
+                    modal.close();
+                } else {
+                    SoundPlayer.play(Sound.NOTE_BASS);
+                    donateMenu.getPromoCodeModal().getInput().playFailAnimation();
                 }
-                SoundPlayer.play(Sound.NOTE_BASS);
-                donateMenu.getPromoCodeModal().getInput().playFailAnimation();
             }
         });
     }

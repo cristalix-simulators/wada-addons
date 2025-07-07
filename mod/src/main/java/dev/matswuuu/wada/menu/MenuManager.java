@@ -19,7 +19,7 @@ import java.util.Objects;
 
 public class MenuManager extends AbstractModule {
 
-    private Deque<AbstractMenu> menuStack;
+    private Deque<AbstractMenu<?>> menuStack;
     private long lastMenuOpenTimestamp;
 
     @Override
@@ -68,7 +68,7 @@ public class MenuManager extends AbstractModule {
         this.menuStack = null;
     }
 
-    public void open(AbstractMenu menu) {
+    public void open(AbstractMenu<?> menu) {
         if (!this.isClickCooldownActive()) {
             this.lastMenuOpenTimestamp = System.currentTimeMillis();
             Objects.requireNonNull(this.menuStack, "menuStack must not be null");
@@ -88,7 +88,7 @@ public class MenuManager extends AbstractModule {
     }
 
     @Generated
-    public Deque<AbstractMenu> getMenuStack() {
+    public Deque<AbstractMenu<?>> getMenuStack() {
         return this.menuStack;
     }
 

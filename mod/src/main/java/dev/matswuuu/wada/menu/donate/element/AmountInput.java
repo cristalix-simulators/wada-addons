@@ -1,6 +1,5 @@
 package dev.matswuuu.wada.menu.donate.element;
 
-import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.AccessLevel;
@@ -8,13 +7,9 @@ import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.val;
-import lombok.var;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
-import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.HoverEvent;
-import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.Relative;
@@ -23,8 +18,6 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.input.Input;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

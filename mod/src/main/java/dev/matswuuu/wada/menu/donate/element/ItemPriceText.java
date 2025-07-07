@@ -84,8 +84,7 @@ public class ItemPriceText extends Text {
     }
 
     private void registerEvents() {
-        registerEvent(BalanceDataUpdateEvent.class,
-                event -> updateText(event.getBalanceData()));
+        registerEvent(BalanceDataUpdateEvent.class, event -> updateText(event.getBalanceData()));
     }
 
     public void updateText(int selectedAmount, BalanceData balanceData) {

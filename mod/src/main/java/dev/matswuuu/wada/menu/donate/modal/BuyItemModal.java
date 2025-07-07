@@ -4,6 +4,7 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
@@ -19,7 +20,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import lombok.var;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.element.*;
@@ -35,6 +35,7 @@ import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.selector.DropDownList;
@@ -49,6 +50,7 @@ import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Container;
+import lombok.var;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuyItemModal extends GuiModal {
@@ -456,4 +458,7 @@ public class BuyItemModal extends GuiModal {
         updateSize();
     }
 
+    public boolean isPurchasedItem(BalanceData balanceData) {
+        return balanceData.getPurchasedItems().contains(itemData.getKey());
+    }
 }
