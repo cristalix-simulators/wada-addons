@@ -50,7 +50,7 @@ public class TutorialMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU) {
-                archiveTutorialMenu.openMenu();
+                archiveTutorialMenu.open();
             }
         });
         registerChannel(WadaChannel.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU, data -> {

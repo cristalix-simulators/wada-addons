@@ -1,14 +1,12 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.WadaChannel;
-import dev.matswuuu.wada.menu.donate.data.BalanceData;
-import dev.matswuuu.wada.menu.donate.data.Currency;
+import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
-import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
-import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.element.AmountInput;
 import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
@@ -16,6 +14,7 @@ import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
+import gg.cristalix.enginex.test.DebugScreen;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -33,9 +32,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.selector.DropDownList;
@@ -62,6 +59,7 @@ public class BuyItemModal extends GuiModal {
 
     VerticalLayout leftBlock;
     VerticalLayout rightBlock;
+    Text totalBoughtText;
     Text itemPriceText;
     Container itemNameTextContainer;
     Container imageContainer;
@@ -138,6 +136,17 @@ public class BuyItemModal extends GuiModal {
         updateSize();
     }
 
+    private void setMetadata(Map<DonateItemMetadataKey, String> metadata) {
+        val totalBought = metadata.get(DonateItemMetadataKey.TOTAL_BOUGHT);
+        val maxLimit = metadata.get(DonateItemMetadataKey.MAX_LIMIT);
+
+        if (totalBought != null && maxLimit != null) {
+            totalBoughtText.setValue(String.format("Куплено §a%s§r из §a%s§r", totalBought, maxLimit));
+        } else if (totalBought != null) {
+            totalBoughtText.setValue(String.format("Куплено §a%s§r", totalBought));
+        }
+    }
+
     private Container getHeader(BalanceData balanceData) {
         val titleText = new Text("Приобретение товара");
         val currencyLayout = new BalanceLayout(donateMenu);
@@ -188,11 +197,20 @@ public class BuyItemModal extends GuiModal {
                 .setSize(new V3(128, 128))
                 .addChild(itemImage);
 
+        totalBoughtText = new Text()
+                .setAutoSkip(234)
+                .setOriginAndAlign(Relative.TOP_LEFT);
         itemPriceText = new Text()
                 .setAutoSkip(234)
                 .setOriginAndAlign(Relative.TOP_LEFT);
+        val totalBoughtTextContainer = new VerticalLayout()
+                .addChild(totalBoughtText);
         itemNameTextContainer = new Container()
                 .addChild(itemPriceText);
+
+        val textLayout = new VerticalLayout()
+                .setSpacing(14)
+                .addChild(totalBoughtTextContainer, itemNameTextContainer);
 
         val leftBlock = new VerticalLayout()
                 .setInset(14)
@@ -201,7 +219,7 @@ public class BuyItemModal extends GuiModal {
                 .setOutlineGradientColor(itemData.getRarityColor())
                 .setOutlineGradientHeight(0.4)
                 .setOriginAndAlign(Relative.TOP)
-                .addChild(tagLayout, imageContainer, itemNameTextContainer);
+                .addChild(tagLayout, imageContainer, textLayout);
         val amountElement = getAmountElement();
         if (amountElement != null) {
             leftBlock.addChild(amountElement);
@@ -397,6 +415,9 @@ public class BuyItemModal extends GuiModal {
             header.setSizeX(layout.getSize().getX());
         });
 
+        val allMetadata = balanceData.getItemsMetadataMap();
+        val itemMetadata = allMetadata.get(itemData.getKey());
+        if (itemMetadata != null) setMetadata(itemMetadata);
         setSelectedAmount(itemData.getAmount().getMin());
         updateSize();
         updateButtons();
@@ -411,9 +432,10 @@ public class BuyItemModal extends GuiModal {
     public void setContent(List<ContentItem> content) {
         root.setEnabled(true);
         loadingText.setEnabled(false);
-        Animation.play(root, "open_close", 0.26, (e, progress) ->
-                e.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress))
-        );
+
+        Animation.play(root, "open_close", 0.26, (e, progress) -> {
+            e.setScale(donateMenu.getScaleModal() * progress);
+        });
 
         val descriptionText = new Text("§7Содержание");
         val line = new Rectangle()
@@ -458,7 +480,4 @@ public class BuyItemModal extends GuiModal {
         updateSize();
     }
 
-    public boolean isPurchasedItem(BalanceData balanceData) {
-        return balanceData.getPurchasedItems().contains(itemData.getKey());
-    }
 }

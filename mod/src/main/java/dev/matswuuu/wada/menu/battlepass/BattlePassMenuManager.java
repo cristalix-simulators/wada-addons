@@ -55,7 +55,7 @@ public class BattlePassMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_BATTLE_PASS_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_BATTLE_PASS_MENU) {
-                battlePassMenu.openMenu();
+                battlePassMenu.open();
             }
         });
         registerChannel(WadaChannel.BATTLE_PASS_INFO_RESPONSE, data -> {

@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 0.0.24
+- Добавлен DonateItemMetadataKey
+- Добавлен Map<String, Map<DonateItemMetadataKey, String>> itemsMetadataMap в BalanceData для установки метадаты предмета
+
 ### 0.0.23
 - Добавлено поле для установки субтайтла для каждой страницы - TutorialTopicData.Page#setSubtitle
 - TutorialTopicData#subtitle теперь deprecated, используйте TutorialTopicData.Page#subtitle

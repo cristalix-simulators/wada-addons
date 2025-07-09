@@ -1,6 +1,5 @@
 package dev.matswuuu.wada.menu.donate;
 
-import dev.matswuuu.sprukkit.listener.event.annotations.GenericEventHandler;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.Currency;
@@ -17,7 +16,6 @@ import lombok.experimental.NonFinal;
 import lombok.val;
 import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.Material;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
 import org.springframework.stereotype.Component;
 import ru.cristalix.core.invoice.IInvoiceService;
@@ -157,7 +155,17 @@ public class DonateMenuTest {
                         balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000));
 
                         val purchasedItems = Set.of(queenItem.getKey());
-                        return new BalanceData(balanceMap, purchasedItems);
+
+                        val metadata = new HashMap<String, Map<DonateItemMetadataKey, String>>();
+                        metadata.put(kingItem.getKey(), Map.of(
+                                DonateItemMetadataKey.MAX_LIMIT, "10",
+                                DonateItemMetadataKey.TOTAL_BOUGHT, "23"
+                        ));
+                        return BalanceData.builder()
+                                .balanceMap(balanceMap)
+                                .purchasedItems(purchasedItems)
+                                .itemsMetadataMap(metadata)
+                                .build();
                 }).exceptionally(e -> {
                     e.printStackTrace();
                     return null;

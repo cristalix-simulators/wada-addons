@@ -319,8 +319,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     @Override
-    public void openMenu() {
-        super.openMenu();
+    public void open() {
+        super.open();
 
         if (selectedTopic == null) {
             switchSection(0);

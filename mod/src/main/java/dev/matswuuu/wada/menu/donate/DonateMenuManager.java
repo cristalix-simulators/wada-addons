@@ -102,7 +102,7 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU) {
-                donateMenu.openMenu();
+                donateMenu.open();
             }
         });
         registerChannel(WadaChannel.BALANCE_DONATE_MENU, data -> {

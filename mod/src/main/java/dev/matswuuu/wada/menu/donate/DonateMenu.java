@@ -186,8 +186,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     @Override
-    public void openMenu() {
-        super.openMenu();
+    public void open() {
+        super.open();
         val balanceData = donateMenuManager.getBalanceData();
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
     }

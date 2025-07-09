@@ -25,5 +25,3 @@ include("common")
 include("mod")
 include("plugin")
 include("test-server")
-
-include("test-mod")

@@ -53,7 +53,7 @@ public class TutorialMenu extends AbstractMenu<VerticalLayout> {
         tutorialElement.setTitle(tutorialData.getTitle())
                 .setPages(pages)
                 .openPage(0);
-        openMenu();
+        open();
     }
 
 }

@@ -73,7 +73,7 @@ public class MenuManager extends AbstractModule {
             this.lastMenuOpenTimestamp = System.currentTimeMillis();
             Objects.requireNonNull(this.menuStack, "menuStack must not be null");
             this.menuStack.push(menu);
-            menu.openMenu();
+            menu.open();
         }
     }
 
