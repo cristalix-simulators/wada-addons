@@ -7,7 +7,7 @@
 ### 0.0.23
 - Добавлено поле для установки субтайтла для каждой страницы - TutorialTopicData.Page.setSubtitle
 - TutorialTopicData#subtitle теперь deprecated, используйте TutorialTopicData.Page#subtitle
-  - Изменен подсчет размеров в TutorialArchiveMenu
+- Изменен подсчет размеров в TutorialArchiveMenu
 - Исправлен поиск в TutorialArchiveMenu
 
 ## Getting started
