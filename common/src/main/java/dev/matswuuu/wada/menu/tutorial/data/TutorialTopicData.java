@@ -24,6 +24,10 @@ public class TutorialTopicData {
     String id;
     @NotNull
     String title;
+    /**
+     * @deprecated Use {@link Page#setSubtitle(String)}
+     */
+    @Deprecated
     @Nullable
     String subtitle;
     List<Page> pages = new ArrayList<>();
@@ -41,6 +45,8 @@ public class TutorialTopicData {
          */
         @Nullable
         String image;
+        @Nullable
+        String subtitle;
         @NotNull
         String text;
 

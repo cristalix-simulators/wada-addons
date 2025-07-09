@@ -31,6 +31,7 @@ import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -74,7 +75,6 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         }
 
         sectionsTabs = new Tabs("")
-                .setMaxSizeX(200)
                 .setSize(new V3(1136, 22));
         sectionsTabs.registerEvent(TabsUpdateEvent.class, event -> {
             val index = event.getIndex();
@@ -169,10 +169,10 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void initSections() {
         val sections = tutorialSettings.getSections();
-        val tabWidth = (int) Math.ceil((double) sectionsTabs.getMaxSizeX() / sections.size());
         val tabs = sections.stream()
                 .map(section -> {
-                    val element = new TabsElement(section.getSectionName(), tabWidth);
+                    val sectionName = section.getSectionName();
+                    val element = new TabsElement(sectionName, (int) TextUtil.getLocalizedTextWidth(sectionName));
                     val description = section.getSectionDescription();
                     if (description != null && !description.isEmpty()) {
                         element.getTextElement().setTooltip(description);
@@ -240,9 +240,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
         val title = tutorial.getTitle();
         titleText.setValue(title);
-        val subtitle = tutorial.getSubtitle();
-        subtitleText.setValue(tutorial.getSubtitle())
-                .setEnabled(subtitle != null && !subtitle.isEmpty());
+
         switchTopicPage(pageIndex);
     }
 
@@ -310,6 +308,13 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             image.setEnabled(true);
             ImageUtil.setTexture(image, page.getImage());
         }
+
+        var subtitle = page.getSubtitle();
+        if (subtitle == null) subtitle = selectedTopic.getSubtitle();
+
+        subtitleText.setValue(subtitle)
+                .setEnabled(subtitle != null && !subtitle.isEmpty());
+
         text.setValue(page.getText());
     }
 

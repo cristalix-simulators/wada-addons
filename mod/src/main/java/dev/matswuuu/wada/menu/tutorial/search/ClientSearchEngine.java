@@ -28,8 +28,7 @@ public class ClientSearchEngine {
         if (text == null || text.isEmpty()) return Collections.emptySet();
 
         text = TextUtil.getLocalizedText(text)
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9\\s]", ""); // Remove punctuation
+                .toLowerCase(Locale.ROOT);
         return Arrays.stream(text.split("\\s+"))
                 .filter(token -> !token.isEmpty())
                 .collect(Collectors.toSet());

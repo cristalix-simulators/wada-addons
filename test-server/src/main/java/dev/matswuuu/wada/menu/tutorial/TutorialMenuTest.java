@@ -28,56 +28,132 @@ public class TutorialMenuTest {
 
     @PostConstruct
     public void init() {
-        var pages1 = new ArrayList<TutorialTopicData.Page>();
-        var pagesCount = new Random().nextInt(5) + 1;
-        for (var i = 0; i < pagesCount; i++) {
-            var page = new TutorialTopicData.Page()
-                    .setImage(new Random().nextBoolean() ? "https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png" : null)
-                    .setText("Это здание, в котором ты можешь продавать и покупать различные ванильные и особые предметы. Достаточно выгодный способ заработка в начале сезона и на этапе Лагеря.");
-            pages1.add(page);
+        var sections = new ArrayList<TutorialSectionData>();
+
+// Section: default
+        {
+            var tutorials = new ArrayList<TutorialTopicData>();
+
+            // Topic: default-topic
+            {
+                var pages = new ArrayList<TutorialTopicData.Page>();
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("Привет привет"));
+                pages.add(new TutorialTopicData.Page()
+                        .setImage("https://storage.c7x.dev/kasdo/i18n.sims/wiki/wiki_3_1_cleaner.png")
+                        .setText("Страница 2 2!"));
+
+                var topic = new TutorialTopicData()
+                        .setId("default-topic")
+                        .setTitle("Стартуем")
+                        .setSubtitle("Сабтайтл ")
+                        .setPages(pages);
+
+                tutorials.add(topic);
+            }
+
+            var section = new TutorialSectionData()
+                    .setSectionName("Введение")
+                    .setSectionDescription("Сгенерировалось автоматом")
+                    .setTopics(tutorials);
+
+            sections.add(section);
         }
 
-        var tutorial1 = new TutorialTopicData()
-                .setId("1")
-                .setTitle("title 1")
-                .setPages(pages1);
-        var tutorial12 = new TutorialTopicData()
-                .setId("2")
-                .setTitle("title 2")
-                .setSubtitle("subtitle")
-                .setPages(pages1);
-        var tutorials1 = new ArrayList<TutorialTopicData>();
-        tutorials1.add(tutorial1);
-        tutorials1.add(tutorial12);
+// Section: jobs
+        {
+            var tutorials = new ArrayList<TutorialTopicData>();
 
-        var page2 = new TutorialTopicData.Page()
-                .setImage(new Random().nextBoolean() ? "https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png" : null)
-                .setText("Это здание, в котором ты можешь продавать и покупать различные ванильные и особые предметы. Достаточно выгодный способ заработка в начале сезона и на этапе Лагеря.");
-        var pages2 = new ArrayList<TutorialTopicData.Page>();
-        pages2.add(page2);
-        var tutorial2 = new TutorialTopicData()
-                .setId("3")
-                .setTitle("title 3")
-                .setSubtitle("subtitle")
-                .setPages(pages2);
-        var tutorials2 = new ArrayList<TutorialTopicData>();
-        tutorials2.add(tutorial2);
+            // Topic: cleaner
+            {
+                var pages = new ArrayList<TutorialTopicData.Page>();
+                pages.add(new TutorialTopicData.Page()
+                        .setImage("https://storage.c7x.dev/kasdo/i18n.sims/wiki/wiki_3_1_cleaner.png")
+                        .setSubtitle("subtitle 1")
+                        .setText("i18n.sims.wiki.cleaner.page1"));
+                pages.add(new TutorialTopicData.Page()
+                        .setImage("https://storage.c7x.dev/kasdo/i18n.sims/wiki/wiki_3_1_cleaner.png")
+                        .setSubtitle("subtitle 2")
+                        .setText("i18n.sims.wiki.cleaner.page2"));
 
-        var section1 = new TutorialSectionData()
-                .setSectionName("section 1")
-                .setSectionDescription("section description 1")
-                .setTopics(tutorials1);
-        var section2 = new TutorialSectionData()
-                .setSectionName("section 2")
-                .setSectionDescription("section description 2")
-                .setTopics(tutorials2);
-        var sections = new ArrayList<TutorialSectionData>();
-        sections.add(section1);
-        sections.add(section2);
+                var topic = new TutorialTopicData()
+                        .setId("cleaner")
+                        .setTitle("i18n.sims.wiki.cleaner.title")
+                        .setPages(pages);
+
+                tutorials.add(topic);
+            }
+
+            // Topic: delivery
+            {
+                var pages = new ArrayList<TutorialTopicData.Page>();
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.delivery.page1"));
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.delivery.page2"));
+
+                var topic = new TutorialTopicData()
+                        .setId("delivery")
+                        .setTitle("i18n.sims.wiki.delivery.title")
+                        .setSubtitle("")
+                        .setPages(pages);
+
+                tutorials.add(topic);
+            }
+
+            // Topic: newspaper
+            {
+                var pages = new ArrayList<TutorialTopicData.Page>();
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.newspaper.page1"));
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.newspaper.page2"));
+
+                var topic = new TutorialTopicData()
+                        .setId("newspaper")
+                        .setTitle("i18n.sims.wiki.newspaper.title")
+                        .setSubtitle("")
+                        .setPages(pages);
+
+                tutorials.add(topic);
+            }
+
+            // Topic: loader
+            {
+                var pages = new ArrayList<TutorialTopicData.Page>();
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.loader.page1"));
+                pages.add(new TutorialTopicData.Page()
+                        .setImage(null)
+                        .setText("i18n.sims.wiki.loader.page2"));
+
+                var topic = new TutorialTopicData()
+                        .setId("loader")
+                        .setTitle("i18n.sims.wiki.loader.title")
+                        .setSubtitle("")
+                        .setPages(pages);
+
+                tutorials.add(topic);
+            }
+
+            var section = new TutorialSectionData()
+                    .setSectionName("i18n.sims.wiki.jobs.name")
+                    .setSectionDescription("i18n.sims.wiki.jobs.description")
+                    .setTopics(tutorials);
+
+            sections.add(section);
+        }
 
         tutorialSettings = new TutorialSettings()
-                .setSearchMode(TutorialSearchMode.CLIENT_AGGRESSIVE)
+                .setSearchMode(TutorialSearchMode.CLIENT)
                 .setSections(sections);
+
         var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
         tutorialMenu.setTutorialSettings(tutorialSettings);
     }

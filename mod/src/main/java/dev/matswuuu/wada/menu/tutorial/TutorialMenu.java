@@ -5,12 +5,12 @@ import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.tutorial.TutorialElement;
 import dev.matswuuu.wada.tutorial.TutorialPage;
-import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import lombok.var;
 
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -28,20 +28,29 @@ public class TutorialMenu extends AbstractMenu<VerticalLayout> {
         rootAddChild(tutorialElement);
     }
 
-    public TutorialPage getTutorialPage(String texture, String description) {
+    public TutorialPage toTutorialPage(TutorialTopicData tutorialData,
+                                       TutorialTopicData.Page page) {
+        val texture = page.getImage();
         if (texture != null && texture.startsWith("http")) {
             Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture);
         }
-         return new TutorialPage(texture, description);
+
+        var subtitle = page.getSubtitle();
+        if (subtitle == null) subtitle = tutorialData.getSubtitle();
+
+        return TutorialPage.builder()
+                .image(texture)
+                .subtitle(subtitle)
+                .description(page.getText())
+                .build();
     }
 
     public void openTutorial(TutorialTopicData tutorialData) {
         val pages = tutorialData.getPages().stream()
-                .map(page -> getTutorialPage(page.getImage(), page.getText()))
+                .map(page -> toTutorialPage(tutorialData, page))
                 .collect(Collectors.toList());
 
         tutorialElement.setTitle(tutorialData.getTitle())
-                .setSubtitle(tutorialData.getSubtitle())
                 .setPages(pages)
                 .openPage(0);
         openMenu();
