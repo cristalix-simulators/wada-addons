@@ -38,6 +38,7 @@ public class WadaChannel {
     public final String SETTINGS_TUTORIAL_MENU = register("menu:tt:settings");
     public final String OPEN_ARCHIVE_TUTORIAL_MENU = register("menu:artt:open");
     public final String OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU = register("menu:artt:t-open");
+    public final String PLAYER_READ_ARCHIVE_TOPIC = register("menu:artt:read");
     public final String OPEN_TUTORIAL_MENU = register("menu:tt:open");
     public final String SEARCH_TOPICS_TUTORIAL_MENU = register("menu:tt:srch");
     public final String SEARCH_RESULTS_TUTORIAL_MENU = register("menu:tt:srch:res");

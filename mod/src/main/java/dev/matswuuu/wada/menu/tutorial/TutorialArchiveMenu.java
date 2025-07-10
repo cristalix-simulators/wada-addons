@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.tutorial;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
@@ -40,6 +41,7 @@ import lombok.var;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
@@ -57,6 +59,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     Text text;
     Container controlContainer;
 
+    @NonFinal
+    TutorialPlayerData playerData;
     @NonFinal
     TutorialTopicData selectedTopic;
     @NonFinal
@@ -139,8 +143,6 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setSpacing(14)
                 .setColor(Palette.GRAY_DARK_62)
                 .addChild(sectionsTabsContainer, layout);
-
-        initSections();
     }
 
     private Container getControlContainer() {
@@ -168,15 +170,22 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void initSections() {
+        val availableTopics = playerData.getAvailableTopics();
         val sections = tutorialSettings.getSections();
         val tabs = sections.stream()
                 .map(section -> {
+                    val hasAvailableTopics = section.getTopics().stream()
+                            .anyMatch(topic -> availableTopics.contains(topic.getId()));
+
                     val sectionName = section.getSectionName();
                     val element = new TabsElement(sectionName, (int) TextUtil.getLocalizedTextWidth(sectionName));
+                    element.setEnabled(hasAvailableTopics);
+
                     val description = section.getSectionDescription();
                     if (description != null && !description.isEmpty()) {
                         element.getTextElement().setTooltip(description);
                     }
+
                     return element;
                 })
                 .collect(Collectors.toList());
@@ -216,9 +225,28 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     public void setTopics(List<TutorialTopicData> topics) {
         topicsScroll.clearChildren();
 
+        val availableTopics = playerData.getAvailableTopics();
+        val readTopics = playerData.getReadTopics();
+
         for (val tutorial : topics) {
-            val element = new TutorialArchiveElement(tutorial);
+            val id = tutorial.getId();
+            if (!availableTopics.contains(id)) continue;
+
+            val read = readTopics.contains(id);
+            val element = new TutorialArchiveElement(tutorial, read);
             element.registerEvent(ButtonLeftActionEvent.class, event -> openTopic(tutorial, 0));
+            element.registerEvent(ButtonLeftActionEvent.class, event -> {
+                if (readTopics.contains(id)) return;
+
+                readTopics.add(id);
+                element.getUnreadText().setEnabled(false);
+
+                val channelManager = getMenuManager().getWada().getChannelManager();
+                val sendData = new ModTransfer()
+                        .writeString(id);
+                channelManager.send(WadaChannel.PLAYER_READ_ARCHIVE_TOPIC, sendData);
+            });
+
             topicsScroll.addChild(element);
         }
     }
@@ -246,7 +274,12 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void openFirstTutorial() {
         val section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
-        val topic = section.getTopics().get(0);
+        val topics = section.getTopics();
+        if (topics.isEmpty()) {
+            throw new IllegalStateException(String.format("Section '%s' has no topics", section.getSectionName()));
+        }
+
+        val topic = topics.get(0);
         openTopic(topic, 0);
     }
 
@@ -318,12 +351,20 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         text.setValue(page.getText());
     }
 
-    @Override
-    public void open() {
+    public void open(TutorialPlayerData playerData) {
         super.open();
 
+        this.playerData = playerData;
+        initSections();
+
         if (selectedTopic == null) {
-            switchSection(0);
+            val sections = tutorialSettings.getSections();
+            val firstAvailable = IntStream.range(0, sections.size())
+                    .filter(index -> sectionsTabs.getElement(index).isEnabled())
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("No available topics"));
+
+            switchSection(firstAvailable);
             openFirstTutorial();
         }
     }

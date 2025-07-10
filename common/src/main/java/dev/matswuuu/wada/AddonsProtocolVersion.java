@@ -19,7 +19,7 @@ public class AddonsProtocolVersion {
     public final byte SKIP_LEVEL_INFO_BATTLE_PASS_MENU = 1;
 
     public final byte SETTINGS_TUTORIAL_MENU = 1;
-    public final byte OPEN_ARCHIVE_TUTORIAL_MENU = 1;
+    public final byte OPEN_ARCHIVE_TUTORIAL_MENU = 2;
     public final byte OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU = 1;
     public final byte OPEN_TUTORIAL_MENU = 1;
     public final byte SEARCH_RESULTS_TUTORIAL_MENU = 1;

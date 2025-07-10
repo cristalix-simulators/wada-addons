@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.tutorial;
 import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GsonUtil;
@@ -49,8 +50,12 @@ public class TutorialMenuManager extends AbstractModule {
         });
         registerChannel(WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, data -> {
             val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU) {
-                archiveTutorialMenu.open();
+            if (protocolVersion == 1) {
+                archiveTutorialMenu.open(new TutorialPlayerData());
+            } else if (protocolVersion == 2) {
+                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val playerData = GsonUtil.fromJson(json, TutorialPlayerData.class);
+                archiveTutorialMenu.open(playerData);
             }
         });
         registerChannel(WadaChannel.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU, data -> {

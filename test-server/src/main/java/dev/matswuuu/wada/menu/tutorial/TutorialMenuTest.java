@@ -1,10 +1,7 @@
 package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.WadaAddons;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSectionData;
+import dev.matswuuu.wada.menu.tutorial.data.*;
 import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.Set;
 
 @Component
 @Getter
@@ -155,6 +153,12 @@ public class TutorialMenuTest {
                 .setSections(sections);
 
         var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
+
+        tutorialMenu.setPlayerDataProvider(player -> {
+            return new TutorialPlayerData()
+                    .setAvailableTopics(Set.of("cleaner", "loader"));
+        });
+
         tutorialMenu.setTutorialSettings(tutorialSettings);
     }
 

@@ -3,7 +3,9 @@ package dev.matswuuu.wada.menu.tutorial;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.event.tutorial.PlayerReadTopicEvent;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GzipUtils;
@@ -25,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TutorialMenuModule implements ITutorialMenuModule, Listener {
@@ -33,12 +36,27 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     final IAddonsMenuManager menuManager;
 
     TutorialSettings tutorialSettings;
+    TutorialPlayerDataProvider playerDataProvider;
     SearchEngine searchEngine;
 
     public TutorialMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
+        this.playerDataProvider = player -> {
+            val readTopics = tutorialSettings.getSections().stream()
+                    .flatMap(v -> v.getTopics().stream())
+                    .map(TutorialTopicData::getId)
+                    .collect(Collectors.toSet());
+            return new TutorialPlayerData()
+                    .setAvailableTopics(readTopics)
+                    .setReadTopics(readTopics);
+        };
+
         getWada().registerBukkitEvents(this);
 
+        WadaAddons.registerWadaChannel(WadaChannel.PLAYER_READ_ARCHIVE_TOPIC, (player, data) -> {
+            val topicId = data.readString();
+            new PlayerReadTopicEvent(player, topicId).callEvent();
+        });
         WadaAddons.registerWadaChannel(WadaChannel.SEARCH_TOPICS_TUTORIAL_MENU, (player, data) -> {
             val currentSection = data.readInt();
             val input = data.readString();
@@ -79,6 +97,12 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     }
 
     @Override
+    public void setPlayerDataProvider(@NotNull TutorialPlayerDataProvider playerDataProvider) {
+        this.playerDataProvider = playerDataProvider;
+    }
+
+    @SneakyThrows
+    @Override
     public void openArchive(@NotNull Player... players) {
         for (val player : players) {
             val playerId = player.getUniqueId();
@@ -87,9 +111,15 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
             }
         }
 
-        new ModTransfer()
-                .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU)
-                .send(WadaChannel.PREFIX + WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, players);
+        for (val player : players) {
+            val playerData = playerDataProvider.getPlayerData(player);
+            val bytes = GzipUtils.jsonCompress(playerData);
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU)
+                    .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                    .send(WadaChannel.PREFIX + WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, player);
+        }
     }
 
     @Override

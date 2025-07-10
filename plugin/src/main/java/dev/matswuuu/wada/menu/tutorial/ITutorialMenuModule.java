@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.tutorial;
 
+import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
@@ -23,6 +24,8 @@ public interface ITutorialMenuModule extends IModule {
                               @NotNull Collection<Player> players) {
         sendSettings(tutorialSettings, players.toArray(new Player[0]));
     }
+
+    void setPlayerDataProvider(@NotNull TutorialPlayerDataProvider playerDataProvider);
 
     /**
      * @deprecated Use {@link ITutorialMenuModule#open(Player...)}

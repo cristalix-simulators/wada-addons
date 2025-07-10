@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.25
+- Добавлен TutorialPlayerData, TutorialPlayerDataProvider, PlayerReadTopicEvent для отображения доступных и прочитанных топиков  
+
 ### 0.0.24
 - Добавлен DonateItemMetadataKey
 - Добавлен Map<String, Map<DonateItemMetadataKey, String>> itemsMetadataMap в BalanceData для установки метадаты предмета
@@ -537,6 +540,44 @@ sections.add(section2);
 var tutorialSettings ...
 tutorialSettings.setSections(sections);
 ```
+
+### TutorialPlayerData
+
+Используется, чтобы:
+- Передать на клиент доступные топики для прочтения. В этом случае, игрок сможет открыть только их
+- Передать на клиент список прочитанных топиков. Все остальные, которых нет в этом списке, будут отмечены как непрочитанные  
+
+#### TutorialPlayerDataProvider
+Используется каждый раз при открытии меню с архивом туториалов для получения актуальной информации (TutorialPlayerData).
+
+Если не установить свой (использовать дефолтный), то все топики будут доступны и прочитаны
+
+```java
+// Устанавливаем поставщик
+var tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
+tutorialMenu.setPlayerDataProvider(player -> {
+    return new TutorialPlayerData()
+            .setAvailableTopics(...) // Здесь нужно указать ID доступных игроку топиков
+            .setReadTopics(...) // Здесь нужно указать ID топиков, которые игрок уже прочитал
+});
+```
+
+#### PlayerReadTopicEvent
+Вызывается каждый раз, когда игрок открывает непрочитанный топик
+
+```java
+// Пример обработки
+@EventHandler
+public void onEvent(PlayerReadTopicEvent event) {
+    var player = event.getPlayer();
+    var topicId = event.getTopicId(); // ID прочитанного топика
+    
+    // Предположим, что мы храним прочитанные топики в нашем GamePlayer
+    var gamePlayer = gamePlayerService.getGamePlayer(player); // Получаем наш GamePlayer 
+    gamePlayer.getReadTopics().add(topicId); // Сохраняем ему прочитанный топик
+}
+```
+
 
 ### TutorialSearchMode
 
