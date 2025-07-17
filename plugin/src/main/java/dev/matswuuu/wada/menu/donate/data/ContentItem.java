@@ -1,10 +1,11 @@
 package dev.matswuuu.wada.menu.donate.data;
 
+import gg.cristalix.wada.color.Color;
+import gg.cristalix.wada.color.palette.Palette;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 import org.bukkit.inventory.ItemStack;
-import ru.cristalix.wada.util.Color;
 
 @Accessors(chain = true)
 @Data
@@ -16,5 +17,5 @@ public class ContentItem {
     @NonNull
     ItemStack itemStack;
     @NonNull
-    Color rarityColor = Color.DARK_GREY;
+    Color rarityColor = Palette.GRAY_DARK;
 }

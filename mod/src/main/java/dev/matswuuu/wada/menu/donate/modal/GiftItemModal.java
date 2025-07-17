@@ -104,10 +104,10 @@ public class GiftItemModal extends GuiModal {
                 .addChild(titleContainer, infoLayout, receiverLayout, buttonLayout);
         addChild(root);
 
-        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> animateClosing(root));
+        cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> animateClosing());
 
         sendButton.registerEvent(ButtonLeftActionEvent.class, e -> {
-            animateClosing(root);
+            animateClosing();
 
             val sendData = new ModTransfer()
                     .writeString(itemData.getKey())
@@ -120,18 +120,21 @@ public class GiftItemModal extends GuiModal {
             receiverInput.setText("");
         });
 
-        setOpenAnimation(0.26, (element, progress) -> root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)));
-        setCloseAnimation(0.26, (element, progress) -> root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress)));
+        setOpenAnimation(0.26, (element, progress) ->
+                root.setScale(donateMenu.getScaleModal() * (0.5 + 0.5 * progress)));
+        setCloseAnimation(0.26, (element, progress) ->
+                root.setScale(donateMenu.getScaleModal() * (1 - 0.5 * progress)));
     }
 
-    private void animateClosing(VerticalLayout root) {
-        if (Animation.hasAnimation(root, "open_close")) return;
-        close();
-
+    private void animateClosing() {
         val buyModal = donateMenu.getBuyItemModal();
+        val root = buyModal.getRoot();
+        if (Animation.hasAnimation(root, "open_close")) return;
+
+        close();
         buyModal.setEnabled(true);
-        Animation.play(buyModal.getRoot(), "open_close", 0.26, (element, progress) -> {
-            element.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress)).setAlpha(progress);
+        Animation.play(root, "open_close", 0.26, (element, progress) -> {
+            element.setScale(donateMenu.getScaleModal() * (0.5 + 0.5 * progress)).setAlpha(progress);
         });
     }
 

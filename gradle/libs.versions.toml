@@ -1,6 +1,5 @@
 [versions]
 lombok = "1.18.36"
-sprukkit = "0.0.8"
 
 [plugins]
 

@@ -4,8 +4,8 @@ import dev.matswuuu.sprukkit.task.UploadJarTask
 import dev.matswuuu.sprukkit.extension.SprukkitExtension
 
 plugins {
-    id("org.springframework.boot") version "3.4.5"
-    id("io.spring.dependency-management") version "1.1.6"
+    id("org.springframework.boot") version "3.5.3"
+    id("io.spring.dependency-management") version "1.1.7"
     id("dev.matswuuu.sprukkit.sprukkit-management") version "0.0.8"
 }
 
@@ -39,9 +39,10 @@ remote {
 dependencies {
     implementation(project(":common"))
     implementation(project(":plugin"))
-    implementation("dev.matswuuu.sprukkit:sprukkit-plugin:0.0.9-test")
-    implementation("ru.cristalix.core:bukkit-api:1.8.0")
-    implementation("ru.cristalix.core:custom-blocks:1.4.8")
+
+    compileOnly("ru.cristalix.core:bukkit-api:1.8.9")
+    compileOnly("gg.cristalix:diamondpaper:1.2.23")
+    implementation("gg.cristalix:wada:4.0.8")
 }
 
 tasks {
@@ -71,14 +72,6 @@ afterEvaluate {
     tasks {
         withType(UploadJarTask::class.java).configureEach {
             remotePath = ext.get("${remoteName.get()}-outPath") as String
-        }
-        withType(UploadDependenciesTask::class.java).configureEach {
-            remotePath = "test/libs"
-            exclude = setOf(
-                "log4j-slf4j2-impl", // Prefer logback
-                "snakeyaml", // Paper uses older version
-                "paper", // Avoid duplication
-            )
         }
     }
 }

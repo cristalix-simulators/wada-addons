@@ -4,18 +4,21 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
+import gg.cristalix.wada.component.IComponent;
 import lombok.val;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
-import ru.cristalix.wada.module.IModule;
 
 import java.util.Collection;
 
-public interface ITutorialMenuModule extends IModule {
+public interface ITutorialMenuModule extends IComponent {
 
     void setTutorialSettings(@Nullable TutorialSettings tutorialSettings);
+
+    @Nullable
+    TutorialSettings getTutorialSettings();
 
     void sendSettings(@NotNull TutorialSettings tutorialSettings,
                       @NotNull Player... players);

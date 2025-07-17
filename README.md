@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 0.0.26
+- Исправлены анимации модальных окон в DonateMenu
+- Теперь предмет можно подарить, если !DonateItemData#getGift().isEmpty() && BalanceData#getPurchasedItems().contains(DonateItemData#getKey)
+
 ### 0.0.25
 - Добавлен TutorialPlayerData, TutorialPlayerDataProvider, PlayerReadTopicEvent для отображения доступных и прочитанных топиков  
 
@@ -31,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.23") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.26") // Актуальную версию смотрите в репозитории
 }
 
 ```

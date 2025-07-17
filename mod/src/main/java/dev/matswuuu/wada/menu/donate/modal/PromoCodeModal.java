@@ -76,11 +76,11 @@ public class PromoCodeModal extends GuiModal {
 
         setCloseOnEsc(true);
         setOpenAnimation(0.26, (element, progress) -> {
-            root.setScale(donateMenu.getScaleGui() * (0.5 + 0.5 * progress));
+            root.setScale(donateMenu.getScaleModal() * (0.5 + 0.5 * progress));
             donateMenu.setModalBlur((float) (progress * 4));
         });
         setCloseAnimation(0.26, (element, progress) -> {
-            root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress));
+            root.setScale(donateMenu.getScaleModal() * (1 - 0.5 * progress));
             donateMenu.setModalBlur((float) ((1 - progress) * 4));
         });
     }

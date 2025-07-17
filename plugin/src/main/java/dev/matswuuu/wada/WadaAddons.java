@@ -2,6 +2,7 @@ package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.AddonsMenuManager;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
+import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
@@ -20,11 +21,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.event.PlayerWadaLoaded;
-import ru.cristalix.wada.module.menu.IMenuManager;
-import ru.cristalix.wada.util.ModTransfer;
-import ru.cristalix.wada.util.ProtocolVersion;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.util.ProtocolVersion;
 
 import java.util.HashMap;
 import java.util.List;

@@ -9,6 +9,7 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GzipUtils;
+import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
 import lombok.SneakyThrows;
@@ -20,8 +21,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.util.ModTransfer;
+import gg.cristalix.wada.Wada;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -78,6 +78,11 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     @Override
     public void setTutorialSettings(@Nullable TutorialSettings tutorialSettings) {
         this.tutorialSettings = tutorialSettings;
+    }
+
+    @Override
+    public @Nullable TutorialSettings getTutorialSettings() {
+        return tutorialSettings;
     }
 
     @SneakyThrows

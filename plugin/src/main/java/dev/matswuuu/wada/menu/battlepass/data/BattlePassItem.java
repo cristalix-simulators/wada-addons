@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.battlepass.data;
 
+import gg.cristalix.wada.color.Color;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,7 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 import org.bukkit.inventory.ItemStack;
-import ru.cristalix.wada.util.Color;
 
 @Accessors(chain = true)
 @Data

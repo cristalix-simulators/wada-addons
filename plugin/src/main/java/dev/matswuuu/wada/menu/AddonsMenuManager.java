@@ -7,6 +7,10 @@ import dev.matswuuu.wada.menu.donate.DonateMenuModule;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuModule;
+import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.color.Color;
+import gg.cristalix.wada.component.AbstractComponent;
+import gg.cristalix.wada.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -14,16 +18,12 @@ import net.minecraft.server.v1_12_R1.EntityNpcPlayer;
 import org.bukkit.inventory.ItemStack;
 import ru.cristalix.core.GlobalSerializers;
 import ru.cristalix.core.nbt.FastNbtSupport;
-import ru.cristalix.wada.AbstractModule;
-import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.util.Color;
-import ru.cristalix.wada.util.ModTransfer;
 
 import java.time.Duration;
 import java.util.Base64;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class AddonsMenuManager extends AbstractModule implements IAddonsMenuManager {
+public class AddonsMenuManager extends AbstractComponent implements IAddonsMenuManager {
 
     IDonateMenuModule donateMenuModule = new DonateMenuModule(this);
     IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule(this);

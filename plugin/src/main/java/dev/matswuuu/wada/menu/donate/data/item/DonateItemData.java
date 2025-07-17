@@ -9,11 +9,12 @@ import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import gg.cristalix.wada.color.Color;
+import gg.cristalix.wada.color.palette.Palette;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 import org.jetbrains.annotations.NotNull;
-import ru.cristalix.wada.util.Color;
 
 import java.util.*;
 
@@ -53,7 +54,7 @@ public class DonateItemData {
      * Если список пустой, то кнопки "Подарить" не будет.
      */
     Set<String> gift = new HashSet<>();
-    Color rarityColor = new Color(38, 43, 48, 0.28); // GRAY_DARK_62
+    Color rarityColor = Palette.GRAY_DARK_62;
 
     @Expose
     @NotNull

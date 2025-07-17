@@ -1,7 +1,5 @@
 package dev.matswuuu.wada.menu.battlepass;
 
-import dev.matswuuu.sprukkit.listener.event.annotations.GenericEventHandler;
-import dev.matswuuu.sprukkit.util.NBTUtils;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
@@ -9,13 +7,14 @@ import dev.matswuuu.wada.menu.battlepass.data.BattlePassLevel;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
-import jakarta.annotation.PostConstruct;
+import gg.cristalix.wada.color.Color;
+import gg.cristalix.wada.common.item.ItemBuilder;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.bukkit.Material;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
-import org.springframework.stereotype.Component;
-import ru.cristalix.wada.util.Color;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -24,12 +23,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
-@Component
 public class BattlePassMenuTest {
 
-    BattlePassSettings settings;
-
-    @PostConstruct
     public void init() {
         val levels = new ArrayList<BattlePassLevel>();
 
@@ -37,8 +32,12 @@ public class BattlePassMenuTest {
             var item = new ItemStack(Material.CLAY_BALL, i);
             var item2 = new ItemStack(Material.CLAY_BALL, i);
             if (i == 50) {
-                item = NBTUtils.setString(item, "p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee");
-                item2 = NBTUtils.setString(item, "p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6");
+                item = ItemBuilder.of(item)
+                        .nbt("p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee")
+                        .build();
+                item2 = ItemBuilder.of(item)
+                        .nbt("p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6")
+                        .build();
             }
 
             var freeItem = new BattlePassItem()
@@ -54,7 +53,7 @@ public class BattlePassMenuTest {
             levels.add(level);
         }
 
-        settings = new BattlePassSettings()
+        var settings = new BattlePassSettings()
                 .setLevels(levels)
                 .setEndDate(System.currentTimeMillis() + Duration.ofDays(90).toMillis());
         WadaAddons.get().getMenuManager().getBattlePassMenu().setBattlePassSettings(settings);
@@ -94,15 +93,6 @@ public class BattlePassMenuTest {
                     ));
             return CompletableFuture.completedFuture(data);
         });
-    }
-
-    @GenericEventHandler
-    public void onMessage(AsyncPlayerChatEvent event) {
-        if (event.getMessage().equals("bp-u")) {
-            event.setCancelled(true);
-            var bpMenu = WadaAddons.get().getMenuManager().getBattlePassMenu();
-            bpMenu.sendSettings(settings, event.getPlayer());
-        }
     }
 
 }

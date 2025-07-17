@@ -13,6 +13,7 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.util.GzipUtils;
+import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
 import lombok.SneakyThrows;
@@ -26,8 +27,7 @@ import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.util.ModTransfer;
+import gg.cristalix.wada.Wada;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -197,6 +197,11 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
                 throw new IllegalStateException("Duplicate items keys: " + duplicate);
             }
         }
+    }
+
+    @Override
+    public @Nullable DonateSettings getDonateSettings() {
+        return donateSettings;
     }
 
     @Override

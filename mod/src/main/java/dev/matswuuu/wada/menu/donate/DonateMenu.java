@@ -215,7 +215,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     public void openItem(DonateItemData itemData) {
         val balanceData = donateMenuManager.getBalanceData();
-        if (!balanceData.getPurchasedItems().contains(itemData.getKey())) {
+        val gift = itemData.getGift();
+        if (!balanceData.getPurchasedItems().contains(itemData.getKey()) || !gift.isEmpty()) {
             SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
             buyItemModal.preLoad(itemData, balanceData);
         }

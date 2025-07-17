@@ -8,6 +8,7 @@ import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.util.GzipUtils;
+import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
 import lombok.SneakyThrows;
@@ -24,8 +25,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.cristalix.core.GlobalSerializers;
-import ru.cristalix.wada.Wada;
-import ru.cristalix.wada.util.ModTransfer;
+import gg.cristalix.wada.Wada;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -166,6 +166,11 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     @Override
     public void setBattlePassSettings(@Nullable BattlePassSettings battlePassSettings) {
         this.battlePassSettings = battlePassSettings;
+    }
+
+    @Override
+    public @Nullable BattlePassSettings getBattlePassSettings() {
+        return battlePassSettings;
     }
 
     @SneakyThrows

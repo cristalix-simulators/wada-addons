@@ -1,12 +1,14 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.WadaChannel;
-import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.data.Currency;
-import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.DonateItemMetadataKey;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.AmountInput;
 import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
@@ -14,40 +16,37 @@ import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
-import gg.cristalix.enginex.test.DebugScreen;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.screen.type.GuiModal;
+import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.transfer.ModTransfer;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.selector.DropDownList;
-import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
-import gg.cristalix.enginex.element.item.ItemRender;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.layout.type.GridLayout;
-import gg.cristalix.enginex.element.screen.type.GuiModal;
-import gg.cristalix.enginex.element.button.AbstractButton;
-import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Rectangle;
-import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.transfer.ModTransfer;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
 import lombok.var;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuyItemModal extends GuiModal {
@@ -89,7 +88,7 @@ public class BuyItemModal extends GuiModal {
             donateMenu.setModalBlur((float) (progress * 4));
         });
         setCloseAnimation(0.26, (element, progress) -> {
-            root.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress));
+            root.setScale(donateMenu.getScaleModal() * (1 - 0.5 * progress));
             donateMenu.setModalBlur((float) ((1 - progress) * 4));
         });
 
@@ -259,24 +258,26 @@ public class BuyItemModal extends GuiModal {
         val giftButton = getElementById("gift-button", AbstractButton.class);
         val price = getPrice();
 
-        giftButton.setEnabled(itemData.getGift().contains(selectedCurrency));
+        val purchased = balanceData.getPurchasedItems().contains(itemData.getKey());
+        val canGift = itemData.getGift().contains(selectedCurrency);
+        giftButton.setEnabled(canGift);
         val currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
 
         if (balanceData.getBalance(selectedCurrency) >= price) {
-            giftButton.setActive(true);
+            giftButton.setActiveInstant(true);
             buyButton.setButtonColor(ButtonColor.BLUE)
                     .setText("\uE111 Купить")
-                    .setActive(true);
+                    .setActiveInstant(!purchased);
         } else if (currency.isCanTopUp()) {
-            giftButton.setActive(false);
+            giftButton.setActiveInstant(false);
             buyButton.setButtonColor(ButtonColor.PURPLE)
                     .setText("\uE0E9 Пополнить")
-                    .setActive(true);
+                    .setActiveInstant(true);
         } else {
-            giftButton.setActive(false);
+            giftButton.setActiveInstant(false);
             buyButton.setButtonColor(ButtonColor.RED)
                     .setText("\uE312 Нет средств")
-                    .setActive(false);
+                    .setActiveInstant(false);
         }
 
         val currenciesKey = itemData.getPrice().getCurrencies();
@@ -433,9 +434,8 @@ public class BuyItemModal extends GuiModal {
         root.setEnabled(true);
         loadingText.setEnabled(false);
 
-        Animation.play(root, "open_close", 0.26, (e, progress) -> {
-            e.setScale(donateMenu.getScaleModal() * progress);
-        });
+        Animation.play(root, "open_close", 0.26, (e, progress) ->
+                e.setScale(donateMenu.getScaleModal() * progress));
 
         val descriptionText = new Text("§7Содержание");
         val line = new Rectangle()

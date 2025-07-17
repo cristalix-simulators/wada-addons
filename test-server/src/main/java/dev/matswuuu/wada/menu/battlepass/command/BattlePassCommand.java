@@ -1,26 +1,29 @@
 package dev.matswuuu.wada.menu.battlepass.command;
 
-import dev.matswuuu.sprukkit.command.annotations.Command;
-import dev.matswuuu.sprukkit.command.annotations.CommandHandler;
-import dev.matswuuu.sprukkit.command.annotations.validation.Sender;
 import dev.matswuuu.wada.WadaAddons;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.springframework.stereotype.Component;
 
-@Command(aliases = "bp")
-@Component
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@RequiredArgsConstructor
-public class BattlePassCommand {
+public class BattlePassCommand implements CommandExecutor {
 
-    WadaAddons wadaAddons;
+    @Override
+    public boolean onCommand(CommandSender commandSender, Command command, String alias, String[] args) {
+        if (!(commandSender instanceof Player player)) return false;
 
-    @CommandHandler
-    public void execute(@Sender Player player) {
-        wadaAddons.getMenuManager().getBattlePassMenu().open(player);
+        var battlePassMenu = WadaAddons.get().getMenuManager().getBattlePassMenu();
+        if (args.length > 0) {
+            var settings = battlePassMenu.getBattlePassSettings();
+            battlePassMenu.sendSettings(settings, player);
+        }
+        battlePassMenu.open(player);
+
+        return true;
     }
+
 
 }

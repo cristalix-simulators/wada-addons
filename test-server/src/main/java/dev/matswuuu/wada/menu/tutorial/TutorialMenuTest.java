@@ -2,29 +2,18 @@ package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.tutorial.data.*;
-import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Set;
 
-@Component
-@Getter
-@FieldDefaults(level = AccessLevel.PRIVATE)
-@RequiredArgsConstructor
 public class TutorialMenuTest {
 
-    final WadaAddons wadaAddons;
-
-    TutorialSettings tutorialSettings;
-
-    @PostConstruct
     public void init() {
         var sections = new ArrayList<TutorialSectionData>();
 
@@ -148,11 +137,11 @@ public class TutorialMenuTest {
             sections.add(section);
         }
 
-        tutorialSettings = new TutorialSettings()
+        var tutorialSettings = new TutorialSettings()
                 .setSearchMode(TutorialSearchMode.CLIENT)
                 .setSections(sections);
 
-        var tutorialMenu = wadaAddons.getMenuManager().getTutorialMenu();
+        var tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
 
         tutorialMenu.setPlayerDataProvider(player -> {
             return new TutorialPlayerData()

@@ -7,7 +7,8 @@ import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
-import jakarta.annotation.PostConstruct;
+import gg.cristalix.wada.color.Color;
+import gg.cristalix.wada.color.palette.Palette;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -17,26 +18,19 @@ import lombok.val;
 import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.springframework.stereotype.Component;
+import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.invoice.IInvoiceService;
-import ru.cristalix.wada.util.Color;
+import ru.cristalix.core.invoice.InvoiceService;
+import ru.cristalix.core.network.ISocketClient;
 
 import java.time.Duration;
 import java.util.*;
 
-@Component
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@RequiredArgsConstructor
 public class DonateMenuTest {
 
-    IInvoiceService invoiceService;
-
-    @Getter
-    @NonFinal
-    DonateSettings donateSettings;
-
-    @PostConstruct
     public void init() {
+        CoreApi.get().registerService(IInvoiceService.class, new InvoiceService(ISocketClient.get()));
+
         var customCurrency = new Currency()
                 .setEmoji("\uE040")
                 .setKey("gold")
@@ -90,7 +84,7 @@ public class DonateMenuTest {
 
         var itemContent = new ContentItem()
                 .setItemStack(new ItemStack(Material.STONE))
-                .setRarityColor(Color.LIGHT_ORANGE);
+                .setRarityColor(Palette.ORANGE_LIGHT);
 
         var kingItem = new DonateItemData()
                 .setContent(itemContent)
@@ -99,7 +93,7 @@ public class DonateMenuTest {
                 .setKey("king-subscription")
                 .setName("Тестовый предмет №2”")
                 .setDescription("Это второй крутой тестовый предмет")
-                .setRarityColor(Color.ORANGE)
+                .setRarityColor(Palette.ORANGE)
                 .setAmount(new InputItemAmount(5, 10))
                 .setGift("donate");
         var queenItem = new DonateItemData()
@@ -138,7 +132,7 @@ public class DonateMenuTest {
                         .setItems(kingItem, queenItem)
         );
 
-        donateSettings = new DonateSettings()
+        var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
                 .setBanners(firstBanner, secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
@@ -148,7 +142,7 @@ public class DonateMenuTest {
         var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setDonateSettings(donateSettings);
         donateMenu.setBalanceProvider(playerId ->
-                invoiceService.getBalanceData(playerId).thenApply(balance -> {
+                IInvoiceService.get().getBalanceData(playerId).thenApply(balance -> {
                         val balanceMap = new HashMap<String, Integer>();
                         balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals());
                         balanceMap.put(Currency.COINS.getKey(), balance.getCoins());
