@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.27
+- Выравнивание валют в DonateMenu по правому краю
+
 ### 0.0.26
 - Исправлены анимации модальных окон в DonateMenu
 - Теперь предмет можно подарить, если !DonateItemData#getGift().isEmpty() && BalanceData#getPurchasedItems().contains(DonateItemData#getKey)
@@ -35,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.26") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.27") // Актуальную версию смотрите в репозитории
 }
 
 ```

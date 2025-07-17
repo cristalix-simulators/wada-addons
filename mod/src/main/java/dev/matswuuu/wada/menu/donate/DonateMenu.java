@@ -103,6 +103,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val playerNameText = new Text();
         val layout = new VerticalLayout()
                 .setSpacing(8)
+                .setOriginAndAlign(Relative.RIGHT)
                 .addChild(playerNameText, balanceLayout);
 
         val playerHead = new PlayerHead("")
