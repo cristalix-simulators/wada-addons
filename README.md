@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.28
+- Исправлен BattlePassItem#setColor
+
 ### 0.0.27
 - Выравнивание валют в DonateMenu по правому краю
 
@@ -38,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.27") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.28") // Актуальную версию смотрите в репозитории
 }
 
 ```

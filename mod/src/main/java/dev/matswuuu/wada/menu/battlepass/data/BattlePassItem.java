@@ -14,5 +14,6 @@ import lombok.experimental.FieldDefaults;
 public class BattlePassItem {
 
     ItemStack item;
+    Color color;
 
 }

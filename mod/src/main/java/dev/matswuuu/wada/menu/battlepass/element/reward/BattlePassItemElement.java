@@ -19,6 +19,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.player.PlayerModel;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -63,9 +64,16 @@ public class BattlePassItemElement extends CarvedRectangle {
 
         itemRender = new ItemRender()
                 .setSize(new V3(84, 84))
+                .setOriginAndAlign(Relative.CENTER);
+        val itemRenderLayout = new VerticalLayout()
+                .setInset(4)
+                .setOutlineGradientHeight(0.32)
+                .setOutlineGradientColor(item.getColor())
                 .setPos(new V3(0, 10 + 84 / 2D))
                 .setOrigin(Relative.CENTER)
-                .setAlign(Relative.TOP);
+                .setAlign(Relative.TOP)
+                .addChild(itemRender);
+
         val amountText = new Text()
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setPos(new V3(0, -14))
@@ -76,7 +84,7 @@ public class BattlePassItemElement extends CarvedRectangle {
         setOutlineColor(Palette.getOutlineColor(Palette.GREY_DARK_62));
         setSize(new V3(140, 130));
         setOriginAndAlign(Relative.CENTER);
-        addChild(tierText, stateText, itemRender, amountText);
+        addChild(tierText, stateText, itemRenderLayout, amountText);
 
         if (collected) {
             stateText.setValue("\uE0EB");
