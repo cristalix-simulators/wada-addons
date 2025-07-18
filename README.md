@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.29
+- Теперь если время, указанное в BattlePassSettings#getEndDate, прошло, строка станет пустой
+
 ### 0.0.28
 - Исправлен BattlePassItem#setColor
 
@@ -41,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.28") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.29") // Актуальную версию смотрите в репозитории
 }
 
 ```

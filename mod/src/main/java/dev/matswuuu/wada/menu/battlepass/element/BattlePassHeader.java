@@ -125,12 +125,16 @@ public class BattlePassHeader extends HorizontalLayout {
             levelText.setValue("Уровень " + level);
 
             val left = battlePassSettings.getEndDate() - System.currentTimeMillis();
-            val formatted = TimeFormatter.ofMilliseconds(left)
-                    .with(TimeFormatter.TimeField.DAY)
-                    .with(TimeFormatter.TimeField.HOUR)
-                    .with(TimeFormatter.TimeField.MINUTE)
-                    .get("§7Конец сезона через: §a");
-            endDateText.setValue(formatted);
+            if (left > 0) {
+                val formatted = TimeFormatter.ofMilliseconds(left)
+                        .with(TimeFormatter.TimeField.DAY)
+                        .with(TimeFormatter.TimeField.HOUR)
+                        .with(TimeFormatter.TimeField.MINUTE)
+                        .get("§7Конец сезона через: §a");
+                endDateText.setValue(formatted);
+            } else {
+                endDateText.setValue("");
+            }
 
             val xp = data.getExperience();
             val required = battlePassSettings.getLevels().get(level - 1).getRequiredExperience();

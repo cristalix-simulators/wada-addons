@@ -55,7 +55,7 @@ public class BattlePassMenuTest {
 
         var settings = new BattlePassSettings()
                 .setLevels(levels)
-                .setEndDate(System.currentTimeMillis() + Duration.ofDays(90).toMillis());
+                .setEndDate(-1);
         WadaAddons.get().getMenuManager().getBattlePassMenu().setBattlePassSettings(settings);
 
         val missions = new ArrayList<BattlePassMission>();
