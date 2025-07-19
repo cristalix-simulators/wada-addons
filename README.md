@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.30
+- Убрано использование Class#newInstance на стороне мода
+
 ### 0.0.29
 - Теперь если время, указанное в BattlePassSettings#getEndDate, прошло, строка станет пустой
 
@@ -44,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.29") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.30") // Актуальную версию смотрите в репозитории
 }
 
 ```

@@ -11,10 +11,12 @@ import gg.cristalix.enginex.transfer.ModTransfer;
 import gg.cristalix.particle.system.ParticleSystem;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.val;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.function.Supplier;
 
 @Getter
 @Setter
@@ -78,21 +80,16 @@ public class WadaAddonsMod extends JavaMod {
                 module.setLoaded(false);
             }
         });
-        this.registerModule(MenuManager.class);
-        this.registerModule(DonateMenuManager.class);
-        this.registerModule(BattlePassMenuManager.class);
-        this.registerModule(TutorialMenuManager.class);
+        registerModule(MenuManager::new);
+        registerModule(DonateMenuManager::new);
+        registerModule(BattlePassMenuManager::new);
+        registerModule(TutorialMenuManager::new);
 //        this.registerModule(Test.class);
     }
 
-    public <T extends AbstractModule> void registerModule(Class<T> clazz) {
-        AbstractModule module = this.modules.computeIfAbsent(clazz, clazz1 -> {
-            try {
-                return clazz1.newInstance();
-            } catch (IllegalAccessException | InstantiationException var2x) {
-                throw new RuntimeException(var2x);
-            }
-        });
+    public <T extends AbstractModule> void registerModule(Supplier<T> factory) {
+        val module = factory.get();
+        this.modules.put(module.getClass(), module);
         module.setWada(this);
         module.init();
         module.load();
@@ -105,9 +102,9 @@ public class WadaAddonsMod extends JavaMod {
                     module.unload();
                     module.unregisterAllEvents();
                     module.setLoaded(false);
-                } catch (Exception var4) {
+                } catch (Exception e) {
                     Enginex.log("Error on unload module " + module.getClass().getName());
-                    var4.printStackTrace();
+                    e.printStackTrace();
                 }
             }
         }
