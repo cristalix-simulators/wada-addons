@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.31
+- Добавлен WadaAddons.initialize(ru.cristalix.wada.Wada)
+
 ### 0.0.30
 - Убрано использование Class#newInstance на стороне мода
 
@@ -47,7 +50,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.30") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.31") // Актуальную версию смотрите в репозитории
 }
 
 ```

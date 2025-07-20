@@ -63,6 +63,26 @@ public class WadaAddons implements Listener {
         });
     }
 
+    private WadaAddons(ru.cristalix.wada.Wada wada) {
+        val mod = WadaAddons.class.getResourceAsStream("/mods/wada-mod.jar");
+        wada.getModLoader().load("wada-addons", mod);
+
+        wada.registerBukkitEvents(this);
+
+        WadaAddons.registerWadaChannel("loaded", (player, data) -> {
+            playerLoadStatus.put(player.getUniqueId(), true);
+            List<PacketPlayOutCustomPayload> waitingPackets = playerWaitingPackets.remove(player.getUniqueId());
+            if (waitingPackets != null) {
+                PlayerConnection connection = ((CraftPlayer) player).getHandle().playerConnection;
+                for (PacketPlayOutCustomPayload packet : waitingPackets)
+                    connection.sendPacket(packet);
+            }
+        });
+        WadaAddons.registerWadaChannel("ready_to_setup", (player, data) -> {
+            ProtocolVersion.PROTOCOLS_DATA.send("w3:load", player);
+        });
+    }
+
     public static WadaAddons get() {
         return instance;
     }
@@ -76,6 +96,15 @@ public class WadaAddons implements Listener {
     }
 
     public static WadaAddons initialize(Wada wada) {
+        if (instance != null) {
+            throw new IllegalStateException("Wada Addons has already been initialized");
+        }
+
+        instance = new WadaAddons(wada);
+        return instance;
+    }
+
+    public static WadaAddons initialize(ru.cristalix.wada.Wada wada) {
         if (instance != null) {
             throw new IllegalStateException("Wada Addons has already been initialized");
         }
