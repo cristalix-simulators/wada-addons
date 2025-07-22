@@ -2,7 +2,6 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.*;
@@ -13,6 +12,10 @@ import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.C7xColor;
+import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
@@ -20,24 +23,19 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.IllformedLocaleException;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
-import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.player.PlayerHead;
 import gg.cristalix.enginex.element.Container;
@@ -57,7 +55,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     BalanceLayout balanceLayout = new BalanceLayout(this);
 
     @NonFinal
-    Switcher categorySwitcher;
+    HorizontalScrollView<HorizontalLayout> categoryScroll;
     @Getter(AccessLevel.NONE)
     @NonFinal
     VerticalScrollView<GridLayout> itemsScroll;
@@ -65,6 +63,9 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     @Setter
     @NonFinal
     float modalBlur;
+    @Setter
+    @NonFinal
+    int selectedCategory;
 
     public DonateMenu(MenuManager menuManager,
                       DonateMenuManager donateMenuManager,
@@ -93,6 +94,13 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                     false, false, false, false
             )
         );
+    }
+
+    private void selectCategory(int index) {
+        val children = categoryScroll.getChildren();
+        ((AbstractButton<?>) children.get(selectedCategory)).setActive(true);
+        ((AbstractButton<?>) children.get(index)).setActive(false);
+        this.selectedCategory = index;
     }
 
     private void setupHeader() {
@@ -163,17 +171,26 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setRows(-1)
                 .setSpacing(14);
 
-        val names = categories.stream()
-                .map(DonateCategoryData::getName)
-                .collect(Collectors.toList());
-        categorySwitcher = new Switcher(names)
+        categoryScroll = new HorizontalScrollView<>(HorizontalLayout.class)
+                .setSize(new V3(822, 38));
+        categoryScroll.getBar().setEnabled(false);
+        categoryScroll.getLayout()
                 .setColor(Palette.BLUE_28);
-        categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> openCategory(event.getIndex()));
-        categorySwitcher.setSelected(0);
+
+        val BLUE_0 = Palette.BLUE.alpha(0);
+        val buttonColor = new ButtonColor(BLUE_0, C7xColor.BLUE_62, BLUE_0, Palette.BLUE);
+        for (var i = 0; i < categories.size(); i++) {
+            val category = categories.get(i);
+            val button = new Button(category.getName(), buttonColor);
+            val index = i;
+            button.registerEvent(ButtonLeftActionEvent.class, event -> openCategory(index));
+            categoryScroll.addChild(button);
+        }
+        selectCategory(0);
 
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
-                .addChild(categorySwitcher);
+                .addChild(categoryScroll);
 
         if (donateSettings.isPromoCode()) {
             val promoCodeButton = new Button("Промокод")
@@ -199,7 +216,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void openCategory(int index) {
-        categorySwitcher.setSelected(index, false);
+        selectCategory(index);
 
         val categories = donateSettings.getCategories();
         val categoryData = categories.get(index);

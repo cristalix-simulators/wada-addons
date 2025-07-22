@@ -127,7 +127,7 @@ public class BannerElement extends AbstractDonateElement {
                     break;
                 case OPEN_CATEGORY:
                     val index = ((Double) clickValue).intValue();
-                    if (donateMenu.getCategorySwitcher().getSelected() != index) {
+                    if (donateMenu.getSelectedCategory() != index) {
                         donateMenu.openCategory(index);
                     }
                     break;

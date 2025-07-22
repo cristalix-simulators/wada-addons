@@ -117,31 +117,39 @@ public class DonateMenuTest {
                 .setTags(temporalTagData)
                 .setAmount(new InputItemAmount(5, 10));
 
-        var items = new ArrayList<DonateItemData>();
-        for (int i = 1; i < 15; i++) {
-            var item = new DonateItemData()
-                    .setContent(itemContent2)
-                    .setStaticPrice(Currency.DONATE.getKey(), 10 * i)
-                    .setStaticPrice("gold", 20 * i)
-                    .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
-                    .setKey("item-" + i)
-                    .setName("Подписка “Король”")
-                    .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
-                    .setTags(i % 2 == 0 ? temporalTagData : limitTagData)
-                    .setDiscount(i / 100D)
-                    .setStaticPrice("donate", 20)
-                    .setAmount(new InputItemAmount(5, 10));
-            items.add(item);
+        var categories = new ArrayList<DonateCategoryData>();
+
+        for (int i = 0; i < 15; i++) {
+            var items = new ArrayList<DonateItemData>();
+            for (int j = 1; j < 15; j++) {
+                var item = new DonateItemData()
+                        .setStaticPrice(Currency.DONATE.getKey(), 10 * j)
+                        .setStaticPrice("gold", 20 * j)
+                        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
+                        .setKey("item-" + j)
+                        .setName("Подписка “Король”")
+                        .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
+                        .setTags(j % 2 == 0 ? temporalTagData : limitTagData)
+                        .setDiscount(j / 100D)
+                        .setStaticPrice("donate", 20)
+                        .setAmount(new InputItemAmount(5, 10));
+                items.add(item);
+            }
+
+            var category = new DonateCategoryData()
+                    .setName("Популярное")
+                    .setItems(items);
+            categories.add(category);
         }
 
-        var categories = Arrays.asList(
-                new DonateCategoryData()
-                        .setName("Популярное")
-                        .setItems(items),
-                new DonateCategoryData()
-                        .setName("Подписки")
-                        .setItems(kingItem, queenItem)
-        );
+//        var categories = Arrays.asList(
+//                new DonateCategoryData()
+//                        .setName("Популярное")
+//                        .setItems(items),
+//                new DonateCategoryData()
+//                        .setName("Подписки")
+//                        .setItems(kingItem, queenItem)
+//        );
 
         var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
