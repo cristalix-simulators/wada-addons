@@ -469,6 +469,7 @@ public class BuyItemModal extends GuiModal {
                 layout.addChild(itemRender);
             } else {
                 val tooltip = TooltipData.builder()
+                        .cornerColor(item.getRarityColor())
                         .title(item.getTitle())
                         .linesArray(item.getDescription())
                         .build();
