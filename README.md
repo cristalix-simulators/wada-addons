@@ -4,6 +4,12 @@
 
 ## Changelog
 
+### 0.0.34
+- Исправлен размер Mask в DonateMenu у ScrollView категорий 
+
+### 0.0.33
+- Добавлен Mask в DonateMenu у ScrollView категорий
+
 ### 0.0.32
 - Добавлен image, title, description, amount в ContentItem. Использовать можно вместо ItemStack
 - Добавлен backgroundColor, textColor в TagData
@@ -56,7 +62,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.32") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.34") // Актуальную версию смотрите в репозитории
 }
 
 ```

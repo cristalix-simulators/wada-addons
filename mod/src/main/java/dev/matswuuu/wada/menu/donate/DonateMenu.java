@@ -177,10 +177,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         categoryScroll.getBar().setEnabled(false);
         categoryScroll.getLayout()
                 .setColor(Palette.BLUE_28);
-        val categoryScrollMask = new Mask()
-                .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
-                .setSize(new V3(822, 38))
-                .addChild(categoryScroll);
 
         val BLUE_0 = Palette.BLUE.alpha(0);
         val buttonColor = new ButtonColor(BLUE_0, C7xColor.BLUE_62, BLUE_0, Palette.BLUE);
@@ -193,6 +189,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         }
         openCategory(0);
 
+        val categoryScrollMask = new Mask()
+                .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
+                .setSize(new V3(Math.min(822, categoryScroll.getLayout().getSize().getX()), 38))
+                .addChild(categoryScroll);
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(categoryScrollMask);
