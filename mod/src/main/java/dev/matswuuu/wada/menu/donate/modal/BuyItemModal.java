@@ -36,6 +36,7 @@ import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -454,18 +455,38 @@ public class BuyItemModal extends GuiModal {
                 .setSpacing(14);
 
         for (val item : content) {
-            val itemStack = item.getItemStack();
-            val itemRender = new ItemRender(itemStack, true, true)
-                    .setSize(new V3(48, 48));
-            val element = new VerticalLayout()
+            val layout = new VerticalLayout()
                     .setInset(12)
-                    .setOutlineGradientColor(item.getGradientOutlineColor())
+                    .setOutlineGradientColor(item.getRarityColor())
                     .setOutlineGradientHeight(0.3)
                     .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
-                    .setSize(new V3(72, 72))
-                    .addChild(itemRender);
+                    .setSize(new V3(72, 72));
+            itemsScroll.addChild(layout);
 
-            itemsScroll.addChild(element);
+            val itemStack = item.getItemStack();
+            if (itemStack != null) {
+                val itemRender = new ItemRender(itemStack, true, true)
+                        .setSize(new V3(48, 48));
+                layout.addChild(itemRender);
+            } else {
+                val tooltip = TooltipData.builder()
+                        .title(item.getTitle())
+                        .linesArray(item.getDescription())
+                        .build();
+
+                val amount = item.getAmount();
+                val amountText = new Text(String.valueOf(amount))
+                        .setShadow(true)
+                        .setScale(1.24)
+                        .setOriginAndAlign(Relative.BOTTOM_RIGHT)
+                        .setEnabled(amount > 1);
+                val image = new Image()
+                        .setSize(new V3(48, 48))
+                        .setTooltip(tooltip)
+                        .addChild(amountText);
+                ImageUtil.setTexture(image, item.getImage());
+                layout.addChild(image);
+            }
         }
 
         itemsScroll.setSize(new V3(500, content.size() < 6 ? 72 : 72 * 2 + 14));

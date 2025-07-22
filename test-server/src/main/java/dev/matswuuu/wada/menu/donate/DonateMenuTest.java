@@ -9,6 +9,7 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
+import gg.cristalix.wada.common.item.ItemBuilder;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -83,8 +84,17 @@ public class DonateMenuTest {
                 .setAmount(1)
                 .setGift(Currency.DONATE.getKey());
 
+        var itemStack = ItemBuilder.of(Material.SPONGE)
+                .amount(44)
+                .build();
         var itemContent = new ContentItem()
-                .setItemStack(new ItemStack(Material.STONE))
+                .setItemStack(itemStack)
+                .setRarityColor(Palette.ORANGE_LIGHT);
+        var itemContent2 = new ContentItem()
+                .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
+                .setTitle("title")
+                .setDescription("description1\ndescription2\ndescription3")
+                .setAmount(44)
                 .setRarityColor(Palette.ORANGE_LIGHT);
 
         var kingItem = new DonateItemData()
@@ -98,7 +108,7 @@ public class DonateMenuTest {
                 .setAmount(new InputItemAmount(5, 10))
                 .setGift("donate");
         var queenItem = new DonateItemData()
-                .setContent(itemContent)
+                .setContent(itemContent2)
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
                 .setKey("queen-subscription")
@@ -110,7 +120,7 @@ public class DonateMenuTest {
         var items = new ArrayList<DonateItemData>();
         for (int i = 1; i < 15; i++) {
             var item = new DonateItemData()
-                    .setContent(itemContent)
+                    .setContent(itemContent2)
                     .setStaticPrice(Currency.DONATE.getKey(), 10 * i)
                     .setStaticPrice("gold", 20 * i)
                     .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")

@@ -23,9 +23,9 @@ import java.util.Base64;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AddonsMenuManager implements IAddonsMenuManager {
 
-    IDonateMenuModule donateMenuModule = new DonateMenuModule(this);
-    IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule(this);
-    ITutorialMenuModule tutorialMenuModule = new TutorialMenuModule(this);
+    IDonateMenuModule donateMenuModule = new DonateMenuModule();
+    IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule();
+    ITutorialMenuModule tutorialMenuModule = new TutorialMenuModule();
 
     public AddonsMenuManager() {
         GlobalSerializers.configure(gsonBuilder -> {

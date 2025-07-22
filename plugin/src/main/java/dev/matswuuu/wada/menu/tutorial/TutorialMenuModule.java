@@ -33,14 +33,12 @@ import java.util.stream.Collectors;
 public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
     final Map<UUID, Boolean> playerTutorialMap = new HashMap<>();
-    final IAddonsMenuManager menuManager;
 
     TutorialSettings tutorialSettings;
     TutorialPlayerDataProvider playerDataProvider;
     SearchEngine searchEngine;
 
-    public TutorialMenuModule(IAddonsMenuManager menuManager) {
-        this.menuManager = menuManager;
+    public TutorialMenuModule() {
         this.playerDataProvider = player -> {
             val readTopics = tutorialSettings.getSections().stream()
                     .flatMap(v -> v.getTopics().stream())

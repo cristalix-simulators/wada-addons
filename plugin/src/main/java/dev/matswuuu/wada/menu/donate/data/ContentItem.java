@@ -6,6 +6,8 @@ import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @Accessors(chain = true)
 @Data
@@ -14,8 +16,23 @@ import org.bukkit.inventory.ItemStack;
 @NoArgsConstructor
 public class ContentItem {
 
-    @NonNull
-    ItemStack itemStack;
-    @NonNull
+    @NotNull
     Color rarityColor = Palette.GRAY_DARK;
+
+    @Nullable
+    ItemStack itemStack;
+
+    @Nullable
+    String image;
+    @Nullable
+    String title;
+    @Nullable
+    String description;
+    int amount;
+
+    public ContentItem(@Nullable ItemStack itemStack, @NotNull Color rarityColor) {
+        this.itemStack = itemStack;
+        this.rarityColor = rarityColor;
+    }
+
 }

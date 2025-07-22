@@ -39,8 +39,6 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
      */
     final Map<UUID, BattlePassSettings> openSettings = new HashMap<>();
 
-    IAddonsMenuManager menuManager;
-
     @NonFinal
     BattlePassSettings battlePassSettings;
     @NonFinal
@@ -48,9 +46,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     @NonFinal
     BattlePassInfoProvider infoProvider;
 
-    public BattlePassMenuModule(IAddonsMenuManager menuManager) {
-        this.menuManager = menuManager;
-
+    public BattlePassMenuModule() {
         WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
             val playerId = player.getUniqueId();

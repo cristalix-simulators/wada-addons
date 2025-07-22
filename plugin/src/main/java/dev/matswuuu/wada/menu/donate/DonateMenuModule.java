@@ -28,10 +28,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.IllformedLocaleException;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -46,28 +43,35 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
      * value - настройки меню
      */
     final Map<UUID, DonateSettings> openSettings = new HashMap<>();
-    final IAddonsMenuManager menuManager;
 
     DonateSettings donateSettings;
     Function<UUID, CompletableFuture<BalanceData>> balanceProvider;
 
-    public DonateMenuModule(IAddonsMenuManager menuManager) {
-        this.menuManager = menuManager;
-
+    public DonateMenuModule() {
         WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);
             val key = data.readString();
             val itemData = getItemData(donateSettings, key);
 
-            new ModTransfer()
-                    .writeByte(AddonsProtocolVersion.ITEM_DONATE_MENU)
-                    .writeCollection(itemData.getContent(), (sendData, value) ->
-                            sendData.writeItem(value.getItemStack())
-                                    .writeInt(value.getRarityColor().getDecimal())
-                    )
-                    .send(WadaChannel.PREFIX + WadaChannel.ITEM_DONATE_MENU, player);
+            val sendData = new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.ITEM_DONATE_MENU);
+            sendData.writeCollection(itemData.getContent(), (transferData, v) -> {
+                val isItemStack = v.getItemStack() != null;
+                transferData.writeBoolean(isItemStack)
+                        .writeColor(v.getRarityColor());
 
+                if (isItemStack) {
+                    transferData.writeItem(v.getItemStack());
+                } else {
+                    transferData.writeString(v.getImage())
+                            .writeString(v.getTitle())
+                            .writeString(v.getDescription())
+                            .writeInt(v.getAmount());
+                }
+            });
+
+            sendData.send(WadaChannel.PREFIX + WadaChannel.ITEM_DONATE_MENU, player);
         });
         WadaAddons.registerWadaChannel(WadaChannel.BUY_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);

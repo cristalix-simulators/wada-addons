@@ -117,9 +117,26 @@ public class DonateMenuManager extends AbstractModule {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.ITEM_DONATE_MENU) {
                 val content = data.readCollection(ArrayList::new, receivedData -> {
-                    val itemStack = receivedData.readItem();
-                    val gradientOutlineColor = new Color(receivedData.readInt());
-                    return new ContentItem(itemStack, gradientOutlineColor);
+                    val isItemStack = receivedData.readBoolean();
+                    val rarityColor = receivedData.readColor();
+
+                    if (isItemStack) {
+                        val itemStack = receivedData.readItem();
+                        return new ContentItem()
+                                .setItemStack(itemStack)
+                                .setRarityColor(rarityColor);
+                    } else {
+                        val image = receivedData.readString();
+                        val title = receivedData.readString();
+                        val description = receivedData.readString();
+                        val amount = receivedData.readInt();
+                        return new ContentItem()
+                                .setImage(image)
+                                .setTitle(title)
+                                .setDescription(description)
+                                .setAmount(amount)
+                                .setRarityColor(rarityColor);
+                    }
                 });
                 val modal = donateMenu.getBuyItemModal();
                 modal.setContent(content);
