@@ -1,13 +1,11 @@
 package dev.matswuuu.wada.util;
 
 import lombok.experimental.UtilityClass;
-import lombok.val;
 import ru.cristalix.core.GlobalSerializers;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;

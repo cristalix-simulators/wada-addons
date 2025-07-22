@@ -1,6 +1,5 @@
 package dev.matswuuu.wada.event.battlepass;
 
-import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import lombok.AccessLevel;

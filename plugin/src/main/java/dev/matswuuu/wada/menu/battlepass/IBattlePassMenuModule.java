@@ -1,14 +1,13 @@
 package dev.matswuuu.wada.menu.battlepass;
 
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
-import gg.cristalix.wada.component.IComponent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 
-public interface IBattlePassMenuModule extends IComponent {
+public interface IBattlePassMenuModule {
 
     void setBattlePassSettings(@Nullable BattlePassSettings battlePassSettings);
 

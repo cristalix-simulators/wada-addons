@@ -24,13 +24,9 @@ import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import ru.cristalix.core.GlobalSerializers;
-import gg.cristalix.wada.Wada;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 @Slf4j
@@ -55,7 +51,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     public BattlePassMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
 
-        getWada().registerBukkitEvents(this);
+        WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
             val playerId = player.getUniqueId();
             val level = data.readInt();
@@ -220,11 +216,6 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         for (val player : players) {
             dataProvider.apply(player).thenAccept(battlePassData -> updatePlayerData(player, battlePassData));
         }
-    }
-
-    @Override
-    public Wada getWada() {
-        return menuManager.getWada();
     }
 
     @EventHandler

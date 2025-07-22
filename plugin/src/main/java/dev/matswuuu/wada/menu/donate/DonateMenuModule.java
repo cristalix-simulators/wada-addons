@@ -9,9 +9,9 @@ import dev.matswuuu.wada.event.donate.PlayerPurchaseGiftEvent;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
-import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
@@ -27,9 +27,11 @@ import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import gg.cristalix.wada.Wada;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.IllformedLocaleException;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,7 +54,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
     public DonateMenuModule(IAddonsMenuManager menuManager) {
         this.menuManager = menuManager;
 
-        getWada().registerBukkitEvents(this);
+        WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.REQUEST_ITEM_DONATE_MENU, (player, data) -> {
             val donateSettings = getPlayerDonateSettings(player);
             val key = data.readString();
@@ -175,11 +177,6 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         }
 
         throw new IllegalArgumentException("Unhandled item amount for class " + itemAmount.getClass());
-    }
-
-    @Override
-    public Wada getWada() {
-        return menuManager.getWada();
     }
 
     @Override

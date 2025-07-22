@@ -1,0 +1,47 @@
+package dev.matswuuu.wada.menu.donate.data;
+
+import lombok.*;
+import lombok.experimental.Accessors;
+import lombok.experimental.FieldDefaults;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Accessors(chain = true)
+@Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@NoArgsConstructor
+@AllArgsConstructor
+public class BannerData {
+
+    @NonNull
+    List<TagData> tags = new ArrayList<>();
+    /**
+     * URL или ResourceLocation
+     */
+    @NonNull
+    String image;
+    /**
+     * Верхний текст над заголовком
+     */
+    String type;
+    /**
+     * Заголовок
+     */
+    String title;
+    String description;
+    ClickAction clickAction;
+    /**
+     * OPEN_URL - String. URL, который будет открыт при нажатии на баннер.
+     * OPEN_CATEGORY - int. индекс категории, которая будет открыта.
+     * OPEN_ITEM - String. ключ предмета, который будет открыть.
+     */
+    Object clickValue;
+
+    public enum ClickAction {
+        OPEN_URL,
+        OPEN_CATEGORY,
+        OPEN_ITEM
+    }
+
+}

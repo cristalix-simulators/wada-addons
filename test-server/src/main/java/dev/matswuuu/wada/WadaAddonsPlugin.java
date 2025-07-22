@@ -1,5 +1,6 @@
 package dev.matswuuu.wada;
 
+import com.destroystokyo.paper.PaperConfig;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuTest;
 import dev.matswuuu.wada.menu.battlepass.command.BattlePassCommand;
 import dev.matswuuu.wada.menu.donate.DonateMenuTest;
@@ -9,10 +10,12 @@ import dev.matswuuu.wada.menu.tutorial.command.TutorialArchiveCommand;
 import dev.matswuuu.wada.menu.tutorial.command.TutorialCommand;
 import dev.matswuuu.wada.player.PlayerJoinEventListener;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.transfer.ModTransfer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.spigotmc.SpigotConfig;
 import ru.cristalix.core.BukkitCorePlugin;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.IDefaultCommandService;
@@ -80,6 +83,12 @@ public class WadaAddonsPlugin extends JavaPlugin {
             pluginCommand.setExecutor(new TutorialCommand());
             commandMap.register(pluginCommand.getName(), pluginCommand);
         }
+
+        {
+            var pluginCommand = new PluginCommand("mdl", this);
+            pluginCommand.setExecutor(new ModelTest());
+            commandMap.register(pluginCommand.getName(), pluginCommand);
+        }
     }
 
     private void initTest() {
@@ -91,6 +100,13 @@ public class WadaAddonsPlugin extends JavaPlugin {
         new BattlePassMenuTest().init();
         new DonateMenuTest().init();
         new TutorialMenuTest().init();
+    }
+
+    @Override
+    public void onLoad() {
+        SpigotConfig.disableStatSaving = true;
+        SpigotConfig.disableAdvancementSaving = true;
+        PaperConfig.savePlayerData = false;
     }
 
     @Override

@@ -2,7 +2,6 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
-import gg.cristalix.wada.component.IComponent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +11,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-public interface IDonateMenuModule extends IComponent {
+public interface IDonateMenuModule {
 
     void setDonateSettings(@Nullable DonateSettings donateSettings);
 

@@ -5,8 +5,6 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import org.bukkit.entity.Player;
 
 import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 
 /**
  * Поисковой движок.

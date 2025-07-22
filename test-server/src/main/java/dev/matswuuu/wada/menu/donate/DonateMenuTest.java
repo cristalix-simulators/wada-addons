@@ -36,7 +36,8 @@ public class DonateMenuTest {
                 .setKey("gold")
                 .setHidden(true)
                 .setTooltip("custom");
-        var discountTagData = new TagData("\uE38C", "Скидки");
+        var discountTagData = new TagData("\uE38C", "Скидки")
+                .setBackgroundColor(Palette.PURPLE);
         var limitTagData = new TagData("\uE3F8", "Лимитированное");
         var temporalTagData = new TagData("\uE0C7", "Временное");
 

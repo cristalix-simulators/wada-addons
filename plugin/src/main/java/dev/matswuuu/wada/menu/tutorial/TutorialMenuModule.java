@@ -19,9 +19,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import gg.cristalix.wada.Wada;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,8 +51,7 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
                     .setReadTopics(readTopics);
         };
 
-        getWada().registerBukkitEvents(this);
-
+        WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.PLAYER_READ_ARCHIVE_TOPIC, (player, data) -> {
             val topicId = data.readString();
             new PlayerReadTopicEvent(player, topicId).callEvent();
@@ -68,11 +67,6 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
                     .writeCollection(ids, ModTransfer::writeString)
                     .send(WadaChannel.SEARCH_RESULTS_TUTORIAL_MENU, player);
         });
-    }
-
-    @Override
-    public Wada getWada() {
-        return menuManager.getWada();
     }
 
     @Override

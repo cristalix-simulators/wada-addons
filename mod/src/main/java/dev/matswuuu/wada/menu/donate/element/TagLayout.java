@@ -8,7 +8,6 @@ import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
-import gg.cristalix.enginex.color.palette.Palette;
 
 import java.util.List;
 
@@ -33,10 +32,11 @@ public class TagLayout extends Flex {
             val tagText = tagData.getText();
 
             val text = shortTags ? tagEmoji : tagEmoji + " " + tagText;
-            val textElement = new Text(text);
+            val textElement = new Text(text)
+                    .setColor(tagData.getTextColor());
             val tagElement = new VerticalLayout()
                     .setCarveSize(2)
-                    .setColor(Palette.RED)
+                    .setColor(tagData.getBackgroundColor())
                     .setInset(8)
                     .addChild(textElement)
                     .setTooltip(tooltip);
