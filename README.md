@@ -4,6 +4,12 @@
 
 ## Changelog
 
+### 0.0.32
+- Добавлен image, title, description, amount в ContentItem. Использовать можно вместо ItemStack
+- Добавлен backgroundColor, textColor в TagData
+- Switcher в DonateMenu заменен на ScrollView + кнопки
+- Исправлен баг с неправильным размером описания в DonateMenu
+
 ### 0.0.31
 - Добавлен WadaAddons.initialize(ru.cristalix.wada.Wada)
 
@@ -50,7 +56,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.31") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.32") // Актуальную версию смотрите в репозитории
 }
 
 ```
