@@ -15,6 +15,7 @@ import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.C7xColor;
 import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.sound.Sound;
@@ -176,6 +177,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         categoryScroll.getBar().setEnabled(false);
         categoryScroll.getLayout()
                 .setColor(Palette.BLUE_28);
+        val categoryScrollMask = new Mask()
+                .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
+                .setSize(new V3(822, 38))
+                .addChild(categoryScroll);
 
         val BLUE_0 = Palette.BLUE.alpha(0);
         val buttonColor = new ButtonColor(BLUE_0, C7xColor.BLUE_62, BLUE_0, Palette.BLUE);
@@ -186,11 +191,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             button.registerEvent(ButtonLeftActionEvent.class, event -> openCategory(index));
             categoryScroll.addChild(button);
         }
-        selectCategory(0);
+        openCategory(0);
 
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
-                .addChild(categoryScroll);
+                .addChild(categoryScrollMask);
 
         if (donateSettings.isPromoCode()) {
             val promoCodeButton = new Button("Промокод")
