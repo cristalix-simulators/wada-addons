@@ -98,7 +98,7 @@ public class DonateMenuTest {
                 .setRarityColor(Palette.ORANGE_LIGHT);
 
         var kingItem = new DonateItemData()
-                .setContent(itemContent)
+                .setContent(Collections.nCopies(12, itemContent))
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
                 .setKey("king-subscription")

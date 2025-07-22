@@ -369,7 +369,7 @@ public class BuyItemModal extends GuiModal {
     private VerticalLayout getRightBlock() {
         val descriptionLayout = getDescriptionLayout();
         return new VerticalLayout()
-                .setSpacing(14)
+                .setSpacing(8)
                 .addChild(descriptionLayout, getButtonLayout());
     }
 
@@ -378,7 +378,6 @@ public class BuyItemModal extends GuiModal {
         descriptionScroll.setSizeY(descriptionText.getSize().getY());
 
         var size = rightBlock.getChildCount() == 2 ? new V3(840, 330) : new V3(840, 440);
-        size = size.subtract(14 * 2 + 14, 14 * 2 + 16 + 14, 0);
         val imageY = size.getY() - (leftBlock.getSize().getY() - imageContainer.getSize().getY());
         imageContainer.setSizeY(imageY);
 
