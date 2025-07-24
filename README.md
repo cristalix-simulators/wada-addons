@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.35
+- Добавлены кнопки в DonateMenu для скролла категорий
+
 ### 0.0.34
 - Исправлен размер Mask в DonateMenu у ScrollView категорий 
 
@@ -62,7 +65,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.34") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.35") // Актуальную версию смотрите в репозитории
 }
 
 ```

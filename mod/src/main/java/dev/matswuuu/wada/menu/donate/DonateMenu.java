@@ -173,7 +173,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setSpacing(14);
 
         categoryScroll = new HorizontalScrollView<>(HorizontalLayout.class)
-                .setSize(new V3(822, 38));
+                .setSize(new V3(822 - 38 * 2 - 4 * 2, 38));
         categoryScroll.getBar().setEnabled(false);
         categoryScroll.getLayout()
                 .setColor(Palette.BLUE_28);
@@ -189,10 +189,24 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         }
         openCategory(0);
 
+        val buttonEnabled = categoryScroll.getLayout().getSize().getX() > 822;
+        val previousButton = new Button("\uE40C")
+                .setSize(new V3(38, 38))
+                .setEnabled(buttonEnabled);
+        previousButton.registerEvent(ButtonLeftActionEvent.class, event -> categoryScroll.scrollWithMouseWheel(120 * 3));
+        val nextButton = new Button("\uE40D")
+                .setSize(new V3(38, 38))
+                .setEnabled(buttonEnabled);
+        nextButton.registerEvent(ButtonLeftActionEvent.class, event -> categoryScroll.scrollWithMouseWheel(-120 * 3));
+
+        val categoryLayout = new HorizontalLayout()
+                .setSpacing(4)
+                .addChild(previousButton, categoryScroll, nextButton);
+        System.out.println(categoryLayout.getSize());
         val categoryScrollMask = new Mask()
                 .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
-                .setSize(new V3(Math.min(822, categoryScroll.getLayout().getSize().getX()), 38))
-                .addChild(categoryScroll);
+                .setSize(new V3(Math.min(822, categoryLayout.getSize().getX()), 38))
+                .addChild(categoryLayout);
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(categoryScrollMask);

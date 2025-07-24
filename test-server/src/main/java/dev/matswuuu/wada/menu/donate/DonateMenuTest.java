@@ -117,9 +117,9 @@ public class DonateMenuTest {
                 .setTags(temporalTagData)
                 .setAmount(new InputItemAmount(5, 10));
 
-        var categories = new ArrayList<DonateCategoryData>();
+//        var categories = new ArrayList<DonateCategoryData>();
 
-        for (int i = 0; i < 15; i++) {
+//        for (int i = 0; i < 15; i++) {
             var items = new ArrayList<DonateItemData>();
             for (int j = 1; j < 15; j++) {
                 var item = new DonateItemData()
@@ -139,17 +139,17 @@ public class DonateMenuTest {
             var category = new DonateCategoryData()
                     .setName("Популярное")
                     .setItems(items);
-            categories.add(category);
-        }
+//            categories.add(category);
+//        }
 
-//        var categories = Arrays.asList(
-//                new DonateCategoryData()
-//                        .setName("Популярное")
-//                        .setItems(items),
-//                new DonateCategoryData()
-//                        .setName("Подписки")
-//                        .setItems(kingItem, queenItem)
-//        );
+        var categories = Arrays.asList(
+                new DonateCategoryData()
+                        .setName("Популярное")
+                        .setItems(items),
+                new DonateCategoryData()
+                        .setName("Подписки")
+                        .setItems(kingItem, queenItem)
+        );
 
         var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
