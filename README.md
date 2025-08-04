@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 0.0.36
+- Добавлена возможность установить ItemStack в DonateItemData вместо картинки. Будет использоваться, если image == null
+- Исправлен размер маски в категориях
+
 ### 0.0.35
 - Добавлены кнопки в DonateMenu для скролла категорий
 
@@ -65,7 +69,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.35") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.36") // Актуальную версию смотрите в репозитории
 }
 
 ```
@@ -197,27 +201,27 @@ var secondBanner = new BannerData()
 
 // Маленькие баннеры
 var kingSpecialItem = new SpecialItemData();
-        kingSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_10-world-preview.png")
-                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
-                .setStaticPrice(Currency.DONATE.getKey(), 999)
-        .setStaticPrice("gold", 1_399)
-                .setKey("king-subscription")
-                .setName("Подписка “Король”")
-                .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
-                .setTags(temporalTagData, limitTagData)
-                .setAmount(1)
-                .setGift(Currency.DONATE.getKey());
+kingSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_10-world-preview.png")
+        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
+        .setStaticPrice(Currency.DONATE.getKey(), 999)
+         .setStaticPrice("gold", 1_399)
+        .setKey("king-subscription")
+        .setName("Подписка “Король”")
+        .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
+        .setTags(temporalTagData, limitTagData)
+        .setAmount(1)
+        .setGift(Currency.DONATE.getKey());
 var queenSpecialItem = new SpecialItemData();
-        queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
-                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
-                .setStaticPrice(Currency.DONATE.getKey(), 111)
+queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
+        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
+        .setStaticPrice(Currency.DONATE.getKey(), 111)
         .setStaticPrice("gold", 222)
-                .setKey("queen-subscription")
-                .setName("Подписка “Королева”")
-                .setDescription("Почувствуйте себя настоящей героиней и защитницей этого прекрасного праздника с великолепным набором!")
-                .setTags(discountTagData, limitTagData)
-                .setAmount(1)
-                .setGift(Currency.DONATE.getKey());
+        .setKey("queen-subscription")
+        .setName("Подписка “Королева”")
+        .setDescription("Почувствуйте себя настоящей героиней и защитницей этого прекрасного праздника с великолепным набором!")
+        .setTags(discountTagData, limitTagData)
+        .setAmount(1)
+        .setGift(Currency.DONATE.getKey());
 
 var donateSettings = ... 
 donateSettings.setBanners(firstBanner, secondBanner)

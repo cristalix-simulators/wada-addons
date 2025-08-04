@@ -117,15 +117,16 @@ public class DonateMenuTest {
                 .setTags(temporalTagData)
                 .setAmount(new InputItemAmount(5, 10));
 
-//        var categories = new ArrayList<DonateCategoryData>();
+        var categories = new ArrayList<DonateCategoryData>();
 
-//        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 15; i++) {
             var items = new ArrayList<DonateItemData>();
             for (int j = 1; j < 15; j++) {
                 var item = new DonateItemData()
                         .setStaticPrice(Currency.DONATE.getKey(), 10 * j)
                         .setStaticPrice("gold", 20 * j)
-                        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
+                        .setItemStack(itemStack)
+//                        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
                         .setKey("item-" + j)
                         .setName("Подписка “Король”")
                         .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
@@ -139,17 +140,17 @@ public class DonateMenuTest {
             var category = new DonateCategoryData()
                     .setName("Популярное")
                     .setItems(items);
-//            categories.add(category);
-//        }
+            categories.add(category);
+        }
 
-        var categories = Arrays.asList(
-                new DonateCategoryData()
-                        .setName("Популярное")
-                        .setItems(items),
-                new DonateCategoryData()
-                        .setName("Подписки")
-                        .setItems(kingItem, queenItem)
-        );
+//        var categories = Arrays.asList(
+//                new DonateCategoryData()
+//                        .setName("Популярное")
+//                        .setItems(items),
+//                new DonateCategoryData()
+//                        .setName("Подписки")
+//                        .setItems(kingItem, queenItem)
+//        );
 
         var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
@@ -163,7 +164,7 @@ public class DonateMenuTest {
         donateMenu.setBalanceProvider(playerId ->
                 IInvoiceService.get().getBalanceData(playerId).thenApply(balance -> {
                         val balanceMap = new HashMap<String, Integer>();
-                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals());
+                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals() + 12334);
                         balanceMap.put(Currency.COINS.getKey(), balance.getCoins());
                         balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000));
 

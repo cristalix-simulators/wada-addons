@@ -32,11 +32,11 @@ public class UpdatingModal extends GuiModal {
 
         setCloseOnEsc(true);
         setOpenAnimation(0.26, (element, progress) -> {
-            root.setScale(menu.getScaleGui() * (0.5 + 0.5 * progress));
+            root.setScale(menu.getScaleModal() * (0.5 + 0.5 * progress));
             menu.setModalBlur((float) (progress * 4));
         });
         setCloseAnimation(0.26, (element, progress) -> {
-            root.setScale(menu.getScaleGui() * (1 - 0.5 * progress));
+            root.setScale(menu.getScaleModal() * (1 - 0.5 * progress));
             menu.setModalBlur((float) ((1 - progress) * 4));
         });
     }

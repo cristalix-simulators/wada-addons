@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.ContentItem;
@@ -189,13 +190,15 @@ public class BuyItemModal extends GuiModal {
     private VerticalLayout getLeftBlock() {
         val tagLayout = new TagLayout(itemData.getTags(), 234);
 
-        val itemImage = new Image()
+        val display = itemData.getImage() == null ?
+                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
+        display.getElement()
                 .setSize(new V3(128, 128))
                 .setOriginAndAlign(Relative.CENTER);
-        ImageUtil.setTexture(itemImage, itemData.getImage());
+
         imageContainer = new Container()
                 .setSize(new V3(128, 128))
-                .addChild(itemImage);
+                .addChild(display.getElement());
 
         totalBoughtText = new Text()
                 .setAutoSkip(234)

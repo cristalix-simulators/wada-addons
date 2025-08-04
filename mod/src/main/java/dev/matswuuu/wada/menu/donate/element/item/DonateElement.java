@@ -1,25 +1,22 @@
 package dev.matswuuu.wada.menu.donate.element.item;
 
+import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
-import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.Image;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DonateElement extends AbstractDonateElement {
@@ -34,11 +31,14 @@ public class DonateElement extends AbstractDonateElement {
 
         val tagsLayout = new TagLayout(itemData.getTags(), 250, true)
                 .setPos(new V3(14, 14));
-        val itemImage = new Image()
+
+        val display = itemData.getImage() == null ?
+                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
+        display.getElement()
                 .setSize(new V3(96, 96))
                 .setPos(new V3(0, -28))
                 .setOriginAndAlign(Relative.CENTER);
-        ImageUtil.setTexture(itemImage, itemData.getImage());
+
         val itemNameText = new Text(itemData.getName())
                 .setAutoSkip(190);
         itemPriceText = new ItemPriceText(donateMenu, itemData);
@@ -55,7 +55,7 @@ public class DonateElement extends AbstractDonateElement {
         setColor(WadaUtil.BACKGROUND_COLOR);
         setOutlineColor(WadaUtil.BACKGROUND_COLOR_OUTLINE);
         setOriginAndAlign(Relative.CENTER);
-        addChild(tagsLayout, itemImage, textLayout);
+        addChild(tagsLayout, display.getElement(), textLayout);
     }
 
     @Override

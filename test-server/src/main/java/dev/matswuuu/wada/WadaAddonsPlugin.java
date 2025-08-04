@@ -10,6 +10,7 @@ import dev.matswuuu.wada.menu.tutorial.command.TutorialArchiveCommand;
 import dev.matswuuu.wada.menu.tutorial.command.TutorialCommand;
 import dev.matswuuu.wada.player.PlayerJoinEventListener;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.component.multichat.data.ChatData;
 import gg.cristalix.wada.transfer.ModTransfer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -33,6 +34,8 @@ import ru.cristalix.core.util.PaperCheck;
 import ru.cristalix.core.util.ServerExecutorService;
 import ru.cristalix.core.util.UtilAnimation;
 import ru.cristalix.core.util.UtilWorld;
+
+import java.util.UUID;
 
 public class WadaAddonsPlugin extends JavaPlugin {
 
@@ -83,12 +86,6 @@ public class WadaAddonsPlugin extends JavaPlugin {
             pluginCommand.setExecutor(new TutorialCommand());
             commandMap.register(pluginCommand.getName(), pluginCommand);
         }
-
-        {
-            var pluginCommand = new PluginCommand("mdl", this);
-            pluginCommand.setExecutor(new ModelTest());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
     }
 
     private void initTest() {
@@ -100,6 +97,12 @@ public class WadaAddonsPlugin extends JavaPlugin {
         new BattlePassMenuTest().init();
         new DonateMenuTest().init();
         new TutorialMenuTest().init();
+
+        var m = wada.getMultiChatManager();
+        m.setAutoSendChatOnJoin(true);
+        m.createChats(ChatData.builder()
+                        .chatId(UUID.randomUUID())
+                .displayName("test").shortName("t").tag("tag").build());
     }
 
     @Override

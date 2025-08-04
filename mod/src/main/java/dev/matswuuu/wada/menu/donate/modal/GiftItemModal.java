@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
@@ -22,7 +23,6 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.Rectangle;
@@ -36,7 +36,10 @@ public class GiftItemModal extends GuiModal {
 
     DonateMenu donateMenu;
     Text itemInfoText;
-    Image itemImage;
+    HorizontalLayout itemInfoLayout;
+
+    @NonFinal
+    CompoundDisplay display;
 
     @NonFinal
     DonateItemData itemData;
@@ -59,12 +62,10 @@ public class GiftItemModal extends GuiModal {
                 .setPos(new V3(0, -2));
 
         val infoText = new Text("§7О подарке");
-        itemImage = new Image()
-                .setSize(new V3(68, 68));
+
         itemInfoText = new Text();
-        val itemInfoLayout = new HorizontalLayout()
-                .setSpacing(24)
-                .addChild(itemImage, itemInfoText);
+        itemInfoLayout = new HorizontalLayout()
+                .setSpacing(24);
         val infoLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
@@ -142,7 +143,12 @@ public class GiftItemModal extends GuiModal {
     public void open() {
         super.open();
 
-        ImageUtil.setTexture(itemImage, itemData.getImage());
+        display = itemData.getImage() == null ?
+                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
+        display.getElement()
+                .setSize(new V3(68, 68));
+        itemInfoLayout.clearChildren()
+                        .addChild(display.getElement(), itemInfoText);
 
         val donateSettings = donateMenu.getDonateSettings();
         val balanceData = donateMenu.getDonateMenuManager().getBalanceData();

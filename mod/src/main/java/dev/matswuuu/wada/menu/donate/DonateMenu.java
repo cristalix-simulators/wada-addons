@@ -202,11 +202,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val categoryLayout = new HorizontalLayout()
                 .setSpacing(4)
                 .addChild(previousButton, categoryScroll, nextButton);
-        System.out.println(categoryLayout.getSize());
         val categoryScrollMask = new Mask()
                 .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
-                .setSize(new V3(Math.min(822, categoryLayout.getSize().getX()), 38))
+                .setSize(new V3(Math.min(822, categoryScroll.getLayout().getSize().getX()), 38))
                 .addChild(categoryLayout);
+
         val controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(categoryScrollMask);

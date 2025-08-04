@@ -3,10 +3,12 @@ package dev.matswuuu.wada.menu.donate.data.item;
 import dev.matswuuu.wada.menu.donate.data.TagData;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
+import dev.xdark.clientapi.item.ItemStack;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
 import gg.cristalix.enginex.color.Color;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -20,11 +22,18 @@ public class DonateItemData {
     @NonNull
     @Builder.Default
     List<TagData> tags = new ArrayList<>();
+
     /**
      * URL или ResourceLocation
      */
-    @NonNull
+    @Nullable
     String image;
+    /**
+     * Если image == null, то будет использован ItemStack
+     */
+    @Nullable
+    ItemStack itemStack;
+
     /**
      * ID предмета
      */

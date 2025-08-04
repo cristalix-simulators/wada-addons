@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.player;
 
+import gg.cristalix.wada.component.multichat.event.PlayerMultiChatEvent;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
@@ -44,6 +45,11 @@ public class PlayerJoinEventListener implements Listener {
                 context.getPermissions().add("*");
             });
         }
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerMultiChatEvent event) {
+        event.setCancelled(true);
     }
 
 }

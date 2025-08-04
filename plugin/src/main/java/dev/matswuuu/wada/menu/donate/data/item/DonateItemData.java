@@ -14,7 +14,9 @@ import gg.cristalix.wada.color.palette.Palette;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -27,11 +29,18 @@ public class DonateItemData {
 
     @NotNull
     List<TagData> tags = new ArrayList<>();
+
     /**
      * URL или ResourceLocation
      */
-    @NotNull
+    @Nullable
     String image;
+    /**
+     * Если image == null, то будет использован ItemStack
+     */
+    @Nullable
+    ItemStack itemStack;
+
     /**
      * ID предмета
      */
@@ -41,6 +50,7 @@ public class DonateItemData {
     String name;
     @NotNull
     String description;
+
     /**
      * Скидка в диапазоне от 0 до 1
      */
