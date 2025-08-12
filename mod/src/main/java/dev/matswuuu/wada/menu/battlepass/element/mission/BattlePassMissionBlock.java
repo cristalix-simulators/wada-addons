@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.battlepass.element.mission;
 
 import com.sun.scenario.effect.Merge;
+import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import dev.matswuuu.wada.util.TimeFormatter;
@@ -13,6 +14,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
@@ -21,6 +23,7 @@ import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -48,8 +51,20 @@ public class BattlePassMissionBlock extends CarvedRectangle {
 
         periodsDropDown = new DropDownList("")
                 .setColor(Palette.GREY_DARK)
-                .setSize(new V3(292, 38))
-                .setPos(new V3(14, 14));
+                .setSize(new V3(292, 38));
+//        val claimAllButton = new Button("Забрать все")
+//                .setButtonColor(ButtonColor.GRAY);
+//        claimAllButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+//            val channelManager = menu.getMenuManager().getWada().getChannelManager();
+//            val sendData = new ModTransfer();
+//            channelManager.send(WadaChannel.CLAIM_ALL_MISSION_XP_BATTLE_PASS, sendData);
+//        });
+
+        val controlLayout = new HorizontalLayout()
+                .setSpacing(14)
+                .setPos(new V3(14, 14))
+                .addChild(periodsDropDown);
+
         updateTimeText = new Text()
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
@@ -71,7 +86,7 @@ public class BattlePassMissionBlock extends CarvedRectangle {
         setColor(Palette.GREY_DARK_62);
         setSize(new V3(1518, 522));
         setOriginAndAlign(Relative.TOP);
-        addChild(periodsDropDown, updateTimeText, missionsScroll);
+        addChild(controlLayout, updateTimeText, missionsScroll);
 
         registerEvents();
     }

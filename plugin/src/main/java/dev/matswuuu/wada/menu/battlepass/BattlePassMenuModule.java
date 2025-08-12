@@ -7,6 +7,7 @@ import dev.matswuuu.wada.event.battlepass.*;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
+import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
@@ -106,6 +107,26 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
                 updatePlayerData(player, battlePassData);
             });
         });
+//        WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ALL_MISSION_XP_BATTLE_PASS, (player, data) -> {
+//            dataProvider.apply(player).thenAccept(battlePassData -> {
+//                val levels = battlePassSettings.getLevels();
+//
+//                for (val period : battlePassData.getMissionPeriods()) {
+//                    for (val mission : period.getMissions()) {
+//                        if (mission.getProgress() < mission.getRequired()) continue;
+//
+//                        mission.setCanGetReward(false);
+//                        val currentLevel = battlePassData.getLevel();
+//                        val nextLevel = currentLevel <= levels.size() ?
+//                                levels.get(currentLevel - 1).getRequiredExperience() : -1;
+//
+//                        new PlayerGetBattlePassMissionXpEvent(player, period, mission, nextLevel).callEvent();
+//                    }
+//                }
+//
+//                updatePlayerData(player, battlePassData);
+//            });
+//        });
         WadaAddons.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
 //            val tier = data.readString();
             val event = new PlayerBuyBattlePassEvent(player, null);

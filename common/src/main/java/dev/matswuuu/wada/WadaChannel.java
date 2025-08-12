@@ -29,6 +29,7 @@ public class WadaChannel {
     public final String DATA_BATTLE_PASS_MENU = register("menu:bp:data");
     public final String CLAIM_ITEM_BATTLE_PASS = register("menu:bp:claim");
     public final String CLAIM_MISSION_XP_BATTLE_PASS = register("menu:bp:xp");
+    public final String CLAIM_ALL_MISSION_XP_BATTLE_PASS = register("menu:bp:xp-all");
     public final String BATTLE_PASS_INFO_REQUEST = register("menu:bp:info:req");
     public final String BATTLE_PASS_INFO_RESPONSE = register("menu:bp:info:res");
     public final String SKIP_LEVELS_BATTLE_PASS = register("menu:bp:skip");
