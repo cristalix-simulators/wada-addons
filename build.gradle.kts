@@ -73,7 +73,9 @@ allprojects {
 
 fun getEnv(vararg keys: String): String {
     for (key in keys) {
-        val value = System.getenv(key)
+        var value = System.getenv(key)
+        if (value != null) return value
+        value = findProperty(key) as String?
         if (value != null) return value
     }
 
