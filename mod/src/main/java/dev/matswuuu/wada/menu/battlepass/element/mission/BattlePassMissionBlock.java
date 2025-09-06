@@ -122,12 +122,8 @@ public class BattlePassMissionBlock extends CarvedRectangle {
         for (var i = 0; i < missions.size(); i++) {
             val mission = missions.get(i);
 
-            val element = new BattlePassMissionElement(menu, mission, periodIndex, i)
-                    .setScale(0);
+            val element = new BattlePassMissionElement(menu, mission, periodIndex, i);
             missionsScroll.addChild(element);
-
-            SimpleAnimation.playScale(element, new V3(1, 1),
-                    Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION);
         }
     }
 

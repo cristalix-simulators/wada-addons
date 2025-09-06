@@ -18,6 +18,7 @@ import lombok.val;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -135,7 +136,7 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
     @SneakyThrows
     @Override
-    public void openTutorial(@NotNull String topicId, @NotNull Player... players) {
+    public void openTutorial(@NotNull String topicId, boolean force, @NotNull Player... players) {
         for (val player : players) {
             val playerId = player.getUniqueId();
             if (!playerTutorialMap.containsKey(playerId) && tutorialSettings != null) {
@@ -144,9 +145,17 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
         }
 
         new ModTransfer()
-                .writeByte(AddonsProtocolVersion.OPEN_TUTORIAL_MENU)
                 .writeString(topicId)
+                .writeBoolean(force)
                 .send(WadaChannel.PREFIX + WadaChannel.OPEN_TUTORIAL_MENU, players);
+    }
+
+    @EventHandler
+    public void onPlayerPostJoin(PlayerPostJoinEvent event) {
+        if (tutorialSettings != null) {
+            val player = event.getPlayer();
+            sendSettings(tutorialSettings, player);
+        }
     }
 
     @EventHandler

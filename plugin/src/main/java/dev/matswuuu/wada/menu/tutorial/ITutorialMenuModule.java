@@ -70,9 +70,20 @@ public interface ITutorialMenuModule {
     /**
      * Открывает туториал
      * @param topicId ID туториала, берется из {@link TutorialSettings}
+     * @param force Если true - откроется скрин, если force - будет отправлен
+     *              пакет дургим модам на открытие модалки
      * @param players Игроки, у которых откроется туториал
      */
-    void openTutorial(@NotNull String topicId, @NotNull Player... players);
+    void openTutorial(@NotNull String topicId, boolean force, @NotNull Player... players);
+
+    /**
+     * Открывает туториал
+     * @param topicId ID туториала, берется из {@link TutorialSettings}
+     * @param players Игроки, у которых откроется туториал
+     */
+    default void openTutorial(@NotNull String topicId, @NotNull Player... players) {
+        openTutorial(topicId, true, players);
+    }
 
     default void openTutorial(@NotNull String topicId, @NotNull Collection<Player> players) {
         openTutorial(topicId, players.toArray(new Player[0]));

@@ -283,19 +283,6 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         openTopic(topic, 0);
     }
 
-    public TutorialTopicData getTopic(String id) {
-        val sections = tutorialSettings.getSections();
-        for (val section : sections) {
-            for (val topic : section.getTopics()) {
-                if (topic.getId().equals(id)) {
-                    return topic;
-                }
-            }
-        }
-
-        return null;
-    }
-
     public void openTopic(String id, int pageIndex) {
         val sections = tutorialSettings.getSections();
         for (var i = 0; i < sections.size(); i++) {

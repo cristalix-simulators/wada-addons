@@ -26,18 +26,18 @@ public abstract class AbstractDonateElement extends Mask {
     }
 
     protected void registerEvents() {
-        registerEvent(PostRenderEvent.class, event -> {
-            if (!loadElement) {
-                loadElement = true;
-                Animation.play(this, "scale", 0.26, EasingFunc.EASE_OUT_CIRC, Parent::setScale);
-            }
-        });
-        registerEvent(ScrollViewLayoutElementHiddenEvent.class, event -> {
-            if (loadElement) {
-                loadElement = false;
-                scale = new V3();
-            }
-        });
+//        registerEvent(PostRenderEvent.class, event -> {
+//            if (!loadElement) {
+//                loadElement = true;
+//                Animation.play(this, "scale", 0.26, EasingFunc.EASE_OUT_CIRC, Parent::setScale);
+//            }
+//        });
+//        registerEvent(ScrollViewLayoutElementHiddenEvent.class, event -> {
+//            if (loadElement) {
+//                loadElement = false;
+//                scale = new V3();
+//            }
+//        });
     }
 
 }

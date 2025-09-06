@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.37
+- Добавлен метод для открытия туториалов на своих модах
+
 ### 0.0.36
 - Добавлена возможность установить ItemStack в DonateItemData вместо картинки. Будет использоваться, если image == null
 - Исправлен размер маски в категориях
@@ -69,7 +72,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.36") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.37") // Актуальную версию смотрите в репозитории
 }
 
 ```
@@ -648,4 +651,18 @@ public class SCPSearchEngine implements SearchEngine {
 
 }
 
+```
+
+### Использование модального окна
+
+Для начала необходимо добавить `implementation("dev.matswuuu.wada:tutorial:0.0.1")` (актуальную версию смотрите на репозитории) в зависимости вашего мода
+Для попытки открытия модального окна необходимо использовать ITutorialMenuModule#openTutorial(String topicId, boolean force, Player... players)
+с параметром `force = false`. Благодаря этому мод отправляет (если открыто какое-либо меню на клиенте) в канал `w3:menu:tt:try:open` информацию с нужным топиком
+
+```java
+val tutorialModal = new TutorialModal(); // Модальное окно для туториала 
+screen.addModal(tutorialModal); // Добавляем окно
+
+// Инициализируем слушатель в момент загрузки мода
+TutorialManager.init();
 ```

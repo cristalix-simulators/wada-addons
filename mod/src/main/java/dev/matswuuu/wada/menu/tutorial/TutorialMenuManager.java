@@ -8,7 +8,11 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GsonUtil;
 import dev.matswuuu.wada.util.GzipUtils;
+import dev.xdark.clientapi.event.network.PluginMessage;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import io.netty.buffer.ByteBuf;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -28,14 +32,6 @@ public class TutorialMenuManager extends AbstractModule {
         this.tutorialSettings = tutorialSettings;
         archiveTutorialMenu = new TutorialArchiveMenu(wada.getMenuManager(), tutorialSettings);
         tutorialMenu = new TutorialMenu(wada.getMenuManager());
-    }
-
-    private TutorialTopicData getTutorialTopic(String topicId) {
-        return tutorialSettings.getSections().stream()
-                .flatMap(section -> section.getTopics().stream())
-                .filter(topic -> topic.getId().equals(topicId))
-                .findFirst()
-                .orElse(null);
     }
 
     @Override
@@ -71,18 +67,40 @@ public class TutorialMenuManager extends AbstractModule {
             if (protocolVersion == AddonsProtocolVersion.SEARCH_RESULTS_TUTORIAL_MENU) {
                 val ids = data.readCollection(ArrayList::new, ModTransfer::readString);
                 val topics = ids.stream()
-                        .map(archiveTutorialMenu::getTopic)
+                        .map(tutorialSettings::getTopic)
                         .collect(Collectors.toList());
                 archiveTutorialMenu.getElementById("loading-text").setEnabled(false);
                 archiveTutorialMenu.setTopics(topics);
             }
         });
         registerChannel(WadaChannel.OPEN_TUTORIAL_MENU, data -> {
-            val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.OPEN_TUTORIAL_MENU) {
-                val topicId = data.readString();
-                val tutorialData = getTutorialTopic(topicId);
+            val topicId = data.readString();
+            val tutorialData = tutorialSettings.getTopic(topicId);
+            if (tutorialData == null) {
+                throw new IllegalArgumentException(String.format("No topic for %s", topicId));
+            }
+
+            val force = data.readBoolean();
+            val openedScreen = Enginex.getScreen();
+
+            if (force || openedScreen == null) {
                 tutorialMenu.openTutorial(tutorialData);
+            } else {
+                PluginMessage.BUS.fire(new PluginMessage() {
+
+                    @Override
+                    public String getChannel() {
+                        return WadaChannel.PREFIX + WadaChannel.TRY_OPEN_TUTORIAL_MENU;
+                    }
+
+                    @Override
+                    public ByteBuf getData() {
+                        return new ModTransfer()
+                                .writeJson(tutorialData)
+                                .getBuffer();
+                    }
+
+                });
             }
         });
     }
