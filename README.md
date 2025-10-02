@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.38
+- Фикс null subtitle в Tutorial
+
 ### 0.0.37
 - Добавлен метод для открытия туториалов на своих модах
 
@@ -72,7 +75,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.37") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.38") // Актуальную версию смотрите в репозитории
 }
 
 ```
