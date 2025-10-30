@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data.item;
 
+import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.TagData;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
@@ -17,7 +18,7 @@ import java.util.*;
 @Getter
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class DonateItemData {
+public class DonateItemData extends DonateObject {
 
     @NonNull
     @Builder.Default
@@ -34,11 +35,6 @@ public class DonateItemData {
     @Nullable
     ItemStack itemStack;
 
-    /**
-     * ID предмета
-     */
-    @NonNull
-    String key;
     @NonNull
     String name;
     @NonNull

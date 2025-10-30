@@ -9,7 +9,6 @@ import lombok.experimental.FieldDefaults;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
-@NoArgsConstructor
 public class SpecialItemData extends DonateItemData {
 
     /**
@@ -17,4 +16,9 @@ public class SpecialItemData extends DonateItemData {
      */
     @NonNull
     String bannerImage;
+
+    public SpecialItemData() {
+        this.clazz = "special";
+    }
+
 }

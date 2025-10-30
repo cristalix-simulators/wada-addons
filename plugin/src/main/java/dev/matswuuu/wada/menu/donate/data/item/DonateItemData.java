@@ -2,6 +2,7 @@ package dev.matswuuu.wada.menu.donate.data.item;
 
 import com.google.gson.annotations.Expose;
 import dev.matswuuu.wada.menu.donate.data.ContentItem;
+import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.TagData;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
@@ -20,12 +21,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
-@NoArgsConstructor
-public class DonateItemData {
+public class DonateItemData extends DonateObject {
 
     @NotNull
     List<TagData> tags = new ArrayList<>();
@@ -41,11 +42,6 @@ public class DonateItemData {
     @Nullable
     ItemStack itemStack;
 
-    /**
-     * ID предмета
-     */
-    @NotNull
-    String key;
     @NotNull
     String name;
     @NotNull
@@ -69,6 +65,10 @@ public class DonateItemData {
     @Expose
     @NotNull
     List<ContentItem> content = new ArrayList<>();
+
+    public DonateItemData() {
+        this.clazz = "item";
+    }
 
     public DonateItemData setTags(List<TagData> tags) {
         this.tags = tags;

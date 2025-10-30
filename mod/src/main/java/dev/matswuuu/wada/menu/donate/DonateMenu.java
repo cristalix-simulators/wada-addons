@@ -2,6 +2,7 @@ package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.*;
@@ -30,6 +31,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.Collection;
 import java.util.IllformedLocaleException;
 import java.util.stream.Stream;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;

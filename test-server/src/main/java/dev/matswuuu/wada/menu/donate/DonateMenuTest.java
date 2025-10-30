@@ -50,7 +50,8 @@ public class DonateMenuTest {
                 .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
                 .setTags(Arrays.asList(discountTagData, limitTagData, temporalTagData))
                 .setClickAction(BannerData.ClickAction.OPEN_CATEGORY)
-                .setClickValue(1);
+                .setClickValue(1)
+                .setKey("first-banner");
         var secondBanner = new BannerData()
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_30-world-preview.png")
                 .setType("¨ffca42Вторая новая коллекция")
@@ -58,7 +59,8 @@ public class DonateMenuTest {
                 .setDescription("Почувствуйте себя дважды настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
                 .setTags(Arrays.asList(limitTagData, temporalTagData))
                 .setClickAction(BannerData.ClickAction.OPEN_ITEM)
-                .setClickValue("king-subscription");
+                .setClickValue("king-subscription")
+                .setKey("second-banner");
 
         // Маленькие баннеры
         var kingSpecialItem = new SpecialItemData();
@@ -66,23 +68,23 @@ public class DonateMenuTest {
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
                 .setStaticPrice(Currency.DONATE.getKey(), 999)
                 .setStaticPrice("gold", 1_399)
-                .setKey("king-subscription")
                 .setName("Подписка “Король”")
                 .setDescription("Почувствуйте себя настоящим героем и защитником этого прекрасного праздника с великолепным набором!")
                 .setTags(temporalTagData, limitTagData)
                 .setAmount(1)
-                .setGift(Currency.DONATE.getKey());
+                .setGift(Currency.DONATE.getKey())
+                .setKey("king-subscription-2");
         var queenSpecialItem = new SpecialItemData();
         queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
                 .setStaticPrice(Currency.DONATE.getKey(), 111)
                 .setStaticPrice("gold", 222)
-                .setKey("queen-subscription")
                 .setName("Подписка “Королева”")
                 .setDescription("Почувствуйте себя настоящей героиней и защитницей этого прекрасного праздника с великолепным набором!")
                 .setTags(discountTagData, limitTagData)
                 .setAmount(1)
-                .setGift(Currency.DONATE.getKey());
+                .setGift(Currency.DONATE.getKey())
+                .setKey("queen-subscription-2");
 
         var itemStack = ItemBuilder.of(Material.SPONGE)
                 .amount(44)
@@ -101,21 +103,21 @@ public class DonateMenuTest {
                 .setContent(Collections.nCopies(12, itemContent))
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
-                .setKey("king-subscription")
                 .setName("Тестовый предмет №2”")
                 .setDescription("Это второй крутой тестовый предмет")
                 .setRarityColor(Palette.ORANGE)
                 .setAmount(new InputItemAmount(5, 10))
-                .setGift("donate");
+                .setGift("donate")
+                .setKey("king-subscription");
         var queenItem = new DonateItemData()
                 .setContent(itemContent2)
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
-                .setKey("queen-subscription")
                 .setName("Подписка “Королева”")
                 .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
                 .setTags(temporalTagData)
-                .setAmount(new InputItemAmount(5, 10));
+                .setAmount(new InputItemAmount(5, 10))
+                .setKey("queen-subscription");
 
         var categories = new ArrayList<DonateCategoryData>();
 
@@ -127,14 +129,14 @@ public class DonateMenuTest {
                         .setStaticPrice("gold", 20 * j)
                         .setItemStack(itemStack)
 //                        .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
-                        .setKey("item-" + j)
                         .setName("Подписка “Король”")
                         .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
                         .setTags(j % 2 == 0 ? temporalTagData : limitTagData)
                         .setDiscount(j / 100D)
                         .setStaticPrice("donate", 20)
-                        .setAmount(new InputItemAmount(5, 10));
-                items.add(item);
+                        .setAmount(new InputItemAmount(5, 10))
+                        .setKey("item-" + j + "-" + i);
+                items.add((DonateItemData) item);
             }
 
             var category = new DonateCategoryData()
@@ -154,7 +156,7 @@ public class DonateMenuTest {
 
         var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
-                .setBanners(firstBanner, secondBanner)
+                .setBanners((BannerData) firstBanner, (BannerData) secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
                 .setPromoCode(true)
@@ -185,6 +187,13 @@ public class DonateMenuTest {
                     return null;
                 })
         );
+        donateMenu.setDonateCustomizer((player, donateObject) -> {
+            if (donateObject instanceof DonateItemData data) {
+                var testTag = new TagData("--", "Тестовое");
+                data.setTags(testTag);
+            }
+            return true;
+        });
     }
 
 }

@@ -16,6 +16,6 @@ public class DonateCategoryData {
     String name;
     @NonNull
     @Builder.Default
-    List<? extends DonateItemData> items = new ArrayList<>();
+    List<DonateItemData> items = new ArrayList<>();
 
 }

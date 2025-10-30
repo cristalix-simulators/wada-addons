@@ -33,10 +33,10 @@ public class BattlePassMenuTest {
             var item2 = new ItemStack(Material.CLAY_BALL, i);
             if (i == 50) {
                 item = ItemBuilder.of(item)
-                        .nbt("p13nModelId", "6dc67d4e-6498-4d6c-ac21-c7b734ad56ee")
+                        .nbt("p13nModelId", "7be77ded-a262-41ac-a804-dcac5d434516")
                         .build();
                 item2 = ItemBuilder.of(item)
-                        .nbt("p13nModelId", "6c53c2c4-a450-4d12-b8f0-65a314f6d0d6")
+                        .nbt("p13nModelId", "e54c2361-cadf-4cb4-9a51-a0cec1b63dab")
                         .build();
             }
 

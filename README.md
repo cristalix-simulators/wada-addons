@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.39
+- Добавлен DonateObjectCustomizer
+
 ### 0.0.38
 - Фикс null subtitle в Tutorial
 
@@ -75,7 +78,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.38") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.39") // Актуальную версию смотрите в репозитории
 }
 
 ```
@@ -272,6 +275,20 @@ var donateSettings = ...
 donateSettings.setPromoCode(true); // Если указать true, то появится кнопка для вводом промокода
 
 // Когда игрок ввел промокод, на сервере вызовется событие PlayerEnterPromoCodeEvent
+```
+
+### DonateObjectCustomizer
+```java
+donateMenu.setDonateCustomizer((player, donateObject) -> {
+    // Тут проверяем нужный ли это нам предмет и изменяем его
+    // Таким образом, например, можно получить скидку из сервиса
+    // и установить ее. Либо поменять тег для конкретного игрока
+    if (donateObject instanceof DonateItemData data) {
+        var testTag = new TagData("--", "Тестовое");
+        data.setTags(testTag);
+    }
+    return true;
+});
 ```
 
 

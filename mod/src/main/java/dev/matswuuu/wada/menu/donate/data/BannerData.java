@@ -7,12 +7,13 @@ import lombok.experimental.FieldDefaults;
 import java.util.ArrayList;
 import java.util.List;
 
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
-public class BannerData {
+public class BannerData extends DonateObject {
 
     @NonNull
     List<TagData> tags = new ArrayList<>();

@@ -15,6 +15,8 @@ public interface IDonateMenuModule {
 
     void setDonateSettings(@Nullable DonateSettings donateSettings);
 
+    void setDonateCustomizer(@Nullable DonateObjectCustomizer objectCustomizer);
+
     @Nullable
     DonateSettings getDonateSettings();
 

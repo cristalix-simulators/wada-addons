@@ -1,16 +1,17 @@
 package dev.matswuuu.wada.menu.donate;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
-import dev.matswuuu.wada.menu.donate.data.BalanceData;
-import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
-import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
@@ -29,6 +30,10 @@ import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.sound.SoundPlayer;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -89,6 +94,21 @@ public class DonateMenuManager extends AbstractModule {
                     return new InputItemAmount(min, max);
                 }
             });
+            gsonBuilder.registerTypeAdapter(DonateObject.class, (JsonDeserializer<DonateObject>) (jsonElement, type, context) -> {
+                val jsonObject = jsonElement.getAsJsonObject();
+                val classType = jsonObject.get("clazz").getAsString();
+
+                switch (classType) {
+                    case "item":
+                        return context.deserialize(jsonObject, DonateItemData.class);
+                    case "special":
+                        return context.deserialize(jsonObject, SpecialItemData.class);
+                    case "banner":
+                        return context.deserialize(jsonObject, BannerData.class);
+                    default:
+                        throw new IllegalArgumentException("Unknown class type: " + classType);
+                }
+            });
         });
 
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
@@ -102,6 +122,22 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU) {
+                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val array = GsonUtil.fromJson(json, JsonArray.class);
+                val items = array.asList().stream()
+                        .map(jsonElement -> GsonUtil.fromJson(jsonElement, DonateObject.class))
+                        .collect(Collectors.toMap(DonateObject::getKey, v -> v));
+
+                for (val category : donateSettings.getCategories()) {
+                    category.getItems().replaceAll(existing ->
+                            (DonateItemData) items.getOrDefault(existing.getKey(), existing));
+                }
+                donateSettings.getSpecial().replaceAll(existing ->
+                        (SpecialItemData) items.getOrDefault(existing.getKey(), existing));
+                donateSettings.getBanners().replaceAll(existing ->
+                        (BannerData) items.getOrDefault(existing.getKey(), existing));
+
+                setDonateSettings(donateSettings);
                 donateMenu.open();
             }
         });

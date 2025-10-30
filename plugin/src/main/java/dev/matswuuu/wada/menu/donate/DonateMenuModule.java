@@ -6,8 +6,8 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.donate.PlayerDonateEvent;
 import dev.matswuuu.wada.event.donate.PlayerEnterPromoCodeEvent;
 import dev.matswuuu.wada.event.donate.PlayerPurchaseGiftEvent;
-import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
@@ -46,6 +46,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     DonateSettings donateSettings;
     Function<UUID, CompletableFuture<BalanceData>> balanceProvider;
+    DonateObjectCustomizer objectCustomizer;
 
     public DonateMenuModule() {
         WadaAddons.registerBukkitEvents(this);
@@ -201,6 +202,11 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
     }
 
     @Override
+    public void setDonateCustomizer(@Nullable DonateObjectCustomizer objectCustomizer) {
+        this.objectCustomizer = objectCustomizer;
+    }
+
+    @Override
     public @Nullable DonateSettings getDonateSettings() {
         return donateSettings;
     }
@@ -237,12 +243,38 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         }
     }
 
+    private Set<DonateObject> applyCustomizer(Player player) {
+        val items = donateSettings.getCategories().stream()
+                .flatMap(category -> category.getItems().stream())
+                .collect(Collectors.<DonateObject>toSet());
+        items.addAll(donateSettings.getSpecial());
+        items.addAll(donateSettings.getBanners());
+
+        val updatedItems = new HashSet<DonateObject>();
+        for (val item : items) {
+            val updated = objectCustomizer.customize(player, item);
+            if (updated) {
+                updatedItems.add(item);
+            }
+        }
+        return updatedItems;
+    }
+
+    @SneakyThrows
     @Override
     public void open(@NotNull Player... players) {
         updateBalance(players);
-        new ModTransfer()
-                .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
-                .send(WadaChannel.PREFIX + WadaChannel.OPEN_DONATE_MENU, players);
+
+        for (val player : players) {
+            val updatedObjects = objectCustomizer == null ?
+                    Collections.EMPTY_SET : applyCustomizer(player);
+            val bytes = GzipUtils.jsonCompress(updatedObjects);
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
+                    .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                    .send(WadaChannel.PREFIX + WadaChannel.OPEN_DONATE_MENU, player);
+        }
     }
 
     @EventHandler

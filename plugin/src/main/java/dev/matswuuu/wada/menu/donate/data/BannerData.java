@@ -7,12 +7,12 @@ import lombok.experimental.FieldDefaults;
 import java.util.ArrayList;
 import java.util.List;
 
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@NoArgsConstructor
 @AllArgsConstructor
-public class BannerData {
+public class BannerData extends DonateObject {
 
     @NonNull
     List<TagData> tags = new ArrayList<>();
@@ -37,6 +37,10 @@ public class BannerData {
      * OPEN_ITEM - String. ключ предмета, который будет открыть.
      */
     Object clickValue;
+
+    public BannerData() {
+        this.clazz = "banner";
+    }
 
     public enum ClickAction {
         OPEN_URL,
