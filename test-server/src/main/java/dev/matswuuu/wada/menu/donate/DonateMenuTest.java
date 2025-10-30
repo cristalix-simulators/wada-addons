@@ -190,7 +190,9 @@ public class DonateMenuTest {
         donateMenu.setDonateCustomizer((player, donateObject) -> {
             if (donateObject instanceof DonateItemData data) {
                 var testTag = new TagData("--", "Тестовое");
-                data.setTags(testTag);
+                var tags = new ArrayList<>(data.getTags());
+                tags.add(testTag);
+                data.setTags(tags);
             }
             return true;
         });

@@ -252,9 +252,10 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
         val updatedItems = new HashSet<DonateObject>();
         for (val item : items) {
-            val updated = objectCustomizer.customize(player, item);
+            val clone = item.copy();
+            val updated = objectCustomizer.customize(player, clone);
             if (updated) {
-                updatedItems.add(item);
+                updatedItems.add(clone);
             }
         }
         return updatedItems;

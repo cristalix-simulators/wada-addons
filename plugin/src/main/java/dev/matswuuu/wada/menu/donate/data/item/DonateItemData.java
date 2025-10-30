@@ -70,6 +70,26 @@ public class DonateItemData extends DonateObject {
         this.clazz = "item";
     }
 
+    @Override
+    public DonateObject copy() {
+        return new DonateItemData(this);
+    }
+
+    public DonateItemData(DonateItemData donateItemData) {
+        super(donateItemData);
+        this.tags = new ArrayList<>(donateItemData.tags);
+        this.image = donateItemData.image;
+        this.itemStack = donateItemData.itemStack;
+        this.name = donateItemData.name;
+        this.description = donateItemData.description;
+        this.discount = donateItemData.discount;
+        this.price = donateItemData.price;
+        this.amount = donateItemData.amount;
+        this.gift = donateItemData.gift;
+        this.rarityColor = donateItemData.rarityColor;
+        this.content = new ArrayList<>(donateItemData.content);
+    }
+
     public DonateItemData setTags(List<TagData> tags) {
         this.tags = tags;
         return this;

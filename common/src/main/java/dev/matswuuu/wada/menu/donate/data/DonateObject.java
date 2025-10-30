@@ -25,4 +25,13 @@ public abstract class DonateObject {
 
     }
 
+    public DonateObject(DonateObject donateObject) {
+        this.clazz = donateObject.clazz;
+        this.key = donateObject.key;
+    }
+
+    public DonateObject copy() {
+        throw new AbstractMethodError();
+    }
+
 }

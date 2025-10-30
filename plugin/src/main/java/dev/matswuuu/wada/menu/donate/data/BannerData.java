@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data;
 
+import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
@@ -40,6 +41,22 @@ public class BannerData extends DonateObject {
 
     public BannerData() {
         this.clazz = "banner";
+    }
+
+    public BannerData(BannerData bannerData) {
+        super(bannerData);
+        this.tags = new ArrayList<>(bannerData.tags);
+        this.image = bannerData.image;
+        this.type = bannerData.type;
+        this.title = bannerData.title;
+        this.description = bannerData.description;
+        this.clickAction = bannerData.clickAction;
+        this.clickValue = bannerData.clickValue;
+    }
+
+    @Override
+    public DonateObject copy() {
+        return new BannerData(this);
     }
 
     public enum ClickAction {

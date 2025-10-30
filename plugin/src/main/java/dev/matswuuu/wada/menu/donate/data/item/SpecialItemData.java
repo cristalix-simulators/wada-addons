@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data.item;
 
+import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import lombok.*;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
@@ -19,6 +20,16 @@ public class SpecialItemData extends DonateItemData {
 
     public SpecialItemData() {
         this.clazz = "special";
+    }
+
+    public SpecialItemData(SpecialItemData donateItemData) {
+        super(donateItemData);
+        this.bannerImage = donateItemData.bannerImage;
+    }
+
+    @Override
+    public DonateObject copy() {
+        return new SpecialItemData(this);
     }
 
 }

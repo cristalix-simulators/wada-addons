@@ -4,6 +4,12 @@
 
 ## Changelog
 
+### 0.0.41
+- Фикс DonateObjectCustomizer 
+
+### 0.0.40
+- Фикс DonateObjectCustomizer
+
 ### 0.0.39
 - Добавлен DonateObjectCustomizer
 
@@ -78,7 +84,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.39") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.41") // Актуальную версию смотрите в репозитории
 }
 
 ```
