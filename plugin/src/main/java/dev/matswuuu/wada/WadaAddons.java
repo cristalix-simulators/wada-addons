@@ -1,5 +1,6 @@
 package dev.matswuuu.wada;
 
+import com.google.common.collect.Sets;
 import dev.matswuuu.wada.menu.AddonsMenuManager;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import gg.cristalix.wada.Wada;
@@ -10,7 +11,9 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.val;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import net.minecraft.server.v1_12_R1.PacketPlayOutCustomPayload;
@@ -24,11 +27,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
+import ru.cristalix.core.CoreApi;
+import ru.cristalix.core.mod.IModDeliveryService;
+import ru.cristalix.core.mod.provider.InputStreamProvider;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -44,9 +47,9 @@ public class WadaAddons implements Listener {
     @Getter(lazy = true)
     IAddonsMenuManager menuManager = new AddonsMenuManager();
 
-    private WadaAddons(Wada wada) {
-        val mod = WadaAddons.class.getResourceAsStream("/mods/wada-mod.jar");
-        wada.getModLoader().load("wada-addons", mod);
+    private WadaAddons(Wada wada, boolean persistentMod) {
+        val path = persistentMod ? "/mods/persistent-wada-mod.jar" : "/mods/default-wada-mod.jar";
+        loadMod(wada, path);
 
         registerBukkitEvents(this);
 
@@ -64,9 +67,10 @@ public class WadaAddons implements Listener {
         });
     }
 
+    @Deprecated
     private WadaAddons(ru.cristalix.wada.Wada wada) {
-        val mod = WadaAddons.class.getResourceAsStream("/mods/wada-mod.jar");
-        wada.getModLoader().load("wada-addons", mod);
+        val defaultMod = WadaAddons.class.getResourceAsStream("/mods/default-wada-mod.jar");
+        wada.getModLoader().load("wada-addons", defaultMod);
 
         registerBukkitEvents(this);
 
@@ -88,15 +92,20 @@ public class WadaAddons implements Listener {
         return instance;
     }
 
-    public static WadaAddons initialize(Wada wada) {
+    public static WadaAddons initialize(Wada wada, boolean persistentMod) {
         if (instance != null) {
             throw new IllegalStateException("Wada Addons has already been initialized");
         }
 
-        instance = new WadaAddons(wada);
+        instance = new WadaAddons(wada, persistentMod);
         return instance;
     }
 
+    public static WadaAddons initialize(Wada wada) {
+        return initialize(wada, false);
+    }
+
+    @Deprecated
     public static WadaAddons initialize(ru.cristalix.wada.Wada wada) {
         if (instance != null) {
             throw new IllegalStateException("Wada Addons has already been initialized");
@@ -112,6 +121,19 @@ public class WadaAddons implements Listener {
 
     public static void registerWadaChannel(String channel, BiConsumer<Player, ModTransfer> consumer) {
         ModTransfer.registerChannel(WadaChannel.PREFIX + channel, consumer);
+    }
+
+    @SneakyThrows
+    private void loadMod(Wada wada, String path) {
+        val modDeliveryService = IModDeliveryService.get();
+        if (modDeliveryService == null) {
+            val mod = WadaAddons.class.getResourceAsStream(path);
+            wada.getModLoader().load("wada-addons", mod);
+        } else {
+            val is = WadaAddons.class.getResourceAsStream(path);
+            val provider = new InputStreamProvider(is);
+            modDeliveryService.registerProvider(provider);
+        }
     }
 
     private boolean isChannelCanWait(String channel) {

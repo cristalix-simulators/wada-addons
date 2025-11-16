@@ -27,6 +27,8 @@ import ru.cristalix.core.command.ICommandService;
 import ru.cristalix.core.map.BukkitWorldLoader;
 import ru.cristalix.core.map.IMapService;
 import ru.cristalix.core.map.MapService;
+import ru.cristalix.core.mod.IModDeliveryService;
+import ru.cristalix.core.mod.ImplModDeliveryService;
 import ru.cristalix.core.realm.IRealmService;
 import ru.cristalix.core.realm.RealmStatus;
 import ru.cristalix.core.spectate.SpectateService;
@@ -89,10 +91,12 @@ public class WadaAddonsPlugin extends JavaPlugin {
     }
 
     private void initTest() {
+        CoreApi.get().registerService(IModDeliveryService.class, new ImplModDeliveryService(this));
+
         var wada = Wada.initialize(this);
         wada.getModLoader().loadModsFromFolder(true);
 
-        WadaAddons.initialize(wada);
+        WadaAddons.initialize(wada, true);
 
         new BattlePassMenuTest().init();
         new DonateMenuTest().init();

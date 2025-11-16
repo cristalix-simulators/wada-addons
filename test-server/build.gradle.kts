@@ -40,8 +40,8 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":plugin"))
 
-    compileOnly("ru.cristalix.core:bukkit-api:1.8.9")
-    compileOnly("gg.cristalix:diamondpaper:1.2.23")
+    compileOnly("ru.cristalix.core:bukkit-api:1.11.8")
+    compileOnly("gg.cristalix:diamondpaper:1.2.50")
     implementation("gg.cristalix:wada:4.0.8")
 }
 

@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 0.0.42
+- Теперь IModDeliveryService используется, если зарегистрирован в CoreAPI
+- Добавлен метод Wada.initialize(wada, persistent) для использования persistent мода
+
 ### 0.0.41
 - Фикс DonateObjectCustomizer 
 
