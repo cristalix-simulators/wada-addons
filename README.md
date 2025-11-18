@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.43
+- Исправлен NPE в TutorialArchiveMenu
+
 ### 0.0.42
 - Теперь IModDeliveryService используется, если зарегистрирован в CoreAPI
 - Добавлен метод Wada.initialize(wada, persistent) для использования persistent мода
@@ -88,7 +91,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.41") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.43") // Актуальную версию смотрите в репозитории
 }
 
 ```

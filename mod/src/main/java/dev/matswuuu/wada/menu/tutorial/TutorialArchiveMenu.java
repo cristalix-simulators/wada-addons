@@ -261,7 +261,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void openTopic(TutorialTopicData tutorial, int pageIndex) {
         if (selectedTopic != null) {
-            getElementById(selectedTopic.getId(), AbstractButton.class).setActiveInstant(true);
+            val element = getElementById(selectedTopic.getId(), AbstractButton.class);
+            if (element != null) element.setActiveInstant(true);
         }
         this.selectedTopic = tutorial;
         getElementById(tutorial.getId(), AbstractButton.class).setActiveInstant(false);
