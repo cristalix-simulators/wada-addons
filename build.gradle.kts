@@ -12,7 +12,7 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.45"
+    version = "0.0.47"
 
     java {
         withSourcesJar()
@@ -42,31 +42,37 @@ allprojects {
         annotationProcessor(rootProject.libs.lombok)
     }
 
+    publishing {
+        publications {
+            create<MavenPublication>("project") {
+                artifactId = "addons"
+                groupId = project.group.toString()
+                version = project.version.toString()
+                artifact(project.tasks.named("jar"))
+                artifact(tasks.named("sourcesJar"))
+                artifact(tasks.named("javadocJar"))
+            }
+        }
+        repositories {
+            mavenLocal()
+            maven {
+                url = uri("https://repo.c7x.dev/repository/maven-releases")
+                name = "c7x-releases"
+                credentials {
+                    username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
+                    password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
+                }
+            }
+        }
+    }
+
     tasks {
-        compileJava {
-            options.compilerArgs.add("-Xlint:-options")
+        withType<Javadoc> {
+            isFailOnError = false
         }
 
-        publishing {
-            publications {
-                create<MavenPublication>("project") {
-                    artifactId = "addons"
-                    groupId = project.group.toString()
-                    version = project.version.toString()
-                    from(project.components["java"])
-                }
-            }
-            repositories {
-                mavenLocal()
-                maven {
-                    url = uri("https://repo.c7x.dev/repository/maven-releases")
-                    name = "c7x-releases"
-                    credentials {
-                        username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
-                        password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
-                    }
-                }
-            }
+        compileJava {
+            options.compilerArgs.add("-Xlint:-options")
         }
     }
 }
