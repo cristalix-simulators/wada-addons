@@ -6,6 +6,30 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
 }
 
+publishing {
+    publications {
+        create<MavenPublication>("project") {
+            artifactId = "addons"
+            groupId = project.group.toString()
+            version = project.version.toString()
+            artifact(project.tasks.jar)
+            artifact(project.tasks.sourcesJar)
+            artifact(project.tasks.javadocJar)
+        }
+    }
+    repositories {
+        mavenLocal()
+        maven {
+            url = uri("https://repo.c7x.dev/repository/maven-releases")
+            name = "c7x-releases"
+            credentials {
+                username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
+                password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
+            }
+        }
+    }
+}
+
 tasks {
     jar {
         dependsOn(":common:jar")
@@ -28,4 +52,15 @@ tasks {
 
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
+}
+
+fun getEnv(vararg keys: String): String {
+    for (key in keys) {
+        var value = System.getenv(key)
+        if (value != null) return value
+        value = findProperty(key) as String?
+        if (value != null) return value
+    }
+
+    throw IllegalArgumentException("No environment variable '$keys'")
 }

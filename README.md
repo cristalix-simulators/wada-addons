@@ -4,7 +4,7 @@
 
 ## Changelog
 
-### 0.0.45 - 0.0.47
+### 0.0.45 - 0.0.48
 - Исправлена загрузка обычного (не persistent) мода
 
 ### 0.0.44
@@ -97,7 +97,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.47") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.48") // Актуальную версию смотрите в репозитории
 }
 
 ```

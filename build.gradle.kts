@@ -12,7 +12,7 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.47"
+    version = "0.0.48"
 
     java {
         withSourcesJar()
@@ -40,30 +40,6 @@ allprojects {
         compileOnly("org.jetbrains:annotations:26.0.2")
         compileOnly(rootProject.libs.lombok)
         annotationProcessor(rootProject.libs.lombok)
-    }
-
-    publishing {
-        publications {
-            create<MavenPublication>("project") {
-                artifactId = "addons"
-                groupId = project.group.toString()
-                version = project.version.toString()
-                artifact(project.tasks.named("jar"))
-                artifact(tasks.named("sourcesJar"))
-                artifact(tasks.named("javadocJar"))
-            }
-        }
-        repositories {
-            mavenLocal()
-            maven {
-                url = uri("https://repo.c7x.dev/repository/maven-releases")
-                name = "c7x-releases"
-                credentials {
-                    username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
-                    password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
-                }
-            }
-        }
     }
 
     tasks {
