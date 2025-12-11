@@ -9,6 +9,7 @@ dependencies {
 tasks {
     jar {
         dependsOn(":common:jar")
+        dependsOn(":mod:bundle")
         dependsOn(":mod:buildDefault")
         dependsOn(":mod:buildPersistent")
 
@@ -16,11 +17,11 @@ tasks {
             configurations.runtimeClasspath.get()
                 .map { if (it.isDirectory) it else zipTree(it) }
         )
-        from(project(":mod").layout.buildDirectory.file("libs/default-mod-bundle-$version.jar")) {
+        from(project(":mod").tasks.named("buildDefault").get().outputs) {
             rename { "default-wada-mod.jar" }
             into("mods")
         }
-        from(project(":mod").layout.buildDirectory.file("libs/persistent-mod-bundle-$version.jar")) {
+        from(project(":mod").tasks.named("buildPersistent").get().outputs) {
             rename { "persistent-wada-mod.jar" }
             into("mods")
         }

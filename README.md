@@ -4,6 +4,12 @@
 
 ## Changelog
 
+### 0.0.45
+- Исправлена загрузка обычного (не persistent) мода
+
+### 0.0.44
+- Исправлен баг с балансом в донат меню
+
 ### 0.0.43
 - Исправлен NPE в TutorialArchiveMenu
 
@@ -91,7 +97,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.43") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.45") // Актуальную версию смотрите в репозитории
 }
 
 ```

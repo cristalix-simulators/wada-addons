@@ -2,7 +2,6 @@ import dev.matswuuu.sprukkit.extension.SprukkitRemoteExtension.Remote
 import dev.matswuuu.sprukkit.task.UploadJarTask
 import dev.matswuuu.sprukkit.extension.SprukkitExtension
 import gg.cristalix.bundler.BundleExtension
-import gg.cristalix.bundler.BundlerTask
 
 plugins {
     id("gg.cristalix.bundler") version "6.0.7"
@@ -29,6 +28,14 @@ remote {
     )
 }
 
+bundle {
+    modName = "Wada Addons"
+    mainClass = "dev.matswuuu.wada.WadaAddonsMod"
+    author = "matswuuu"
+    asyncModLoad = true
+    modVersion = version.toString()
+}
+
 dependencies {
     implementation(project(":common"))
     implementation("gg.cristalix:enginex:5.5.10")
@@ -37,24 +44,32 @@ dependencies {
 }
 
 tasks {
-    bundle {
-        modName = "Wada Addons"
-        mainClass = "dev.matswuuu.wada.WadaAddonsMod"
-        author = "matswuuu"
-        asyncModLoad = true
-        modVersion = version.toString()
-    }
-
     register("buildDefault") {
         group = "build"
-        ext.set("persistent", false)
-        dependsOn(bundle)
+
+        val jarFile = layout.buildDirectory.file("libs/default-mod-bundle-$version.jar")
+        outputs.file(jarFile)
+
+        doFirst {
+            project.extensions.configure(BundleExtension::class.java) {
+                persistent = false
+            }
+        }
+        finalizedBy("build")
     }
 
     register("buildPersistent") {
         group = "build"
-        ext.set("persistent", true)
-        dependsOn(bundle)
+
+        val jarFile = layout.buildDirectory.file("libs/persistent-mod-bundle-$version.jar")
+        outputs.file(jarFile)
+
+        doFirst {
+            project.extensions.configure(BundleExtension::class.java) {
+                persistent = true
+            }
+        }
+        finalizedBy("build")
     }
 
     build {
@@ -63,11 +78,12 @@ tasks {
 
     jar {
         dependsOn(":common:jar")
-
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-        val persistent = ext.has("persistent") && ext.get("persistent") as Boolean
-        archiveBaseName = "${if (persistent) "persistent" else "default"}-mod"
+        archiveBaseName.set(
+            providers.provider {
+                if (project.extensions.getByType<BundleExtension>().persistent.get()) "persistent-mod" else "default-mod"
+            }
+        )
 
         from(configurations.runtimeClasspath.get().map {
             if (it.isDirectory) it else zipTree(it)
@@ -84,10 +100,6 @@ afterEvaluate {
     tasks {
         withType(UploadJarTask::class.java).configureEach {
             remotePath = ext.get("${remoteName.get()}-outPath") as String
-        }
-
-        named<BundlerTask>("bundle") {
-            project.extensions.getByType<BundleExtension>().persistent = ext.get("persistent") as Boolean
         }
     }
 }

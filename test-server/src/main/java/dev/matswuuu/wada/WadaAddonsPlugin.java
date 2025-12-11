@@ -91,7 +91,7 @@ public class WadaAddonsPlugin extends JavaPlugin {
     }
 
     private void initTest() {
-        CoreApi.get().registerService(IModDeliveryService.class, new ImplModDeliveryService(this));
+//        CoreApi.get().registerService(IModDeliveryService.class, new ImplModDeliveryService(this));
 
         var wada = Wada.initialize(this);
         wada.getModLoader().loadModsFromFolder(true);

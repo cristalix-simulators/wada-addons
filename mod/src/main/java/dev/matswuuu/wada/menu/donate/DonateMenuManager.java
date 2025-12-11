@@ -43,12 +43,11 @@ public class DonateMenuManager extends AbstractModule {
     @Getter
     DonateSettings donateSettings;
     @Getter
-    BalanceData balanceData;
+    BalanceData balanceData = new BalanceData();
 
     private void setDonateSettings(DonateSettings donateSettings) {
         this.donateSettings = donateSettings;
         donateMenu = new DonateMenu(wada.getMenuManager(), this, donateSettings);
-        balanceData = new BalanceData();
     }
 
     @Override
@@ -138,6 +137,7 @@ public class DonateMenuManager extends AbstractModule {
                         (BannerData) items.getOrDefault(existing.getKey(), existing));
 
                 setDonateSettings(donateSettings);
+                Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
                 donateMenu.open();
             }
         });
