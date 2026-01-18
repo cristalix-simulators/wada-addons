@@ -96,7 +96,7 @@ public class WadaAddonsPlugin extends JavaPlugin {
         var wada = Wada.initialize(this);
         wada.getModLoader().loadModsFromFolder(true);
 
-        WadaAddons.initialize(wada, true);
+        WadaAddons.initialize(wada);
 
         new BattlePassMenuTest().init();
         new DonateMenuTest().init();

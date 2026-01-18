@@ -18,5 +18,7 @@ public class BattlePassSettings {
 
     long endDate;
     List<BattlePassLevel> levels;
+    boolean enableLevelSkip = true;
+    boolean enableGift = true;
 
 }

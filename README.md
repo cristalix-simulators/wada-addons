@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.49
+- В BattlePassSettings добавлен setEnableLevelSkip(boolean) и setEnableGift(boolean)
+
 ### 0.0.45 - 0.0.48
 - Исправлена загрузка обычного (не persistent) мода
 
@@ -97,7 +100,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.48") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.49") // Актуальную версию смотрите в репозитории
 }
 
 ```

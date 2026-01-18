@@ -4,6 +4,7 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.util.TimeFormatter;
 import dev.matswuuu.wada.util.WadaUtil;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -43,6 +44,9 @@ public class BattlePassHeader extends HorizontalLayout {
 
     public BattlePassHeader(BattlePassMenu menu) {
         this.battlePassMenu = menu;
+        val battlePassSettings = battlePassMenu.getBattlePassSettings();
+        val enableSkip = battlePassSettings.isEnableLevelSkip();
+        val enableGift = battlePassSettings.isEnableGift();
 
         levelText = new Text()
                 .setOriginAndAlign(Relative.CENTER);
@@ -63,7 +67,7 @@ public class BattlePassHeader extends HorizontalLayout {
         progressBar = new ProgressBar()
                 .setCarveSize(2)
                 .setProgress(0.5)
-                .setSize(new V3(650, 12))
+                .setSize(new V3(enableSkip ? 658 : 658 + 14 + 240 , 12))
                 .setPos(new V3(14, -10))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(experienceText, endDateText);
@@ -73,7 +77,8 @@ public class BattlePassHeader extends HorizontalLayout {
 
         val skipLevelButton = new Button("Пропустить уровень")
                 .setPos(new V3(-14, 0))
-                .setOriginAndAlign(Relative.RIGHT);
+                .setOriginAndAlign(Relative.RIGHT)
+                .setEnabled(enableSkip);
         skipLevelButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getSkipLevelModal().open());
 
         val midMask = new Mask()
@@ -84,10 +89,12 @@ public class BattlePassHeader extends HorizontalLayout {
                 .addChild(levelCarved, midMask);
 
         val buyPremiumButton = new Button("Купить")
-                .setButtonColor(ButtonColor.ORANGE);
+                .setButtonColor(ButtonColor.ORANGE)
+                .setSize(new V3(enableGift ? 102 : 102 + 14 + 126, 38));
         buyPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getBuyModal().open());
         val giftPremiumButton = new Button("Подарить")
-                .setButtonColor(ButtonColor.GREEN);
+                .setButtonColor(ButtonColor.GREEN)
+                .setEnabled(enableGift);
         giftPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getGiftModal().open());
         val buttonLayout = new HorizontalLayout()
                 .setInset(14)
