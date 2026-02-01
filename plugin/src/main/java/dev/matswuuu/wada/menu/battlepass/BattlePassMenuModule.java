@@ -8,7 +8,6 @@ import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
-import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
@@ -194,10 +193,9 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             openSettings.put(player.getUniqueId(), battlePassSettings);
         }
 
-        val bytes = GzipUtils.jsonCompress(battlePassSettings);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU)
-                .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                .writeJson(battlePassSettings)
                 .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_BATTLE_PASS_MENU, players);
     }
 
@@ -221,10 +219,9 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
     @SneakyThrows
     private void updatePlayerData(@NotNull Player player, BattlePassData battlePassData) {
-        val bytes = GzipUtils.jsonCompress(battlePassData);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.DATA_BATTLE_PASS_MENU)
-                .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                .writeJson(battlePassData)
                 .send(WadaChannel.PREFIX + WadaChannel.DATA_BATTLE_PASS_MENU, player);
     }
 

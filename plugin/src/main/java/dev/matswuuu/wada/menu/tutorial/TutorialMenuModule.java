@@ -8,7 +8,6 @@ import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
-import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
@@ -87,10 +86,9 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
             playerTutorialMap.put(playerId, true);
         }
 
-        val bytes = GzipUtils.jsonCompress(tutorialSettings);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_TUTORIAL_MENU)
-                .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                .writeJson(tutorialSettings)
                 .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_TUTORIAL_MENU, players);
     }
 
@@ -111,11 +109,9 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
         for (val player : players) {
             val playerData = playerDataProvider.getPlayerData(player);
-            val bytes = GzipUtils.jsonCompress(playerData);
-
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU)
-                    .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                    .writeJson(playerData)
                     .send(WadaChannel.PREFIX + WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, player);
         }
     }

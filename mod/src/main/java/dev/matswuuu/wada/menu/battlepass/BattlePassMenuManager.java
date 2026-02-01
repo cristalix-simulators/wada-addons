@@ -6,13 +6,10 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.util.GsonUtil;
-import dev.matswuuu.wada.util.GzipUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-
-import java.nio.charset.StandardCharsets;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BattlePassMenuManager extends AbstractModule {
@@ -34,7 +31,7 @@ public class BattlePassMenuManager extends AbstractModule {
         registerChannel(WadaChannel.SETTINGS_BATTLE_PASS_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 val settings = GsonUtil.fromJson(json, BattlePassSettings.class);
                 setBattlePassSettings(settings);
             }
@@ -42,7 +39,7 @@ public class BattlePassMenuManager extends AbstractModule {
         registerChannel(WadaChannel.DATA_BATTLE_PASS_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.DATA_BATTLE_PASS_MENU) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 this.battlePassData = GsonUtil.fromJson(json, BattlePassData.class);
 
                 for (val modal : battlePassMenu.getModalList()) {

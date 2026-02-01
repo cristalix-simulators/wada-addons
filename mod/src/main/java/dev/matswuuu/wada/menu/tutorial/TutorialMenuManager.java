@@ -5,18 +5,14 @@ import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GsonUtil;
-import dev.matswuuu.wada.util.GzipUtils;
 import dev.xdark.clientapi.event.network.PluginMessage;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.element.screen.AbstractGuiScreen;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import io.netty.buffer.ByteBuf;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import lombok.var;
 
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -39,7 +35,7 @@ public class TutorialMenuManager extends AbstractModule {
         registerChannel(WadaChannel.SETTINGS_TUTORIAL_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_TUTORIAL_MENU) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 val settings = GsonUtil.fromJson(json, TutorialSettings.class);
                 setTutorialSettings(settings);
             }
@@ -49,7 +45,7 @@ public class TutorialMenuManager extends AbstractModule {
             if (protocolVersion == 1) {
                 archiveTutorialMenu.open(new TutorialPlayerData());
             } else if (protocolVersion == 2) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 val playerData = GsonUtil.fromJson(json, TutorialPlayerData.class);
                 archiveTutorialMenu.open(playerData);
             }

@@ -12,7 +12,6 @@ import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
-import dev.matswuuu.wada.util.GzipUtils;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
@@ -224,10 +223,9 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
             openSettings.put(player.getUniqueId(), donateSettings);
         }
 
-        val bytes = GzipUtils.jsonCompress(donateSettings);
         new ModTransfer()
                 .writeByte(AddonsProtocolVersion.SETTINGS_DONATE_MENU)
-                .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                .writeJson(donateSettings)
                 .send(WadaChannel.PREFIX + WadaChannel.SETTINGS_DONATE_MENU, players);
     }
 
@@ -269,11 +267,10 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         for (val player : players) {
             val updatedObjects = objectCustomizer == null ?
                     Collections.EMPTY_SET : applyCustomizer(player);
-            val bytes = GzipUtils.jsonCompress(updatedObjects);
 
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
-                    .writeBuffer(Unpooled.wrappedBuffer(bytes))
+                    .writeJson(updatedObjects)
                     .send(WadaChannel.PREFIX + WadaChannel.OPEN_DONATE_MENU, player);
         }
     }

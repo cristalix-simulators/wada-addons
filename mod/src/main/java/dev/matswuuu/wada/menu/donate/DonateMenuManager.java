@@ -17,8 +17,6 @@ import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
 import dev.matswuuu.wada.util.GsonUtil;
-import dev.matswuuu.wada.util.GzipUtils;
-import gg.cristalix.enginex.element.input.AbstractTextInput;
 import gg.cristalix.enginex.sound.Sound;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -26,14 +24,9 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.button.AbstractButton;
-import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.sound.SoundPlayer;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.ListIterator;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -113,7 +106,7 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 val settings = GsonUtil.fromJson(json, DonateSettings.class);
                 setDonateSettings(settings);
             }
@@ -121,7 +114,7 @@ public class DonateMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU) {
-                val json = GzipUtils.readCompressedString(data.getBuffer());
+                val json = data.readString();
                 val array = GsonUtil.fromJson(json, JsonArray.class);
                 val items = array.asList().stream()
                         .map(jsonElement -> GsonUtil.fromJson(jsonElement, DonateObject.class))
