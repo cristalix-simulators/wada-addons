@@ -115,8 +115,8 @@ public class AmountInput extends Input {
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {
-                    e.setColor(originalColor.interpolateProgressColor(failColor, progress));
-                    e.setOutlineColor(originalOutlineColor.interpolateProgressColor(failOutlineColor, progress));
+                    e.setColor(originalColor.lerpHSB(failColor, progress));
+                    e.setOutlineColor(originalOutlineColor.lerpHSB(failOutlineColor, progress));
                 }
         );
     }
@@ -129,8 +129,8 @@ public class AmountInput extends Input {
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {
-                    e.setColor(failColor.interpolateProgressColor(originalColor, progress));
-                    e.setOutlineColor(failOutlineColor.interpolateProgressColor(originalOutlineColor, progress));
+                    e.setColor(failColor.lerpHSB(originalColor, progress));
+                    e.setOutlineColor(failOutlineColor.lerpHSB(originalOutlineColor, progress));
                 }
         );
     }

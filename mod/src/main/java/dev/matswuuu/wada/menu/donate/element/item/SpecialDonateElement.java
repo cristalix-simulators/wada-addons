@@ -82,8 +82,8 @@ public class SpecialDonateElement extends AbstractDonateElement {
 
                         val targetColor = isHover ? WadaUtil.BACKGROUND_COLOR_HOVERED : WadaUtil.BACKGROUND_COLOR;
                         val targetOutlineColor = isHover ? WadaUtil.BACKGROUND_COLOR_OUTLINE_HOVERED : WadaUtil.BACKGROUND_COLOR_OUTLINE;
-                        element.setColor(element.getColor().progressTo(targetColor, progress))
-                                .setOutlineColor(element.getOutlineColor().progressTo(targetOutlineColor, progress))
+                        element.setColor(element.getColor().lerpRGB(targetColor, progress))
+                                .setOutlineColor(element.getOutlineColor().lerpRGB(targetOutlineColor, progress))
                                 .setOutlineGradientHeight(0.25 + 0.35 * progress);
                     }
             );

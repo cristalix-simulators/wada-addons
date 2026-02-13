@@ -331,7 +331,6 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         }
 
         var subtitle = page.getSubtitle();
-        if (subtitle == null) subtitle = selectedTopic.getSubtitle();
 
         subtitleText.setValue(subtitle)
                 .setEnabled(subtitle != null && !subtitle.isEmpty());

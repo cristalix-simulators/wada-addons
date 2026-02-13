@@ -34,7 +34,6 @@ public class TutorialMenuTest {
                 var topic = new TutorialTopicData()
                         .setId("default-topic")
                         .setTitle("Стартуем")
-                        .setSubtitle("Сабтайтл ")
                         .setPages(pages);
 
                 tutorials.add(topic);
@@ -85,7 +84,6 @@ public class TutorialMenuTest {
                 var topic = new TutorialTopicData()
                         .setId("delivery")
                         .setTitle("i18n.sims.wiki.delivery.title")
-                        .setSubtitle("")
                         .setPages(pages);
 
                 tutorials.add(topic);
@@ -104,7 +102,6 @@ public class TutorialMenuTest {
                 var topic = new TutorialTopicData()
                         .setId("newspaper")
                         .setTitle("i18n.sims.wiki.newspaper.title")
-                        .setSubtitle("")
                         .setPages(pages);
 
                 tutorials.add(topic);
@@ -123,7 +120,6 @@ public class TutorialMenuTest {
                 var topic = new TutorialTopicData()
                         .setId("loader")
                         .setTitle("i18n.sims.wiki.loader.title")
-                        .setSubtitle("")
                         .setPages(pages);
 
                 tutorials.add(topic);

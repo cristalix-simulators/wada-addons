@@ -38,8 +38,7 @@ bundle {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.5.10")
-    implementation("gg.cristalix:particle-system:2.0.4")
+    implementation("gg.cristalix:enginex:5.13.0-TEST-47")
     implementation("dev.matswuuu.wada:tutorial:0.0.1")
 }
 

@@ -1,8 +1,8 @@
 package dev.matswuuu.wada.menu.donate;
 
+import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.*;
@@ -13,6 +13,7 @@ import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
+import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.C7xColor;
 import gg.cristalix.enginex.element.button.AbstractButton;
@@ -21,6 +22,7 @@ import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
+import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -31,7 +33,6 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
-import java.util.Collection;
 import java.util.IllformedLocaleException;
 import java.util.stream.Stream;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
@@ -51,6 +52,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     DonateMenuManager donateMenuManager;
     BuyItemModal buyItemModal = new BuyItemModal(this);
+    PaymentModal paymentModal = new PaymentModal(this);
     PromoCodeModal promoCodeModal = new PromoCodeModal(this);
     GiftItemModal giftItemModal = new GiftItemModal(this);
     DonateSettings donateSettings;
@@ -82,6 +84,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         setupItems();
 
         addModal(buyItemModal);
+        addModal(paymentModal);
         addModal(promoCodeModal);
         addModal(giftItemModal);
         setModalAlpha(0.62);
@@ -231,11 +234,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
     }
 
-    @Override
-    public void drawBackground(double alpha) {
-
-    }
-
     public void openCategory(int index) {
         selectCategory(index);
 
@@ -270,6 +268,15 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .findFirst()
                 .orElseThrow(() -> new IllformedLocaleException("No item found for key " + itemKey));
         openItem(itemData);
+    }
+
+    public void buyItem(DonateItemData itemData, int amount, String currency) {
+        val sendData = new ModTransfer()
+                .writeString(itemData.getKey())
+                .writeInt(amount)
+                .writeString(currency);
+        val channelManager = getMenuManager().getWada().getChannelManager();
+        channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
     }
 
 }

@@ -36,7 +36,6 @@ public class TutorialMenu extends AbstractMenu<VerticalLayout> {
         }
 
         var subtitle = page.getSubtitle();
-        if (subtitle == null) subtitle = tutorialData.getSubtitle();
 
         return TutorialPage.builder()
                 .image(texture)

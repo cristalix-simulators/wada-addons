@@ -166,7 +166,7 @@ public class DonateMenuTest {
         donateMenu.setBalanceProvider(playerId ->
                 IInvoiceService.get().getBalanceData(playerId).thenApply(balance -> {
                         val balanceMap = new HashMap<String, Integer>();
-                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals() + 12334);
+                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals() + 1);
                         balanceMap.put(Currency.COINS.getKey(), balance.getCoins());
                         balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000));
 

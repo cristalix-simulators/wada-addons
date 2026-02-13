@@ -24,12 +24,6 @@ public class TutorialTopicData {
     String id;
     @NotNull
     String title;
-    /**
-     * @deprecated Use {@link Page#setSubtitle(String)}
-     */
-    @Deprecated
-    @Nullable
-    String subtitle;
     List<Page> pages = new ArrayList<>();
 
     @Accessors(chain = true)

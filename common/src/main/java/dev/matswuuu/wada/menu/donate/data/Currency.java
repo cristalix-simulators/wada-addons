@@ -33,4 +33,5 @@ public class Currency {
     String tooltip;
     boolean hidden;
     boolean canTopUp;
+
 }

@@ -8,7 +8,6 @@ import dev.xdark.clientapi.event.Listener;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import gg.cristalix.particle.system.ParticleSystem;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.val;
@@ -57,7 +56,6 @@ public class WadaAddonsMod extends JavaMod {
     private void registerChannels() {
         this.channelManager.register("load", data -> {
             ProtocolVersion.loadProtocols(data);
-            ParticleSystem.initialize(this);
             this.channelManager.send("loaded", new ModTransfer());
         });
         this.channelManager.register("reset", data -> {

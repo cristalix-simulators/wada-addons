@@ -23,6 +23,7 @@ public class WadaChannel {
     public final String RESULT_GIFT_DONATE_MENU = register("menu:donate:g:res");
     public final String ENTER_PROMO_CODE = register("menu:donate:p:ent");
     public final String RESULT_PROMO_CODE = register("menu:donate:p:res");
+    public final String TOP_UP = register("menu:donate:top:up");
 
     public final String SETTINGS_BATTLE_PASS_MENU = register("menu:bp:settings");
     public final String OPEN_BATTLE_PASS_MENU = register("menu:bp:open");

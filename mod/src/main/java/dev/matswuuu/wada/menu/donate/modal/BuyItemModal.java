@@ -275,7 +275,7 @@ public class BuyItemModal extends GuiModal {
         } else if (currency.isCanTopUp()) {
             giftButton.setActiveInstant(false);
             buyButton.setButtonColor(ButtonColor.PURPLE)
-                    .setText("\uE0E9 Пополнить")
+                    .setText("Пополнить")
                     .setActiveInstant(true);
         } else {
             giftButton.setActiveInstant(false);
@@ -336,18 +336,21 @@ public class BuyItemModal extends GuiModal {
         val buyButton = new Button()
                 .setId("buy-topUp-button");
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val color = buyButton.getButtonColor();
-            if (color.equals(ButtonColor.BLUE)) {
-                val sendData = new ModTransfer()
-                        .writeString(itemData.getKey())
-                        .writeInt(selectedAmount)
-                        .writeString(selectedCurrency);
-                val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
-                channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
+            val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+            val currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
+            val price = getPrice();
 
-                buyButton.setActive(false);
-            } else if (color.equals(ButtonColor.PURPLE)) {
-                Enginex.getClientApi().cristalixApi().openPayment(getPrice());
+            if (balanceData.getBalance(selectedCurrency) >= price) {
+                donateMenu.buyItem(itemData, selectedAmount, selectedCurrency);
+                buyButton.setActiveInstant(false);
+            } else if (currency.isCanTopUp()) {
+                val paymentModal = donateMenu.getPaymentModal();
+                paymentModal.setPrice(price);
+                paymentModal.setBalance(balanceData.getBalance(Currency.DONATE.getKey()));
+                paymentModal.setItemData(itemData);
+                paymentModal.setSelectedAmount(selectedAmount);
+                paymentModal.setSelectedCurrency(selectedCurrency);
+                paymentModal.open();
             }
         });
         val giftButton = new Button("\uE3EB Подарить")
@@ -386,18 +389,6 @@ public class BuyItemModal extends GuiModal {
 
         val descriptionY = size.getY() - (rightBlock.getSize().getY() - descriptionScroll.getSize().getY());
         descriptionScroll.setSizeY(descriptionY);
-
-//        val leftSize = leftBlock.getSize();
-//        val rightSize = rightBlock.getSize();
-//
-//        if (leftSize.getY() > rightSize.getY()) {
-//            val descriptionY = leftSize.getY() -
-//                    (rightSize.getY() - descriptionContainer.getSize().getY());
-//            descriptionContainer.setSizeY(descriptionY);
-//        } else {
-//            val imageY = rightSize.getY() - (leftSize.getY() - 128);
-//            imageContainer.setSizeY(imageY);
-//        }
     }
 
     public void preLoad(DonateItemData itemData, BalanceData balanceData) {
