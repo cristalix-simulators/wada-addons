@@ -32,7 +32,7 @@ public class BattlePassMissionElement extends CarvedRectangle {
         val required = mission.getRequired();
 
         val missionText = new Text(mission.getText())
-                .setAutoSkip(350)
+                .setAutoSkip(330)
                 .setPos(new V3(14, 14));
         val givenText = new Text("\uE0EB")
                 .setColor(MinecraftColor.MINECRAFT_7)

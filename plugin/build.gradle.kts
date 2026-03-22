@@ -20,7 +20,13 @@ publishing {
     repositories {
         mavenLocal()
         maven {
-            url = uri("https://repo.c7x.dev/repository/${if ((version as String).contains("snapshot", ignoreCase = true)) "maven-snapshots" else "maven-releases"}")
+            val repo = if ((version as String).contains("snapshot", ignoreCase = true)) {
+                "maven-snapshots"
+            } else {
+                "maven-releases"
+            }
+
+            url = uri("https://repo.c7x.dev/repository/$repo")
             name = "c7x-releases"
             credentials {
                 username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")

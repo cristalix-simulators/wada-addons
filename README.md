@@ -4,6 +4,9 @@
 
 ## Changelog
 
+### 0.0.51
+- Фикс переноса в БП
+
 ### 0.0.49
 - В BattlePassSettings добавлен setEnableLevelSkip(boolean) и setEnableGift(boolean)
 
@@ -100,7 +103,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.matswuuu.wada:addons:0.0.49") // Актуальную версию смотрите в репозитории
+    implementation("dev.matswuuu.wada:addons:0.0.51") // Актуальную версию смотрите в репозитории
 }
 
 ```
