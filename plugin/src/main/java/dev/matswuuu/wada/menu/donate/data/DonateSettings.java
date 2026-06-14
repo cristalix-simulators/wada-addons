@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 public class DonateSettings {
 
     @NotNull
-    String title = "\uE215\uE216 Донат-магазин";
+    String title = "\uE49F\uE4A0 Донат-магазин";
     @NotNull
     List<Currency> currencies = new ArrayList<>();
     @NotNull
