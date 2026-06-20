@@ -15,6 +15,7 @@ import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
+import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
@@ -84,8 +85,12 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         this.giftItemModal = new GiftItemModal(this);
 
         if (donateSettings.getBackgroundImage() != null) {
-            setBackgroundImageResource(ResourceLocation.of(donateSettings.getBackgroundImage()));
+            setUseVanillaBackgroundFormat(false);
+            ImageUtil.getResourceLocation(donateSettings.getBackgroundImage()).thenAccept(this::setBackgroundImageResource);
+        } else {
+            setUseVanillaBackgroundFormat(true);
         }
+
         setupHeader();
         setupBannerImage();
         setupItems();
@@ -95,7 +100,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         addModal(promoCodeModal);
         addModal(giftItemModal);
         setModalAlpha(0.62);
-        setUseVanillaBackgroundFormat(true);
         setHasImageBackground(true);
 
         registerEvent(PostRenderEvent.class, event ->
@@ -174,7 +178,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         val palette = getPalette();
 
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(1_184 - 4, 498)); // 4 - bar size
+                .setSize(new V3(1_184 - 4, 242 * 2 + 18))  // 4 - bar size
+                .setDisableBarOnInactive(true);
         itemsScroll.getHandle()
                 .setColor(palette.getMenuScrollHandleColor());
         itemsScroll.getBar()
@@ -182,7 +187,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setColor(palette.getMenuScrollBarColor());
         itemsScroll.getLayout()
                 .setColumns(5)
-                .setRows(-1)
                 .setSpacing(14);
 
         categoryScroll = new HorizontalScrollView<>(HorizontalLayout.class)
@@ -254,6 +258,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             element.getItemPriceText().updateText(balanceData);
             itemsScroll.addChild(element);
         }
+
+        double spacing = items.size() > 10 ? 14 : 17.5;
+        itemsScroll.getLayout()
+                .setSpacing(spacing);
     }
 
     public void openItem(DonateItemData itemData) {

@@ -8,19 +8,26 @@ import gg.cristalix.enginex.element.Image;
 
 import java.awt.*;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @UtilityClass
 public class ImageUtil {
-    
-    public void setTexture(Image element, String texture) {
+
+    public CompletableFuture<ResourceLocation> getResourceLocation(String texture) {
+        CompletableFuture<ResourceLocation> future = new CompletableFuture<>();
         if (texture.startsWith("http")) {
             Enginex.getMinecraft().execute(() ->
                     Enginex.getTextureManager().loadStaticTextureFromUrl(texture, texture)
-                            .thenAccept(element::setTexture)
+                            .thenAccept(future::complete)
             );
         } else {
-            element.setTexture(texture);
+            future.complete(ResourceLocation.of(texture));
         }
+        return future;
+    }
+
+    public void setTexture(Image element, String texture) {
+        getResourceLocation(texture).thenAccept(element::setTexture);
     }
 
 }

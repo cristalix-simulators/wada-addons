@@ -50,8 +50,10 @@ public class DonateElement extends AbstractDonateElement {
                 .addChild(itemNameText, itemPriceText);
 
         setSize(new V3(222, 242));
-        setOutlineGradientColor(itemData.getRarityColor());
-        setOutlineGradientHeight(0.25);
+        if (itemData.getRarityColor() != null) {
+            setOutlineGradientColor(itemData.getRarityColor());
+            setOutlineGradientHeight(0.25);
+        }
         setColor(palette.getItemBackgroundColor());
         setOutlineColor(palette.getItemOutlineColor());
         setOriginAndAlign(Relative.CENTER);
