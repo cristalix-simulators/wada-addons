@@ -16,10 +16,7 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.render.util.GLUtils;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.C7xColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
 import java.net.MalformedURLException;
@@ -49,6 +46,7 @@ public class BannerElement extends AbstractDonateElement {
         super(donateMenu);
 
         val donateSettings = donateMenu.getDonateSettings();
+        val palette = donateMenu.getPalette();
         val imageSize = donateSettings.getSpecial().isEmpty() ? new V3(1_184, 300) : new V3(820, 370);
 
         textLayout = new VerticalLayout()
@@ -56,11 +54,11 @@ public class BannerElement extends AbstractDonateElement {
                 .setPos(new V3(14, 14));
         textCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, true, true)
-                .setColor(Palette.BLACK_62)
+                .setColor(palette.getBannerTextBackgroundColor())
                 .setSize(new V3(imageSize.getX(), 0))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(textLayout);
-        tagsLayout = new TagLayout(new ArrayList<>(), 270);
+        tagsLayout = new TagLayout(new ArrayList<>(), 270, palette);
         tagsLayout.setPos(new V3(14, 14));
 
         val banners = donateSettings.getBanners();
@@ -72,13 +70,12 @@ public class BannerElement extends AbstractDonateElement {
         image = new Image()
                 .setCarveSize(4)
                 .setOutline(2)
-                .setOutlineColor(Palette.GRAY_28)
+                .setOutlineColor(palette.getBannerOutlineColor())
                 .setSize(imageSize);
 
-        val bannerButtonColor = new ButtonColor(C7xColor.BLACK_62, C7xColor.BLUE_LIGHT, C7xColor.BLUE_MIDDLE, C7xColor.BLUE);
         var index = 0;
         for (val bannerData : banners) {
-            val bannerButton = new Button(bannerButtonColor)
+            val bannerButton = new Button(palette.getBannerButtonColor())
                     .setId(String.format("%s-button", index))
                     .setText(String.valueOf(index + 1))
                     .setSize(new V3(40, 40));

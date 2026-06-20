@@ -1,7 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data;
 
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.color.palette.Palette;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,7 +13,6 @@ import org.jetbrains.annotations.Nullable;
 @Accessors(chain = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@AllArgsConstructor
 @NoArgsConstructor
 public class TagData {
 
@@ -24,10 +22,6 @@ public class TagData {
     String text;
     @Nullable
     String tooltip;
-    @NotNull
-    Color backgroundColor = Palette.RED;
-    @NotNull
-    Color textColor = Palette.WHITE;
 
     public TagData(@NotNull String emoji,
                    @NotNull String text,

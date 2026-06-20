@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.donate.modal;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.util.ImageUtil;
@@ -16,9 +17,7 @@ import lombok.experimental.NonFinal;
 import lombok.val;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
@@ -35,6 +34,7 @@ import gg.cristalix.enginex.element.input.Input;
 public class GiftItemModal extends GuiModal {
 
     DonateMenu donateMenu;
+    DonateMenuPalette palette;
     Text itemInfoText;
     HorizontalLayout itemInfoLayout;
 
@@ -50,6 +50,7 @@ public class GiftItemModal extends GuiModal {
 
     public GiftItemModal(DonateMenu donateMenu) {
         this.donateMenu = donateMenu;
+        this.palette = donateMenu.getPalette();
 
         val titleText = new Text("Оформление подарка");
         val titleContainer = new Container()
@@ -57,7 +58,7 @@ public class GiftItemModal extends GuiModal {
                 .addChild(titleText);
 
         val line = new Rectangle()
-                .setColor(Palette.GREY_DARK)
+                .setColor(palette.getModalDividerColor())
                 .setSize(new V3(350, 2))
                 .setPos(new V3(0, -2));
 
@@ -69,7 +70,7 @@ public class GiftItemModal extends GuiModal {
         val infoLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .addChild(infoText, line.clone(), itemInfoLayout);
 
         val receiverText = new Text("§7Получатель");
@@ -83,15 +84,15 @@ public class GiftItemModal extends GuiModal {
         val receiverLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .addChild(receiverText, line.clone(), receiverInput);
 
         val sendButton = new Button("Отправить")
                 .setId("gift-topUp-button")
-                .setButtonColor(ButtonColor.GREEN)
+                .setButtonColor(palette.getConfirmButtonColor())
                 .setSize(new V3(182, 38));
         val cancelButton = new Button("Отмена")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(palette.getCancelButtonColor())
                 .setSize(new V3(182, 38));
         val buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
@@ -100,7 +101,7 @@ public class GiftItemModal extends GuiModal {
         val root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(titleContainer, infoLayout, receiverLayout, buttonLayout);
         addChild(root);

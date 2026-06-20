@@ -49,15 +49,6 @@ public class PlayerJoinEventListener implements Listener {
         var player = event.getPlayer();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             player.teleport(new Location(world, 0, 102, 0));
-
-
-            World world1 = UtilWorld.createWorld(null, "aaaaaaaaa");
-            try {
-                pasteBlocksFromJson(world1, Bukkit.getWorldContainer().toPath().resolve("a.json"));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            player.teleport(world1.getSpawnLocation());
         }, 1);
 
         if (player.getName().equals("matswuuu")) {
@@ -65,37 +56,6 @@ public class PlayerJoinEventListener implements Listener {
                 context.getPermissions().add("*");
             });
         }
-    }
-
-    public long pasteBlocksFromJson(World world, Path sourcePath) throws IOException {
-        Objects.requireNonNull(world, "world");
-        Objects.requireNonNull(sourcePath, "sourcePath");
-
-        JsonArray array;
-        try (Reader reader = Files.newBufferedReader(sourcePath, StandardCharsets.UTF_8)) {
-            array = new Gson().fromJson(reader, JsonArray.class);
-        }
-
-        var w = ((CraftWorld) world).getHandle();
-
-        long pastedBlocks = 0;
-
-        for (JsonElement element : array) {
-            JsonObject e = element.getAsJsonObject();
-            int x = e.get("x").getAsInt();
-            int y = e.get("y").getAsInt();
-            int z = e.get("z").getAsInt();
-            int typeId = e.get("type").getAsInt();
-            byte data = e.get("data").getAsByte();
-            var blockData = Block.getByCombinedId(
-                    (typeId & 0xFFF) | ((data & 0xF) << 12));
-            w.setTypeAndData(new BlockPosition(x, y, z), blockData, 2);
-            pastedBlocks++;
-        }
-
-        world.save();
-
-        return pastedBlocks;
     }
 
     @EventHandler

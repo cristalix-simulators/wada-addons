@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.element;
 
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import lombok.AccessLevel;
@@ -11,7 +12,6 @@ import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
@@ -28,12 +28,14 @@ public class AmountInput extends Input {
 
     int min;
     int max;
+    DonateMenuPalette palette;
 
     @Getter
     @NonFinal
     int amount;
 
-    public AmountInput(int min, int max) {
+    public AmountInput(DonateMenuPalette palette, int min, int max) {
+        this.palette = palette;
         this.min = min;
         this.max = max;
 
@@ -44,13 +46,13 @@ public class AmountInput extends Input {
         leftButton = new CarvedRectangle()
                 .setCarveCorners(true, false, false, true)
                 .setSize(new V3(38, 38))
-                .setColor(ButtonColor.GRAY.getDefaultColor())
+                .setColor(palette.getAmountButtonDefaultColor())
                 .setOrigin(Relative.RIGHT)
                 .setAlign(Relative.LEFT)
                 .addChild(leftText);
         leftButton.registerEvent(HoverEvent.class, event -> {
             Animation.stop(genericThis, "interactive");
-            val color = event.isHover() ? ButtonColor.GRAY.getHoverColor() : ButtonColor.GRAY.getDefaultColor();
+            val color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
             leftButton.smoothChangeColor(color, 0.13);
         });
         leftButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
@@ -65,14 +67,14 @@ public class AmountInput extends Input {
         rightButton = new CarvedRectangle()
                 .setCarveCorners(false, true, true, false)
                 .setSize(new V3(38, 38))
-                .setColor(ButtonColor.GRAY.getDefaultColor())
+                .setColor(palette.getAmountButtonDefaultColor())
                 .setOrigin(Relative.LEFT)
                 .setAlign(Relative.RIGHT)
                 .addChild(rightText);
         rightButton.registerEvent(HoverEvent.class, event -> {
             if (Animation.hasAnimation(this, "fail")) return;
             Animation.stop(this, "interactive");
-            val color = event.isHover() ? ButtonColor.GRAY.getHoverColor() : ButtonColor.GRAY.getDefaultColor();
+            val color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
             rightButton.smoothChangeColor(color, 0.13);
         });
         rightButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
@@ -108,10 +110,10 @@ public class AmountInput extends Input {
     }
 
     private <T extends AbstractCarvedRectangle<T>> AnimationClip<?> fadeToFail(T element) {
-        val originalColor = ButtonColor.GREY.getDefaultColor();
+        val originalColor = palette.getAmountFailBaseColor();
         val originalOutlineColor = Palette.getOutlineColor(originalColor);
-        val failColor = Palette.RED.alpha(originalColor.getAlpha());
-        val failOutlineColor = Palette.getOutlineColor(Palette.RED).alpha(originalOutlineColor.getAlpha());
+        val failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
+        val failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {
@@ -122,10 +124,10 @@ public class AmountInput extends Input {
     }
 
     private <T extends AbstractCarvedRectangle<T>> AnimationClip<?> fadeBack(T element) {
-        val originalColor = ButtonColor.GREY.getDefaultColor();
+        val originalColor = palette.getAmountFailBaseColor();
         val originalOutlineColor = Palette.getOutlineColor(originalColor);
-        val failColor = Palette.RED.alpha(originalColor.getAlpha());
-        val failOutlineColor = Palette.getOutlineColor(Palette.RED).alpha(originalOutlineColor.getAlpha());
+        val failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
+        val failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {

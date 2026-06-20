@@ -9,10 +9,8 @@ import lombok.experimental.NonFinal;
 import lombok.val;
 import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
@@ -31,12 +29,13 @@ public class PromoCodeModal extends GuiModal {
     boolean entered;
 
     public PromoCodeModal(DonateMenu donateMenu) {
+        val palette = donateMenu.getPalette();
         input = new Input()
                 .setPlaceholder("Промокод")
                 .setSize(new V3(294, 38));
         val applyButton = new Button("Применить")
                 .setId("apply-button")
-                .setButtonColor(ButtonColor.GREEN)
+                .setButtonColor(palette.getConfirmButtonColor())
                 .setSize(new V3(140, 38));
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (entered) return;
@@ -58,7 +57,7 @@ public class PromoCodeModal extends GuiModal {
         });
 
         val cancelButton = new Button("Отмена")
-                .setButtonColor(ButtonColor.RED)
+                .setButtonColor(palette.getCancelButtonColor())
                 .setSize(new V3(140, 38));
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
 
@@ -69,7 +68,7 @@ public class PromoCodeModal extends GuiModal {
         val root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .setOriginAndAlign(Relative.CENTER)
                 .addChild(input, buttonLayout);
         addChild(root);

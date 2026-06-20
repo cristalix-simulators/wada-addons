@@ -29,6 +29,9 @@ public class DonateSettings {
     boolean promoCode;
     @Builder.Default
     Duration bannerChangePeriod = Duration.ofSeconds(-1);
+    @NonNull
+    @Builder.Default
+    DonateMenuPalette palette = new DonateMenuPalette();
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;
@@ -39,5 +42,8 @@ public class DonateSettings {
                 .orElse(null);
     }
 
+    public DonateMenuPalette getPalette() {
+        return palette == null ? new DonateMenuPalette() : palette;
+    }
 
 }

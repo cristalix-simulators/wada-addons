@@ -7,6 +7,7 @@ import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.data.DonateItemMetadataKey;
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
@@ -19,8 +20,6 @@ import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
@@ -54,6 +53,7 @@ import java.util.stream.Collectors;
 public class BuyItemModal extends GuiModal {
 
     final DonateMenu donateMenu;
+    final DonateMenuPalette palette;
     @Getter
     final VerticalLayout root;
     final Text loadingText;
@@ -73,11 +73,12 @@ public class BuyItemModal extends GuiModal {
 
     public BuyItemModal(DonateMenu donateMenu) {
         this.donateMenu = donateMenu;
+        this.palette = donateMenu.getPalette();
         root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setOriginAndAlign(Relative.CENTER)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
+                .setColor(palette.getModalBackgroundColor());
         addChild(root);
 
         loadingText = new Text("Загрузка товара", "")
@@ -168,7 +169,7 @@ public class BuyItemModal extends GuiModal {
 
             val names = amounts.stream().map(WadaUtil::format).collect(Collectors.toList());
             val dropDownList = new DropDownList(names)
-                    .setColor(Palette.GREY_DARK)
+                    .setColor(palette.getDropdownColor())
                     .setSize(new V3(234, 38));
             dropDownList.registerEvent(DropDownListSelectEvent.class, event -> {
                 val index = event.getIndex();
@@ -177,7 +178,7 @@ public class BuyItemModal extends GuiModal {
             return dropDownList;
         } else if (amount instanceof InputItemAmount) {
             val input = (InputItemAmount) amount;
-            val element = new AmountInput(input.getMin(), input.getMax());
+            val element = new AmountInput(palette, input.getMin(), input.getMax());
             element.registerEvent(InputTextUpdateEvent.class, event ->
                     setSelectedAmount(element.getAmount())
             );
@@ -188,7 +189,7 @@ public class BuyItemModal extends GuiModal {
     }
 
     private VerticalLayout getLeftBlock() {
-        val tagLayout = new TagLayout(itemData.getTags(), 234);
+        val tagLayout = new TagLayout(itemData.getTags(), 234, palette);
 
         val display = itemData.getImage() == null ?
                 new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
@@ -218,7 +219,7 @@ public class BuyItemModal extends GuiModal {
         val leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .setOutlineGradientColor(itemData.getRarityColor())
                 .setOutlineGradientHeight(0.4)
                 .setOriginAndAlign(Relative.TOP)
@@ -234,7 +235,7 @@ public class BuyItemModal extends GuiModal {
     private VerticalLayout getDescriptionLayout() {
         val titleText = new Text("§7Описание");
         val line = new Rectangle()
-                .setColor(Palette.GREY_DARK)
+                .setColor(palette.getModalDividerColor())
                 .setSize(new V3(514, 2))
                 .setPos(new V3(0, -2));
         descriptionText = new Text(itemData.getDescription())
@@ -244,14 +245,14 @@ public class BuyItemModal extends GuiModal {
                 .setSize(new V3(510, descriptionText.getSize().getY()))
                 .addChild(descriptionText);
         descriptionScroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(palette.getModalScrollHandleColor());
         descriptionScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(palette.getModalScrollBarColor());
 
         return new VerticalLayout()
                 .setInset(14)
                 .setSpacing(8)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .addChild(titleText, line, descriptionScroll);
     }
 
@@ -269,17 +270,17 @@ public class BuyItemModal extends GuiModal {
 
         if (balanceData.getBalance(selectedCurrency) >= price) {
             giftButton.setActiveInstant(true);
-            buyButton.setButtonColor(ButtonColor.BLUE)
+            buyButton.setButtonColor(palette.getBuyButtonColor())
                     .setText("\uE111 Купить")
                     .setActiveInstant(!purchased);
         } else if (currency.isCanTopUp()) {
             giftButton.setActiveInstant(false);
-            buyButton.setButtonColor(ButtonColor.PURPLE)
+            buyButton.setButtonColor(palette.getTopUpButtonColor())
                     .setText("Пополнить")
                     .setActiveInstant(true);
         } else {
             giftButton.setActiveInstant(false);
-            buyButton.setButtonColor(ButtonColor.RED)
+            buyButton.setButtonColor(palette.getUnavailableButtonColor())
                     .setText("\uE312 Нет средств")
                     .setActiveInstant(false);
         }
@@ -303,7 +304,7 @@ public class BuyItemModal extends GuiModal {
                 .setId("buttons-layout")
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
+                .setColor(palette.getModalBackgroundColor());
 
         val currenciesKey = itemData.getPrice().getCurrencies();
         val donateSettings = donateMenu.getDonateMenuManager().getDonateSettings();
@@ -318,7 +319,7 @@ public class BuyItemModal extends GuiModal {
                     .collect(Collectors.toList());
             val currencyDropDown = new DropDownList(emojis)
                     .setSize(new V3(76, 38))
-                    .setColor(Palette.GREY_DARK)
+                    .setColor(palette.getDropdownColor())
                     .setTooltip(donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip());
 
             currencyDropDown.registerEvent(DropDownListSelectEvent.class, event -> {
@@ -355,7 +356,7 @@ public class BuyItemModal extends GuiModal {
         });
         val giftButton = new Button("\uE3EB Подарить")
                 .setId("gift-button")
-                .setButtonColor(ButtonColor.GREEN);
+                .setButtonColor(palette.getGiftButtonColor());
         giftButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (Animation.hasAnimation(root, "open_close")) return;
             Animation.play(root, "open_close", 0.26, (element, progress) ->
@@ -433,15 +434,15 @@ public class BuyItemModal extends GuiModal {
 
         val descriptionText = new Text("§7Содержание");
         val line = new Rectangle()
-                .setColor(Palette.GREY_DARK)
+                .setColor(palette.getModalDividerColor())
                 .setSize(new V3(514, 2))
                 .setPos(new V3(0, -2));
         val itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setDisableBarOnInactive(true);
         itemsScroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(palette.getModalScrollHandleColor());
         itemsScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(palette.getModalScrollBarColor());
         itemsScroll.getLayout()
                 .setColumns(6)
                 .setRows(-1)
@@ -452,7 +453,7 @@ public class BuyItemModal extends GuiModal {
                     .setInset(12)
                     .setOutlineGradientColor(item.getRarityColor())
                     .setOutlineGradientHeight(0.3)
-                    .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                    .setColor(palette.getContentItemBackgroundColor())
                     .setSize(new V3(72, 72));
             itemsScroll.addChild(layout);
 
@@ -488,7 +489,7 @@ public class BuyItemModal extends GuiModal {
         val contentLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(8)
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86))
+                .setColor(palette.getModalBackgroundColor())
                 .addChild(descriptionText, line, itemsScroll)
                 .setEnabled(!content.isEmpty());
         rightBlock.addChild(1, contentLayout);

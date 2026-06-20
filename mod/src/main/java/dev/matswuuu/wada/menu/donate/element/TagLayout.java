@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.element;
 
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.TagData;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -15,15 +16,17 @@ import java.util.List;
 public class TagLayout extends Flex {
 
     boolean shortTags;
+    DonateMenuPalette palette;
 
-    public TagLayout(List<TagData> tags, int maxSize, boolean shortTags) {
+    public TagLayout(List<TagData> tags, int maxSize, boolean shortTags, DonateMenuPalette palette) {
         super(LayoutPriority.HORIZONTAL, maxSize, 4);
         this.shortTags = shortTags;
+        this.palette = palette;
         setTags(tags);
     }
 
-    public TagLayout(List<TagData> tags, int maxSize) {
-        this(tags, maxSize, false);
+    public TagLayout(List<TagData> tags, int maxSize, DonateMenuPalette palette) {
+        this(tags, maxSize, false, palette);
     }
 
     public void setTags(List<TagData> tags) {
@@ -33,10 +36,10 @@ public class TagLayout extends Flex {
 
             val text = shortTags ? tagEmoji : tagEmoji + " " + tagText;
             val textElement = new Text(text)
-                    .setColor(tagData.getTextColor());
+                    .setColor(palette.getTagTextColor());
             val tagElement = new VerticalLayout()
                     .setCarveSize(2)
-                    .setColor(tagData.getBackgroundColor())
+                    .setColor(palette.getTagBackgroundColor())
                     .setInset(8)
                     .addChild(textElement)
                     .setTooltip(tooltip);

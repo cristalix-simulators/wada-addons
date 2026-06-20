@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.donate;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.*;
@@ -14,8 +15,6 @@ import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.C7xColor;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
@@ -30,7 +29,6 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.IllformedLocaleException;
@@ -51,10 +49,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     public static final String SUCCESS = "https://storage.c7x.dev/matswuuu/wada/sounds/success.ogg";
 
     DonateMenuManager donateMenuManager;
-    BuyItemModal buyItemModal = new BuyItemModal(this);
-    PaymentModal paymentModal = new PaymentModal(this);
-    PromoCodeModal promoCodeModal = new PromoCodeModal(this);
-    GiftItemModal giftItemModal = new GiftItemModal(this);
+    BuyItemModal buyItemModal;
+    PaymentModal paymentModal;
+    PromoCodeModal promoCodeModal;
+    GiftItemModal giftItemModal;
     DonateSettings donateSettings;
 
     BalanceLayout balanceLayout = new BalanceLayout(this);
@@ -78,6 +76,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         super(new VerticalLayout(14), menuManager);
         this.donateMenuManager = donateMenuManager;
         this.donateSettings = donateSettings;
+
+        this.buyItemModal = new BuyItemModal(this);
+        this.paymentModal = new PaymentModal(this);
+        this.promoCodeModal = new PromoCodeModal(this);
+        this.giftItemModal = new GiftItemModal(this);
 
         setupHeader();
         setupBannerImage();
@@ -164,14 +167,15 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     private void setupItems() {
         val categories = donateSettings.getCategories();
+        val palette = getPalette();
 
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(1_184 - 4, 498)); // 4 - bar size
         itemsScroll.getHandle()
-                .setColor(Palette.GREY_62);
+                .setColor(palette.getMenuScrollHandleColor());
         itemsScroll.getBar()
                 .setPos(new V3())
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(palette.getMenuScrollBarColor());
         itemsScroll.getLayout()
                 .setColumns(5)
                 .setRows(-1)
@@ -181,13 +185,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setSize(new V3(822 - 38 * 2 - 4 * 2, 38));
         categoryScroll.getBar().setEnabled(false);
         categoryScroll.getLayout()
-                .setColor(Palette.BLUE_28);
+                .setColor(palette.getCategoryScrollColor());
 
-        val BLUE_0 = Palette.BLUE.alpha(0);
-        val buttonColor = new ButtonColor(BLUE_0, C7xColor.BLUE_62, BLUE_0, Palette.BLUE);
         for (var i = 0; i < categories.size(); i++) {
             val category = categories.get(i);
-            val button = new Button(category.getName(), buttonColor);
+            val button = new Button(category.getName(), palette.getCategoryButtonColor());
             val index = i;
             button.registerEvent(ButtonLeftActionEvent.class, event -> openCategory(index));
             categoryScroll.addChild(button);
@@ -208,7 +210,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setSpacing(4)
                 .addChild(previousButton, categoryScroll, nextButton);
         val categoryScrollMask = new Mask()
-                .setOutlineColor(Palette.getOutlineColor(Palette.BLUE_28))
+                .setOutlineColor(palette.getCategoryScrollOutlineColor())
                 .setSize(new V3(Math.min(822, categoryScroll.getLayout().getSize().getX()), 38))
                 .addChild(categoryLayout);
 
@@ -277,6 +279,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .writeString(currency);
         val channelManager = getMenuManager().getWada().getChannelManager();
         channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
+    }
+
+    public DonateMenuPalette getPalette() {
+        return donateSettings.getPalette();
     }
 
 }

@@ -41,6 +41,8 @@ public class DonateSettings {
     double discount;
     @NotNull
     Duration bannerChangePeriod = Duration.ofSeconds(-1);
+    @NotNull
+    DonateMenuPalette palette = new DonateMenuPalette();
 
     private void applyGlobalDiscount() {
         categories.stream()

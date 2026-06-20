@@ -3,12 +3,12 @@ package dev.matswuuu.wada.menu.donate.modal;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.carved.Payment;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.Setter;
+import lombok.val;
 
 @Setter
 public class PaymentModal extends GuiModal {
@@ -20,10 +20,11 @@ public class PaymentModal extends GuiModal {
     private String selectedCurrency;
 
     public PaymentModal(DonateMenu donateMenu) {
+        val palette = donateMenu.getPalette();
         this.root = new Payment()
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
+                .setColor(palette.getModalBackgroundColor());
         root.getContentBackground()
-                .setColor(Palette.BACKGROUND_COLOR.alpha(0.86));
+                .setColor(palette.getModalBackgroundColor());
         root.getCloseIcon()
                 .registerEvent(MouseLeftClickEvent.class, event -> close());
         root.getCloseButton()

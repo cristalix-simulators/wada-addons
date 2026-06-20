@@ -5,7 +5,6 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
-import dev.matswuuu.wada.util.WadaUtil;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -28,8 +27,9 @@ public class DonateElement extends AbstractDonateElement {
     public DonateElement(DonateMenu donateMenu, DonateItemData itemData) {
         super(donateMenu);
         this.itemData = itemData;
+        val palette = donateMenu.getPalette();
 
-        val tagsLayout = new TagLayout(itemData.getTags(), 250, true)
+        val tagsLayout = new TagLayout(itemData.getTags(), 250, true, palette)
                 .setPos(new V3(14, 14));
 
         val display = itemData.getImage() == null ?
@@ -52,8 +52,8 @@ public class DonateElement extends AbstractDonateElement {
         setSize(new V3(222, 242));
         setOutlineGradientColor(itemData.getRarityColor());
         setOutlineGradientHeight(0.25);
-        setColor(WadaUtil.BACKGROUND_COLOR);
-        setOutlineColor(WadaUtil.BACKGROUND_COLOR_OUTLINE);
+        setColor(palette.getItemBackgroundColor());
+        setOutlineColor(palette.getItemOutlineColor());
         setOriginAndAlign(Relative.CENTER);
         addChild(tagsLayout, display.getElement(), textLayout);
     }
@@ -74,8 +74,9 @@ public class DonateElement extends AbstractDonateElement {
                     (element, progress) -> {
                         if (!hover) progress = 1 - progress;
 
-                        val targetColor = isHover ? WadaUtil.BACKGROUND_COLOR_HOVERED : WadaUtil.BACKGROUND_COLOR;
-                        val targetOutlineColor = isHover ? WadaUtil.BACKGROUND_COLOR_OUTLINE_HOVERED : WadaUtil.BACKGROUND_COLOR_OUTLINE;
+                        val palette = donateMenu.getPalette();
+                        val targetColor = isHover ? palette.getItemHoverBackgroundColor() : palette.getItemBackgroundColor();
+                        val targetOutlineColor = isHover ? palette.getItemHoverOutlineColor() : palette.getItemOutlineColor();
                         setColor(getColor().lerpRGB(targetColor, progress));
                         setOutlineColor(getOutlineColor().lerpRGB(targetOutlineColor, progress));
                         setOutlineGradientHeight(0.25 + 0.35 * progress);
