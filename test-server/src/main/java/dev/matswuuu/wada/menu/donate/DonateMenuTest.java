@@ -153,13 +153,18 @@ public class DonateMenuTest {
 //                        .setItems(kingItem, queenItem)
 //        );
 
+        DonateMenuPalette palette = new DonateMenuPalette();
+        palette.setItemBackgroundColor(Palette.RED);
+        palette.setItemOutlineColor(Palette.RED);
+
         var donateSettings = new DonateSettings()
                 .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
                 .setBanners((BannerData) firstBanner, (BannerData) secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
                 .setPromoCode(true)
-                .setBannerChangePeriod(Duration.ofSeconds(3));
+                .setBannerChangePeriod(Duration.ofSeconds(3))
+                .setPalette(palette);
         var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setDonateSettings(donateSettings);
         donateMenu.setBalanceProvider(playerId ->

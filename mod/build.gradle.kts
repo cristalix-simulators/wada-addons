@@ -1,7 +1,6 @@
 import dev.matswuuu.sprukkit.extension.SprukkitRemoteExtension.Remote
 import dev.matswuuu.sprukkit.task.UploadJarTask
 import dev.matswuuu.sprukkit.extension.SprukkitExtension
-import gg.cristalix.bundler.BundleExtension
 
 plugins {
     id("gg.cristalix.bundler") version "6.0.7"
@@ -38,39 +37,11 @@ bundle {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.13.0-TEST-47")
+    implementation("gg.cristalix:enginex:5.14.0")
     implementation("dev.matswuuu.wada:tutorial:0.0.1")
 }
 
 tasks {
-    register("buildDefault") {
-        group = "build"
-
-        val jarFile = layout.buildDirectory.file("libs/default-mod-bundle-$version.jar")
-        outputs.file(jarFile)
-
-        doFirst {
-            project.extensions.configure(BundleExtension::class.java) {
-                persistent = false
-            }
-        }
-        finalizedBy("build")
-    }
-
-    register("buildPersistent") {
-        group = "build"
-
-        val jarFile = layout.buildDirectory.file("libs/persistent-mod-bundle-$version.jar")
-        outputs.file(jarFile)
-
-        doFirst {
-            project.extensions.configure(BundleExtension::class.java) {
-                persistent = true
-            }
-        }
-        finalizedBy("build")
-    }
-
     build {
         bundle.get()
     }
@@ -78,11 +49,7 @@ tasks {
     jar {
         dependsOn(":common:jar")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        archiveBaseName.set(
-            providers.provider {
-                if (project.extensions.getByType<BundleExtension>().persistent.get()) "persistent-mod" else "default-mod"
-            }
-        )
+        archiveBaseName.set("default-mod")
 
         from(configurations.runtimeClasspath.get().map {
             if (it.isDirectory) it else zipTree(it)

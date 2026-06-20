@@ -8,6 +8,7 @@ public class AddonsProtocolVersion {
     public final byte SETTINGS_DONATE_MENU = 1;
     public final byte BALANCE_DONATE_MENU = 1;
     public final byte OPEN_DONATE_MENU = 1;
+    public final byte OPEN_DONATE_MENU_ITEM = 2;
     public final byte ITEM_DONATE_MENU = 1;
     public final byte RESULT_BUY = 1;
     public final byte RESULT_GIFT = 1;

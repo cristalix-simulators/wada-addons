@@ -113,12 +113,18 @@ public class DonateMenuManager extends AbstractModule {
         });
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
             val protocolVersion = data.readByte();
-            if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU) {
+            if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU ||
+                    protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU_ITEM) {
                 val json = data.readString();
                 val array = GsonUtil.fromJson(json, JsonArray.class);
                 val items = array.asList().stream()
                         .map(jsonElement -> GsonUtil.fromJson(jsonElement, DonateObject.class))
                         .collect(Collectors.toMap(DonateObject::getKey, v -> v));
+
+                String itemKey = null;
+                if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU_ITEM) {
+                    itemKey = data.readString();
+                }
 
                 for (val category : donateSettings.getCategories()) {
                     category.getItems().replaceAll(existing ->
@@ -132,6 +138,9 @@ public class DonateMenuManager extends AbstractModule {
                 setDonateSettings(donateSettings);
                 Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
                 donateMenu.open();
+                if (itemKey != null) {
+                    donateMenu.openItem(itemKey);
+                }
             }
         });
         registerChannel(WadaChannel.BALANCE_DONATE_MENU, data -> {

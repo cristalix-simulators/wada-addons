@@ -42,4 +42,10 @@ public interface IDonateMenuModule {
         open(players.toArray(new Player[0]));
     }
 
+    void openItem(@NotNull String itemKey, @NotNull Player... players);
+
+    default void openItem(@NotNull String itemKey, @NotNull Collection<Player> players) {
+        openItem(itemKey, players.toArray(new Player[0]));
+    }
+
 }

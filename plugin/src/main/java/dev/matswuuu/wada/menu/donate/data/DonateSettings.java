@@ -34,6 +34,7 @@ public class DonateSettings {
     @NotNull
     List<SpecialItemData> special = new ArrayList<>();
     boolean promoCode;
+    String backgroundImage;
     /**
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка

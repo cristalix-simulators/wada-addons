@@ -16,9 +16,10 @@ public class StaticItemPrice extends ItemPrice {
     Map<String, Integer> price;
 
     /**
-     * key - {@link dev.matswuuu.wada.menu.donate.data.Currency#getKey()}; ключ валюты
-     * </br>
-     * value - цена в этой валюте
+     * key - currency key
+     * value - price in that currency
+     *
+     * @param price map of currency key to price
      */
     public StaticItemPrice(Map<String, Integer> price) {
         super(TYPE);

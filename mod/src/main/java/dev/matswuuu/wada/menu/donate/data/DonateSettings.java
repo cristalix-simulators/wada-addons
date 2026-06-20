@@ -26,12 +26,13 @@ public class DonateSettings {
     @NonNull
     @Builder.Default
     List<SpecialItemData> special = new ArrayList<>();
-    boolean promoCode;
     @Builder.Default
     Duration bannerChangePeriod = Duration.ofSeconds(-1);
     @NonNull
     @Builder.Default
     DonateMenuPalette palette = new DonateMenuPalette();
+    boolean promoCode;
+    String backgroundImage;
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;

@@ -18,8 +18,10 @@ public class DynamicItemPrice extends ItemPrice {
     Map<String, Map<Integer, Integer>> price;
 
     /**
-     * key - количество предмета
-     * value - его цена
+     * key - item amount
+     * value - its price
+     *
+     * @param price map of currency key to amount/price mapping
      */
     public DynamicItemPrice(Map<String, Map<Integer, Integer>> price) {
         super(TYPE);

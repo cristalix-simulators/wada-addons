@@ -38,20 +38,21 @@ publishing {
 
 tasks {
     jar {
+        val modProject = project(":mod")
+        val modBundle = modProject.layout.buildDirectory.file("libs/default-mod-bundle-${modProject.version}.jar")
+
         dependsOn(":common:jar")
         dependsOn(":mod:bundle")
-        dependsOn(":mod:buildDefault")
-        dependsOn(":mod:buildPersistent")
 
         from(
             configurations.runtimeClasspath.get()
                 .map { if (it.isDirectory) it else zipTree(it) }
         )
-        from(project(":mod").tasks.named("buildDefault").get().outputs) {
+        from(modBundle) {
             rename { "default-wada-mod.jar" }
             into("mods")
         }
-        from(project(":mod").tasks.named("buildPersistent").get().outputs) {
+        from(modBundle) {
             rename { "persistent-wada-mod.jar" }
             into("mods")
         }

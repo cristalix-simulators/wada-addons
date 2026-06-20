@@ -22,6 +22,7 @@ import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import dev.xdark.clientapi.resource.ResourceLocation;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
@@ -82,6 +83,9 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         this.promoCodeModal = new PromoCodeModal(this);
         this.giftItemModal = new GiftItemModal(this);
 
+        if (donateSettings.getBackgroundImage() != null) {
+            setBackgroundImageResource(ResourceLocation.of(donateSettings.getBackgroundImage()));
+        }
         setupHeader();
         setupBannerImage();
         setupItems();

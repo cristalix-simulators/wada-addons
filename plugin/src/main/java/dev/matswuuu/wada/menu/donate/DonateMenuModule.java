@@ -275,6 +275,23 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         }
     }
 
+    @SneakyThrows
+    @Override
+    public void openItem(@NotNull String itemKey, @NotNull Player... players) {
+        updateBalance(players);
+
+        for (val player : players) {
+            val updatedObjects = objectCustomizer == null ?
+                    Collections.EMPTY_SET : applyCustomizer(player);
+
+            new ModTransfer()
+                    .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU_ITEM)
+                    .writeJson(updatedObjects)
+                    .writeString(itemKey)
+                    .send(WadaChannel.PREFIX + WadaChannel.OPEN_DONATE_MENU, player);
+        }
+    }
+
     @EventHandler
     public void onPlayerPostJoin(PlayerPostJoinEvent event) {
         if (donateSettings != null) {
