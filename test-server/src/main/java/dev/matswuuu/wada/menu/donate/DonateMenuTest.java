@@ -120,9 +120,9 @@ public class DonateMenuTest {
 
         var categories = new ArrayList<DonateCategoryData>();
 
-        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 25; i++) {
             var items = new ArrayList<DonateItemData>();
-            for (int j = 1; j < 15; j++) {
+            for (int j = 1; j < 5; j++) {
                 var item = new DonateItemData()
                         .setStaticPrice(Currency.DONATE.getKey(), 10 * j)
                         .setStaticPrice("gold", 20 * j)
@@ -139,7 +139,7 @@ public class DonateMenuTest {
             }
 
             var category = new DonateCategoryData()
-                    .setName("Популярное")
+                    .setName("п".repeat(i))
                     .setItems(items);
             categories.add(category);
         }
@@ -162,7 +162,7 @@ public class DonateMenuTest {
                 .setBanners((BannerData) firstBanner, (BannerData) secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
-                .setPromoCode(true)
+                .setPromoCode(false)
                 .setBannerChangePeriod(Duration.ofSeconds(3))
                 .setPalette(palette);
         var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();

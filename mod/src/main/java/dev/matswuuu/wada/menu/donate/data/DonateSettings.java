@@ -43,8 +43,4 @@ public class DonateSettings {
                 .orElse(null);
     }
 
-    public DonateMenuPalette getPalette() {
-        return palette == null ? new DonateMenuPalette() : palette;
-    }
-
 }

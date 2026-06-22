@@ -146,6 +146,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             val playerId = Enginex.getPlayer().getUniqueID();
             val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
             if (playerInfo == null) return;
+            if (playerInfo.getDisplayName() == null) return;
 
             playerNameText.setValue(playerInfo.getDisplayName().getFormattedText());
             playerHead.setGameProfile(playerInfo.getGameProfile());
@@ -189,8 +190,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setColumns(5)
                 .setSpacing(14);
 
-        categoryScroll = new HorizontalScrollView<>(HorizontalLayout.class)
-                .setSize(new V3(822 - 38 * 2 - 4 * 2, 38));
+        double categoryBlockX = donateSettings.isPromoCode() ? 820 : 1184;
+        categoryScroll = new HorizontalScrollView<>(HorizontalLayout.class);
         categoryScroll.getBar().setEnabled(false);
         categoryScroll.getLayout()
                 .setColor(palette.getCategoryScrollColor());
@@ -204,7 +205,15 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         }
         openCategory(0);
 
-        val buttonEnabled = categoryScroll.getLayout().getSize().getX() > 822;
+        double categoriesSizeX = categoryScroll.getLayout().getSize().getX();
+        if (categoriesSizeX > categoryBlockX) {
+            categoryScroll.setSize(new V3(categoryBlockX - 38 * 2 - 4 * 2, 38));
+        } else {
+            categoryBlockX = categoriesSizeX;
+            categoryScroll.setSize(new V3(categoryBlockX, 38));
+        }
+
+        val buttonEnabled = categoriesSizeX > 820;
         val previousButton = new Button("\uE40C")
                 .setSize(new V3(38, 38))
                 .setEnabled(buttonEnabled);
@@ -219,7 +228,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .addChild(previousButton, categoryScroll, nextButton);
         val categoryScrollMask = new Mask()
                 .setOutlineColor(palette.getCategoryScrollOutlineColor())
-                .setSize(new V3(Math.min(822, categoryScroll.getLayout().getSize().getX()), 38))
+                .setSize(new V3(categoryBlockX, 38))
                 .addChild(categoryLayout);
 
         val controlContainer = new Container()
