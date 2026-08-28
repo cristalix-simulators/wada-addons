@@ -1,0 +1,88 @@
+apply plugin: "org.hidetake.ssh"
+
+
+import groovy.io.FileType
+
+import java.text.DecimalFormat
+
+String getValue(String key) {
+    def keys = providers.gradleProperty(key)
+            .map { it.split(',') }
+            .get()
+
+    def value = keys.findResult { k ->
+        System.getenv(k) ?: findProperty(k) as String
+    }
+
+    if (value == null && keys.length == 1) {
+        value = keys[0]
+    }
+
+    if (value == null) {
+        throw new IllegalArgumentException("Value not found for keys: $keys")
+    }
+
+    return value
+}
+
+static String getFileSize(File file) {
+    def format = new DecimalFormat("##.##")
+    def mb = file.length() / 1024 / 1024
+    return "${format.format(mb)} MB"
+}
+
+static String getPathSize(File path) {
+    if (path.isFile()) {
+        return getFileSize(path)
+    }
+
+    long bytes = 0
+    path.eachFileRecurse(FileType.FILES) { file ->
+        bytes += file.length()
+    }
+
+    def format = new DecimalFormat("##.#")
+    def mb = bytes / 1024 / 1024
+    return "${format.format(mb)} MB"
+}
+
+ext.sshHosts = [
+        dev: [
+                host: getValue("SSH_HOST"),
+                user: getValue("SSH_USER"),
+                passphrase: getValue("SSH_PASSPHRASE"),
+                identity: file(getValue("SSH_IDENTITY")),
+                dest: getValue("SSH_DEST")
+        ]
+]
+
+ssh {
+    remotes {
+        sshHosts.each { name, cfg ->
+            delegate."$name" {
+                host = cfg.host
+                user = cfg.user
+                passphrase = cfg.passphrase
+                identity = cfg.identity
+            }
+        }
+    }
+}
+
+sshHosts.each { name, cfg ->
+    tasks.register("uploadTo${name.capitalize()}") {
+        group "deployment"
+        dependsOn "build"
+        doLast {
+            def from = project.layout.buildDirectory.file("libs/${project.ext.sourcePath}").get().asFile
+            def into = "${cfg.dest}/${project.ext.outputPath}"
+            logger.lifecycle("Uploading from '${from}' to '${into}'. Size: ${getFileSize(from)}")
+
+            ssh.run {
+                session(ssh.remotes[name]) {
+                    put from: from, into: into
+                }
+            }
+        }
+    }
+}

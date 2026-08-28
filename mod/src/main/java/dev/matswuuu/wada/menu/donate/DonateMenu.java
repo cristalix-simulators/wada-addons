@@ -1,11 +1,16 @@
 package dev.matswuuu.wada.menu.donate;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
+import dev.matswuuu.wada.menu.donate.data.BannerData;
+import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import dev.matswuuu.wada.menu.donate.element.*;
 import dev.matswuuu.wada.menu.donate.element.item.BannerElement;
 import dev.matswuuu.wada.menu.donate.element.item.DonateElement;
@@ -16,6 +21,7 @@ import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
@@ -23,10 +29,9 @@ import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.transfer.ModTransfer;
+import dev.xdark.clientapi.network.NetworkPlayerInfo;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import lombok.*;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
@@ -34,6 +39,9 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.IllformedLocaleException;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.Text;
@@ -45,32 +53,27 @@ import gg.cristalix.enginex.element.player.PlayerHead;
 import gg.cristalix.enginex.element.Container;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     public static final String SUCCESS = "https://storage.c7x.dev/matswuuu/wada/sounds/success.ogg";
 
-    DonateMenuManager donateMenuManager;
-    BuyItemModal buyItemModal;
-    PaymentModal paymentModal;
-    PromoCodeModal promoCodeModal;
-    GiftItemModal giftItemModal;
-    DonateSettings donateSettings;
+    private final DonateMenuManager donateMenuManager;
+    private final BuyItemModal buyItemModal;
+    private final PaymentModal paymentModal;
+    private final PromoCodeModal promoCodeModal;
+    private final GiftItemModal giftItemModal;
+    private final DonateSettings donateSettings;
 
-    BalanceLayout balanceLayout = new BalanceLayout(this);
+    private final BalanceLayout balanceLayout = new BalanceLayout(this);
 
-    @NonFinal
-    HorizontalScrollView<HorizontalLayout> categoryScroll;
+    private HorizontalScrollView<HorizontalLayout> categoryScroll;
     @Getter(AccessLevel.NONE)
-    @NonFinal
-    VerticalScrollView<GridLayout> itemsScroll;
+    private VerticalScrollView<GridLayout> itemsScroll;
 
     @Setter
-    @NonFinal
-    float modalBlur;
+    private float modalBlur;
     @Setter
-    @NonFinal
-    int selectedCategory;
+    private int selectedCategory;
 
     public DonateMenu(MenuManager menuManager,
                       DonateMenuManager donateMenuManager,
@@ -114,37 +117,37 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void selectCategory(int index) {
-        val children = categoryScroll.getChildren();
+        List<AbstractElement<?>> children = categoryScroll.getChildren();
         ((AbstractButton<?>) children.get(selectedCategory)).setActive(true);
         ((AbstractButton<?>) children.get(index)).setActive(false);
         this.selectedCategory = index;
     }
 
     private void setupHeader() {
-        val titleText = new Text(donateSettings.getTitle())
+        Text titleText = new Text(donateSettings.getTitle())
                 .setScale(1.32)
                 .setOriginAndAlign(Relative.LEFT);
 
-        val playerNameText = new Text();
-        val layout = new VerticalLayout()
+        Text playerNameText = new Text();
+        VerticalLayout layout = new VerticalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.RIGHT)
                 .addChild(playerNameText, balanceLayout);
 
-        val playerHead = new PlayerHead("")
+        PlayerHead playerHead = new PlayerHead("")
                 .setSize(new V3(38, 38));
 
-        val playerLayout = new HorizontalLayout()
+        HorizontalLayout playerLayout = new HorizontalLayout()
                 .setSpacing(8)
                 .setOriginAndAlign(Relative.RIGHT)
                 .addChild(layout, playerHead);
 
-        val header = new Container()
+        Container header = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(titleText, playerLayout);
         header.registerEvent(PreTickEvent.class, event -> {
-            val playerId = Enginex.getPlayer().getUniqueID();
-            val playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
+            UUID playerId = Enginex.getPlayer().getUniqueID();
+            NetworkPlayerInfo playerInfo = Enginex.getClientConnection().getPlayerInfo(playerId);
             if (playerInfo == null) return;
             if (playerInfo.getDisplayName() == null) return;
 
@@ -156,27 +159,27 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void setupBannerImage() {
-        val banners = donateSettings.getBanners();
+        List<BannerData> banners = donateSettings.getBanners();
         if (banners.isEmpty()) return;
 
-        val special = donateSettings.getSpecial();
-        val specialBannerLayout = new VerticalLayout()
+        List<SpecialItemData> special = donateSettings.getSpecial();
+        VerticalLayout specialBannerLayout = new VerticalLayout()
                 .setSpacing(14)
                 .setEnabled(!special.isEmpty());
-        for (val specialItemData : special) {
-            val element = new SpecialDonateElement(this, specialItemData);
+        for (SpecialItemData specialItemData : special) {
+            SpecialDonateElement element = new SpecialDonateElement(this, specialItemData);
             specialBannerLayout.addChild(element);
         }
 
-        val bannersLayout = new HorizontalLayout()
+        HorizontalLayout bannersLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(new BannerElement(this), specialBannerLayout);
         rootAddChild(bannersLayout);
     }
 
     private void setupItems() {
-        val categories = donateSettings.getCategories();
-        val palette = getPalette();
+        List<DonateCategoryData> categories = donateSettings.getCategories();
+        DonateMenuPalette palette = getPalette();
 
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(1_184 - 4, 242 * 2 + 18))  // 4 - bar size
@@ -196,10 +199,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         categoryScroll.getLayout()
                 .setColor(palette.getCategoryScrollColor());
 
-        for (var i = 0; i < categories.size(); i++) {
-            val category = categories.get(i);
-            val button = new Button(category.getName(), palette.getCategoryButtonColor());
-            val index = i;
+        for (int i = 0; i < categories.size(); i++) {
+            DonateCategoryData category = categories.get(i);
+            Button button = new Button(category.getName(), palette.getCategoryButtonColor());
+            int index = i;
             button.registerEvent(ButtonLeftActionEvent.class, event -> openCategory(index));
             categoryScroll.addChild(button);
         }
@@ -213,30 +216,30 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             categoryScroll.setSize(new V3(categoryBlockX, 38));
         }
 
-        val buttonEnabled = categoriesSizeX > 820;
-        val previousButton = new Button("\uE40C")
+        boolean buttonEnabled = categoriesSizeX > 820;
+        Button previousButton = new Button("\uE40C")
                 .setSize(new V3(38, 38))
                 .setEnabled(buttonEnabled);
         previousButton.registerEvent(ButtonLeftActionEvent.class, event -> categoryScroll.scrollWithMouseWheel(120 * 3));
-        val nextButton = new Button("\uE40D")
+        Button nextButton = new Button("\uE40D")
                 .setSize(new V3(38, 38))
                 .setEnabled(buttonEnabled);
         nextButton.registerEvent(ButtonLeftActionEvent.class, event -> categoryScroll.scrollWithMouseWheel(-120 * 3));
 
-        val categoryLayout = new HorizontalLayout()
+        HorizontalLayout categoryLayout = new HorizontalLayout()
                 .setSpacing(4)
                 .addChild(previousButton, categoryScroll, nextButton);
-        val categoryScrollMask = new Mask()
+        Mask categoryScrollMask = new Mask()
                 .setOutlineColor(palette.getCategoryScrollOutlineColor())
                 .setSize(new V3(categoryBlockX, 38))
                 .addChild(categoryLayout);
 
-        val controlContainer = new Container()
+        Container controlContainer = new Container()
                 .setSize(new V3(1_184, 38))
                 .addChild(categoryScrollMask);
 
         if (donateSettings.isPromoCode()) {
-            val promoCodeButton = new Button("Промокод")
+            Button promoCodeButton = new Button("Промокод")
                     .setSize(new V3(240, 38))
                     .setOriginAndAlign(Relative.TOP_RIGHT);
             promoCodeButton.registerEvent(ButtonLeftActionEvent.class, event -> promoCodeModal.open());
@@ -249,21 +252,21 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     @Override
     public void open() {
         super.open();
-        val balanceData = donateMenuManager.getBalanceData();
+        BalanceData balanceData = donateMenuManager.getBalanceData();
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
     }
 
     public void openCategory(int index) {
         selectCategory(index);
 
-        val categories = donateSettings.getCategories();
-        val categoryData = categories.get(index);
-        val items = categoryData.getItems();
+        List<DonateCategoryData> categories = donateSettings.getCategories();
+        DonateCategoryData categoryData = categories.get(index);
+        List<DonateItemData> items = categoryData.getItems();
 
         itemsScroll.clearChildren();
-        for (val itemData : items) {
-            val balanceData = donateMenuManager.getBalanceData();
-            val element = new DonateElement(this, itemData);
+        for (DonateItemData itemData : items) {
+            BalanceData balanceData = donateMenuManager.getBalanceData();
+            DonateElement element = new DonateElement(this, itemData);
             element.getItemPriceText().updateText(balanceData);
             itemsScroll.addChild(element);
         }
@@ -274,8 +277,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void openItem(DonateItemData itemData) {
-        val balanceData = donateMenuManager.getBalanceData();
-        val gift = itemData.getGift();
+        BalanceData balanceData = donateMenuManager.getBalanceData();
+        Set<String> gift = itemData.getGift();
         if (!balanceData.getPurchasedItems().contains(itemData.getKey()) || !gift.isEmpty()) {
             SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
             buyItemModal.preLoad(itemData, balanceData);
@@ -283,10 +286,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void openItem(String itemKey) {
-        val categoryItems = donateSettings.getCategories().stream()
+        Stream<DonateItemData> categoryItems = donateSettings.getCategories().stream()
                 .flatMap(category -> category.getItems().stream());
-        val specialItems = donateSettings.getSpecial().stream();
-        val itemData = Stream.concat(categoryItems, specialItems)
+        Stream<SpecialItemData> specialItems = donateSettings.getSpecial().stream();
+        DonateItemData itemData = Stream.concat(categoryItems, specialItems)
                 .filter(item -> item.getKey().equals(itemKey))
                 .findFirst()
                 .orElseThrow(() -> new IllformedLocaleException("No item found for key " + itemKey));
@@ -294,11 +297,11 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void buyItem(DonateItemData itemData, int amount, String currency) {
-        val sendData = new ModTransfer()
+        ModTransfer sendData = new ModTransfer()
                 .writeString(itemData.getKey())
                 .writeInt(amount)
                 .writeString(currency);
-        val channelManager = getMenuManager().getWada().getChannelManager();
+        ChannelManager channelManager = getMenuManager().getWada().getChannelManager();
         channelManager.send(WadaChannel.BUY_DONATE_MENU, sendData);
     }
 

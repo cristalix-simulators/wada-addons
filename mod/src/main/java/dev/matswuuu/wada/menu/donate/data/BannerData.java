@@ -2,7 +2,6 @@ package dev.matswuuu.wada.menu.donate.data;
 
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,34 +9,33 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
 public class BannerData extends DonateObject {
 
     @NonNull
-    List<TagData> tags = new ArrayList<>();
+    private List<TagData> tags = new ArrayList<>();
     /**
      * URL или ResourceLocation
      */
     @NonNull
-    String image;
+    private String image;
     /**
      * Верхний текст над заголовком
      */
-    String type;
+    private String type;
     /**
      * Заголовок
      */
-    String title;
-    String description;
-    ClickAction clickAction;
+    private String title;
+    private String description;
+    private ClickAction clickAction;
     /**
      * OPEN_URL - String. URL, который будет открыт при нажатии на баннер.
      * OPEN_CATEGORY - int. индекс категории, которая будет открыта.
      * OPEN_ITEM - String. ключ предмета, который будет открыть.
      */
-    Object clickValue;
+    private Object clickValue;
 
     public enum ClickAction {
         OPEN_URL,

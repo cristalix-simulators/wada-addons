@@ -2,7 +2,6 @@ package dev.matswuuu.wada.menu.tutorial.data;
 
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +10,6 @@ import java.util.List;
 
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
 public class TutorialTopicData {
@@ -21,14 +19,13 @@ public class TutorialTopicData {
      * Используется для открытия
      */
     @NotNull
-    String id;
+    private String id;
     @NotNull
-    String title;
-    List<Page> pages = new ArrayList<>();
+    private String title;
+    private List<Page> pages = new ArrayList<>();
 
     @Accessors(chain = true)
     @Data
-    @FieldDefaults(level = AccessLevel.PRIVATE)
     @RequiredArgsConstructor
     @NoArgsConstructor
     @AllArgsConstructor
@@ -38,11 +35,11 @@ public class TutorialTopicData {
          * URL или ResourceLocation
          */
         @Nullable
-        String image;
+        private String image;
         @Nullable
-        String subtitle;
+        private String subtitle;
         @NotNull
-        String text;
+        private String text;
 
     }
 

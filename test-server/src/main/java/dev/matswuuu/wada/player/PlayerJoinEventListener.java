@@ -9,9 +9,7 @@ import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -19,6 +17,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -37,16 +36,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
 public class PlayerJoinEventListener implements Listener {
 
-    Plugin plugin;
-    World world;
+    private final Plugin plugin;
+    private final World world;
 
     @EventHandler
     public void onEvent(PlayerJoinEvent event) {
-        var player = event.getPlayer();
+        Player player = event.getPlayer();
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             player.teleport(new Location(world, 0, 102, 0));
         }, 1);

@@ -2,6 +2,8 @@ package dev.matswuuu.wada.menu.battlepass.element;
 
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.util.TimeFormatter;
 import dev.matswuuu.wada.util.WadaUtil;
 import gg.cristalix.enginex.Enginex;
@@ -24,33 +26,29 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.checkerframework.checker.units.qual.A;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassHeader extends HorizontalLayout {
 
-    BattlePassMenu battlePassMenu;
+    private final BattlePassMenu battlePassMenu;
 
-    Text levelText;
-    Text endDateText;
-    Text experienceText;
+    private final Text levelText;
+    private final Text endDateText;
+    private final Text experienceText;
 
     @Getter
-    ProgressBar progressBar;
+    private final ProgressBar progressBar;
 
     public BattlePassHeader(BattlePassMenu menu) {
         this.battlePassMenu = menu;
-        val battlePassSettings = battlePassMenu.getBattlePassSettings();
-        val enableSkip = battlePassSettings.isEnableLevelSkip();
-        val enableGift = battlePassSettings.isEnableGift();
+        BattlePassSettings battlePassSettings = battlePassMenu.getBattlePassSettings();
+        boolean enableSkip = battlePassSettings.isEnableLevelSkip();
+        boolean enableGift = battlePassSettings.isEnableGift();
 
         levelText = new Text()
                 .setOriginAndAlign(Relative.CENTER);
-        val levelCarved = new CarvedRectangle()
+        CarvedRectangle levelCarved = new CarvedRectangle()
                 .setCarveCorners(true, false, false, true)
                 .setSize(new V3(140, 62))
                 .setColor(Palette.GRAY_DARK_62)
@@ -75,46 +73,46 @@ public class BattlePassHeader extends HorizontalLayout {
                 .setSizeY(16)
                 .setColor(Palette.CYAN);
 
-        val skipLevelButton = new Button("Пропустить уровень")
+        Button skipLevelButton = new Button("Пропустить уровень")
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT)
                 .setEnabled(enableSkip);
         skipLevelButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getSkipLevelModal().open());
 
-        val midMask = new Mask()
+        Mask midMask = new Mask()
                 .setSize(new V3(940, 62))
                 .addChild(progressBar, skipLevelButton);
-        val leftCarved = new HorizontalLayout()
+        HorizontalLayout leftCarved = new HorizontalLayout()
                 .setColor(Palette.GRAY_DARK_62)
                 .addChild(levelCarved, midMask);
 
-        val buyPremiumButton = new Button("Купить")
+        Button buyPremiumButton = new Button("Купить")
                 .setButtonColor(ButtonColor.ORANGE)
                 .setSize(new V3(enableGift ? 102 : 102 + 14 + 126, 38));
         buyPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getBuyModal().open());
-        val giftPremiumButton = new Button("Подарить")
+        Button giftPremiumButton = new Button("Подарить")
                 .setButtonColor(ButtonColor.GREEN)
                 .setEnabled(enableGift);
         giftPremiumButton.registerEvent(ButtonLeftActionEvent.class, event -> menu.getGiftModal().open());
-        val buttonLayout = new HorizontalLayout()
+        HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setOriginAndAlign(Relative.RIGHT)
                 .addChild(buyPremiumButton, giftPremiumButton);
 
-        val vipTitleText = new Text("Подписка")
+        Text vipTitleText = new Text("Подписка")
                 .setOriginAndAlign(Relative.CENTER);
-        val vipTitleCarved = new CarvedRectangle()
+        CarvedRectangle vipTitleCarved = new CarvedRectangle()
                 .setCarveCorners(true, false, false, true)
                 .setColor(Palette.GRAY_DARK_62)
                 .setSize(new V3(150, 62))
                 .addChild(vipTitleText);
-        val vipCarved = new CarvedRectangle()
+        CarvedRectangle vipCarved = new CarvedRectangle()
                 .setColor(Palette.GRAY_DARK_62)
                 .setSize(new V3(422, 62))
                 .addChild(vipTitleCarved, buttonLayout);
 
-        val rightBlock = new HorizontalLayout()
+        HorizontalLayout rightBlock = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(leftCarved, vipCarved);
 
@@ -125,15 +123,15 @@ public class BattlePassHeader extends HorizontalLayout {
 
     private void registerEvents() {
         registerEvent(PreTickEvent.class, event -> {
-            val data = battlePassMenu.getBattlePassMenuManager().getBattlePassData();
-            val battlePassSettings = battlePassMenu.getBattlePassSettings();
-            val level = data.getLevel();
+            BattlePassData data = battlePassMenu.getBattlePassMenuManager().getBattlePassData();
+            BattlePassSettings battlePassSettings = battlePassMenu.getBattlePassSettings();
+            int level = data.getLevel();
 
             levelText.setValue("Уровень " + level);
 
-            val left = battlePassSettings.getEndDate() - System.currentTimeMillis();
+            long left = battlePassSettings.getEndDate() - System.currentTimeMillis();
             if (left > 0) {
-                val formatted = TimeFormatter.ofMilliseconds(left)
+                String formatted = TimeFormatter.ofMilliseconds(left)
                         .with(TimeFormatter.TimeField.DAY)
                         .with(TimeFormatter.TimeField.HOUR)
                         .with(TimeFormatter.TimeField.MINUTE)
@@ -143,8 +141,8 @@ public class BattlePassHeader extends HorizontalLayout {
                 endDateText.setValue("");
             }
 
-            val xp = data.getExperience();
-            val required = battlePassSettings.getLevels().get(level - 1).getRequiredExperience();
+            int xp = data.getExperience();
+            int required = battlePassSettings.getLevels().get(level - 1).getRequiredExperience();
             experienceText.setValue(String.format("§7Опыт §r%s§7/§r%s", WadaUtil.format(xp), WadaUtil.format(required)));
 
             progressBar.setProgress((double) xp / required);

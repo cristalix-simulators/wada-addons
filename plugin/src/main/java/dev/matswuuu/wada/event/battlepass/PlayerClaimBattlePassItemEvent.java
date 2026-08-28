@@ -1,22 +1,19 @@
 package dev.matswuuu.wada.event.battlepass;
 
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlayerClaimBattlePassItemEvent extends PlayerEvent {
 
     public static final HandlerList handlers = new HandlerList();
 
-    BattlePassItem item;
-    int level;
-    String tier;
+    private final BattlePassItem item;
+    private final int level;
+    private final String tier;
 
     public PlayerClaimBattlePassItemEvent(Player who, BattlePassItem item,
                                           int level, String tier) {

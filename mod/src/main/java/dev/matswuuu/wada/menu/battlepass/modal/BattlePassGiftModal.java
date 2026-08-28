@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.battlepass.modal;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
@@ -23,27 +24,22 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassGiftModal extends UpdatingModal {
 
-    CarvedRectangle infoTextCarved;
+    private final CarvedRectangle infoTextCarved;
 
-    Input receiverInput;
-    Button sendButton;
-    Button cancelButton;
+    private final Input receiverInput;
+    private final Button sendButton;
+    private final Button cancelButton;
 
     public BattlePassGiftModal(BattlePassMenu menu) {
         super(menu, 1);
 
-        val titleText = new Text("Подарить Боевой пропуск");
-        val titleContainer = new Container()
+        Text titleText = new Text("Подарить Боевой пропуск");
+        Container titleContainer = new Container()
                 .setSize(new V3(378, 16))
                 .addChild(titleText);
 
@@ -66,7 +62,7 @@ public class BattlePassGiftModal extends UpdatingModal {
                 .setButtonColor(ButtonColor.RED)
                 .setSize(new V3(182, 38));
         sendButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val nick = receiverInput.getText();
+            String nick = receiverInput.getText();
             if (nick.isEmpty()) {
                 receiverInput.playFailAnimation();
                 return;
@@ -76,13 +72,13 @@ public class BattlePassGiftModal extends UpdatingModal {
             cancelButton.setActive(false);
             close();
 
-            val channelManager = menu.getMenuManager().getWada().getChannelManager();
-            val sendData = new ModTransfer()
+            ChannelManager channelManager = menu.getMenuManager().getWada().getChannelManager();
+            ModTransfer sendData = new ModTransfer()
                     .writeString(nick);
             channelManager.send(WadaChannel.GIFT_BATTLE_PASS, sendData);
         });
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
-        val buttonLayout = new HorizontalLayout()
+        HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(sendButton, cancelButton);
 

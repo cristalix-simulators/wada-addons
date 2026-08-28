@@ -1,25 +1,22 @@
 package dev.matswuuu.wada.menu.battlepass.modal;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 import java.util.function.Consumer;
 
-@FieldDefaults(level = AccessLevel.PROTECTED, makeFinal = true)
 public class UpdatingModal extends GuiModal {
 
-    BattlePassMenu menu;
-    int id;
+    protected final BattlePassMenu menu;
+    protected final int id;
 
-    VerticalLayout root;
-    Text infoText;
+    protected final VerticalLayout root;
+    protected final Text infoText;
 
     public UpdatingModal(BattlePassMenu menu, int id) {
         this.menu = menu;
@@ -58,7 +55,7 @@ public class UpdatingModal extends GuiModal {
     }
 
     public void requestInfoText() {
-        val channelManager = menu.getMenuManager().getWada().getChannelManager();
+        ChannelManager channelManager = menu.getMenuManager().getWada().getChannelManager();
         channelManager.send(WadaChannel.BATTLE_PASS_INFO_REQUEST, getRequestData());
     }
 

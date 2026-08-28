@@ -1,6 +1,8 @@
 package dev.matswuuu.wada.menu.tutorial.command;
 
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -12,9 +14,9 @@ public class TutorialArchiveCommand implements CommandExecutor {
     public boolean onCommand(CommandSender commandSender, Command command, String alias, String[] args) {
         if (!(commandSender instanceof Player player)) return false;
 
-        var tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
+        ITutorialMenuModule tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
         if (args.length > 0) {
-            var settings = tutorialMenu.getTutorialSettings();
+            TutorialSettings settings = tutorialMenu.getTutorialSettings();
             tutorialMenu.sendSettings(settings, player);
         }
         tutorialMenu.openArchive(player);

@@ -16,17 +16,15 @@ import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.i18n.I18n;
-import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.util.Deque;
 import java.util.UUID;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public abstract class AbstractMenu<T extends AbstractElement<T>> extends GuiScreenResize<T> {
 
-    MenuManager menuManager;
+    private final MenuManager menuManager;
 
     protected AbstractMenu(T rootElement, MenuManager menuManager) {
         super(rootElement);

@@ -8,22 +8,17 @@ import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TutorialArchiveElement extends Button {
 
-    Text unreadText;
+    private final Text unreadText;
 
     public TutorialArchiveElement(TutorialTopicData tutorial, boolean read) {
         super(tutorial.getTitle());
 
-        val buttonColor = new ButtonColor(C7xColor.GRAY_DARK_62, C7xColor.GRAY_DARK_86, C7xColor.GRAY_MIDDLE_62, C7xColor.BLUE);
+        ButtonColor buttonColor = new ButtonColor(C7xColor.GRAY_DARK_62, C7xColor.GRAY_DARK_86, C7xColor.GRAY_MIDDLE_62, C7xColor.BLUE);
         setButtonColor(buttonColor);
         setId(tutorial.getId());
         setSize(new V3(360, 36));

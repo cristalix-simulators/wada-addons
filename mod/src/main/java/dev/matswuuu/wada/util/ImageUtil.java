@@ -2,7 +2,6 @@ package dev.matswuuu.wada.util;
 
 import dev.xdark.clientapi.resource.ResourceLocation;
 import lombok.experimental.UtilityClass;
-import lombok.val;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Image;
 

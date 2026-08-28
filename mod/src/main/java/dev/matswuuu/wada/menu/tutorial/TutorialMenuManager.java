@@ -5,24 +5,23 @@ import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.util.GsonUtil;
 import dev.xdark.clientapi.event.network.PluginMessage;
+import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import io.netty.buffer.ByteBuf;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE )
 public class TutorialMenuManager extends AbstractModule {
 
-    TutorialSettings tutorialSettings;
-    TutorialArchiveMenu archiveTutorialMenu;
-    TutorialMenu tutorialMenu;
+    private TutorialSettings tutorialSettings;
+    private TutorialArchiveMenu archiveTutorialMenu;
+    private TutorialMenu tutorialMenu;
 
     private void setTutorialSettings(TutorialSettings tutorialSettings) {
         this.tutorialSettings = tutorialSettings;
@@ -33,36 +32,36 @@ public class TutorialMenuManager extends AbstractModule {
     @Override
     public void init() {
         registerChannel(WadaChannel.SETTINGS_TUTORIAL_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_TUTORIAL_MENU) {
-                val json = data.readString();
-                val settings = GsonUtil.fromJson(json, TutorialSettings.class);
+                String json = data.readString();
+                TutorialSettings settings = GsonUtil.fromJson(json, TutorialSettings.class);
                 setTutorialSettings(settings);
             }
         });
         registerChannel(WadaChannel.OPEN_ARCHIVE_TUTORIAL_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == 1) {
                 archiveTutorialMenu.open(new TutorialPlayerData());
             } else if (protocolVersion == 2) {
-                val json = data.readString();
-                val playerData = GsonUtil.fromJson(json, TutorialPlayerData.class);
+                String json = data.readString();
+                TutorialPlayerData playerData = GsonUtil.fromJson(json, TutorialPlayerData.class);
                 archiveTutorialMenu.open(playerData);
             }
         });
         registerChannel(WadaChannel.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_ARCHIVE_TOPIC_TUTORIAL_MENU) {
-                val topicId = data.readString();
-                val pageIndex = data.readInt();
+                String topicId = data.readString();
+                int pageIndex = data.readInt();
                 archiveTutorialMenu.openTopic(topicId, pageIndex);
             }
         });
         registerChannel(WadaChannel.SEARCH_RESULTS_TUTORIAL_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SEARCH_RESULTS_TUTORIAL_MENU) {
-                val ids = data.readCollection(ArrayList::new, ModTransfer::readString);
-                val topics = ids.stream()
+                ArrayList<String> ids = data.readCollection(ArrayList::new, ModTransfer::readString);
+                List<TutorialTopicData> topics = ids.stream()
                         .map(tutorialSettings::getTopic)
                         .collect(Collectors.toList());
                 archiveTutorialMenu.getElementById("loading-text").setEnabled(false);
@@ -70,14 +69,14 @@ public class TutorialMenuManager extends AbstractModule {
             }
         });
         registerChannel(WadaChannel.OPEN_TUTORIAL_MENU, data -> {
-            val topicId = data.readString();
-            val tutorialData = tutorialSettings.getTopic(topicId);
+            String topicId = data.readString();
+            TutorialTopicData tutorialData = tutorialSettings.getTopic(topicId);
             if (tutorialData == null) {
                 throw new IllegalArgumentException(String.format("No topic for %s", topicId));
             }
 
-            val force = data.readBoolean();
-            val openedScreen = Enginex.getScreen();
+            boolean force = data.readBoolean();
+            Screen openedScreen = Enginex.getScreen();
 
             if (force || openedScreen == null) {
                 tutorialMenu.openTutorial(tutorialData);

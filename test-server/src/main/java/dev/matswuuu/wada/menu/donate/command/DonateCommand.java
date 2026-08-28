@@ -1,6 +1,8 @@
 package dev.matswuuu.wada.menu.donate.command;
 
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -12,9 +14,9 @@ public class DonateCommand implements CommandExecutor {
     public boolean onCommand(CommandSender commandSender, Command command, String alias, String[] args) {
         if (!(commandSender instanceof Player player)) return false;
 
-        var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+        IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         if (args.length > 0) {
-            var settings = donateMenu.getDonateSettings();
+            DonateSettings settings = donateMenu.getDonateSettings();
             donateMenu.sendSettings(settings, player);
         }
         donateMenu.open(player);

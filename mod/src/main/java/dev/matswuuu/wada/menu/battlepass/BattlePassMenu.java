@@ -20,38 +20,32 @@ import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.util.MathUtil;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassMenu extends AbstractMenu<VerticalLayout> {
 
     @Getter
-    BattlePassMenuManager battlePassMenuManager;
+    private final BattlePassMenuManager battlePassMenuManager;
     @Getter
-    BattlePassSettings battlePassSettings;
+    private final BattlePassSettings battlePassSettings;
 
     @Getter
-    BattlePassBuyModal buyModal;
+    private final BattlePassBuyModal buyModal;
     @Getter
-    BattlePassGiftModal giftModal;
+    private final BattlePassGiftModal giftModal;
     @Getter
-    BattlePassSkipLevelModal skipLevelModal;
+    private final BattlePassSkipLevelModal skipLevelModal;
 
     @Getter
-    BattlePassHeader header;
-    BattlePassRewardBlock rewardBlock;
-    BattlePassMissionBlock missionBlock;
+    private final BattlePassHeader header;
+    private final BattlePassRewardBlock rewardBlock;
+    private final BattlePassMissionBlock missionBlock;
 
-    Container blockContainer;
+    private final Container blockContainer;
 
     @Setter
-    @NonFinal
-    float modalBlur;
+    private float modalBlur;
 
     public BattlePassMenu(MenuManager menuManager,
                           BattlePassMenuManager battlePassMenuManager,
@@ -94,7 +88,7 @@ public class BattlePassMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void initTabs() {
-        val tabs = new Tabs("Боевой пропуск", "Задания")
+        Tabs tabs = new Tabs("Боевой пропуск", "Задания")
                 .setMaxSizeX(300)
                 .setPos(new V3(0, 16))
                 .setOriginAndAlign(Relative.TOP);
@@ -106,7 +100,7 @@ public class BattlePassMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void selectTab(int index) {
-        val y = Math.max(rewardBlock.getSize().getY(), missionBlock.getSize().getY());
+        double y = Math.max(rewardBlock.getSize().getY(), missionBlock.getSize().getY());
         blockContainer.setSizeY(y);
 
         if (index == 0) {

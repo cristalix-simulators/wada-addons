@@ -1,15 +1,16 @@
 package dev.matswuuu.wada.menu;
 
 import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
 import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.util.GsonUtil;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.item.ItemTools;
 import gg.cristalix.enginex.color.Color;
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import lombok.Generated;
-import lombok.val;
 
 import java.time.Duration;
 import java.util.ArrayDeque;
@@ -30,15 +31,15 @@ public class MenuManager extends AbstractModule {
         });
         GsonUtil.configure(gsonBuilder -> {
             gsonBuilder.registerTypeAdapter(ItemStack.class, (JsonDeserializer<ItemStack>) (jsonElement, type, context) -> {
-                val base64 = jsonElement.getAsString();
-                val bytes = Base64.getDecoder().decode(base64);
-                val buffer = Unpooled.wrappedBuffer(bytes);
+                String base64 = jsonElement.getAsString();
+                byte[] bytes = Base64.getDecoder().decode(base64);
+                ByteBuf buffer = Unpooled.wrappedBuffer(bytes);
                 return ItemTools.read(buffer);
             });
         });
         GsonUtil.configure(gsonBuilder -> {
             gsonBuilder.registerTypeAdapter(Duration.class, (JsonDeserializer<Duration>) (jsonElement, type, context) -> {
-                val primitive = jsonElement.getAsJsonPrimitive();
+                JsonPrimitive primitive = jsonElement.getAsJsonPrimitive();
                 if (primitive.isString()) {
                     return Duration.parse(primitive.getAsString());
                 } else if (primitive.isNumber()) {

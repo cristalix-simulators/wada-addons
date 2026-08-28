@@ -1,12 +1,8 @@
 package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
 import dev.matswuuu.wada.menu.tutorial.data.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -15,15 +11,15 @@ import java.util.Set;
 public class TutorialMenuTest {
 
     public void init() {
-        var sections = new ArrayList<TutorialSectionData>();
+        ArrayList<TutorialSectionData> sections = new ArrayList<TutorialSectionData>();
 
 // Section: default
         {
-            var tutorials = new ArrayList<TutorialTopicData>();
+            ArrayList<TutorialTopicData> tutorials = new ArrayList<TutorialTopicData>();
 
             // Topic: default-topic
             {
-                var pages = new ArrayList<TutorialTopicData.Page>();
+                ArrayList<TutorialTopicData.Page> pages = new ArrayList<TutorialTopicData.Page>();
                 pages.add(new TutorialTopicData.Page()
                         .setImage(null)
                         .setText("Привет привет"));
@@ -31,7 +27,7 @@ public class TutorialMenuTest {
                         .setImage("https://storage.c7x.dev/kasdo/i18n.sims/wiki/wiki_3_1_cleaner.png")
                         .setText("Страница 2 2!"));
 
-                var topic = new TutorialTopicData()
+                TutorialTopicData topic = new TutorialTopicData()
                         .setId("default-topic")
                         .setTitle("Стартуем")
                         .setPages(pages);
@@ -39,7 +35,7 @@ public class TutorialMenuTest {
                 tutorials.add(topic);
             }
 
-            var section = new TutorialSectionData()
+            TutorialSectionData section = new TutorialSectionData()
                     .setSectionName("Введение")
                     .setSectionDescription("Сгенерировалось автоматом")
                     .setTopics(tutorials);
@@ -49,11 +45,11 @@ public class TutorialMenuTest {
 
 // Section: jobs
         {
-            var tutorials = new ArrayList<TutorialTopicData>();
+            ArrayList<TutorialTopicData> tutorials = new ArrayList<TutorialTopicData>();
 
             // Topic: cleaner
             {
-                var pages = new ArrayList<TutorialTopicData.Page>();
+                ArrayList<TutorialTopicData.Page> pages = new ArrayList<TutorialTopicData.Page>();
                 pages.add(new TutorialTopicData.Page()
                         .setImage("https://storage.c7x.dev/kasdo/i18n.sims/wiki/wiki_3_1_cleaner.png")
                         .setSubtitle("subtitle 1")
@@ -63,7 +59,7 @@ public class TutorialMenuTest {
                         .setSubtitle("subtitle 2")
                         .setText("i18n.sims.wiki.cleaner.page2"));
 
-                var topic = new TutorialTopicData()
+                TutorialTopicData topic = new TutorialTopicData()
                         .setId("cleaner")
                         .setTitle("i18n.sims.wiki.cleaner.title")
                         .setPages(pages);
@@ -73,7 +69,7 @@ public class TutorialMenuTest {
 
             // Topic: delivery
             {
-                var pages = new ArrayList<TutorialTopicData.Page>();
+                ArrayList<TutorialTopicData.Page> pages = new ArrayList<TutorialTopicData.Page>();
                 pages.add(new TutorialTopicData.Page()
                         .setImage(null)
                         .setText("i18n.sims.wiki.delivery.page1"));
@@ -81,7 +77,7 @@ public class TutorialMenuTest {
                         .setImage(null)
                         .setText("i18n.sims.wiki.delivery.page2"));
 
-                var topic = new TutorialTopicData()
+                TutorialTopicData topic = new TutorialTopicData()
                         .setId("delivery")
                         .setTitle("i18n.sims.wiki.delivery.title")
                         .setPages(pages);
@@ -91,7 +87,7 @@ public class TutorialMenuTest {
 
             // Topic: newspaper
             {
-                var pages = new ArrayList<TutorialTopicData.Page>();
+                ArrayList<TutorialTopicData.Page> pages = new ArrayList<TutorialTopicData.Page>();
                 pages.add(new TutorialTopicData.Page()
                         .setImage(null)
                         .setText("i18n.sims.wiki.newspaper.page1"));
@@ -99,7 +95,7 @@ public class TutorialMenuTest {
                         .setImage(null)
                         .setText("i18n.sims.wiki.newspaper.page2"));
 
-                var topic = new TutorialTopicData()
+                TutorialTopicData topic = new TutorialTopicData()
                         .setId("newspaper")
                         .setTitle("i18n.sims.wiki.newspaper.title")
                         .setPages(pages);
@@ -109,7 +105,7 @@ public class TutorialMenuTest {
 
             // Topic: loader
             {
-                var pages = new ArrayList<TutorialTopicData.Page>();
+                ArrayList<TutorialTopicData.Page> pages = new ArrayList<TutorialTopicData.Page>();
                 pages.add(new TutorialTopicData.Page()
                         .setImage(null)
                         .setText("i18n.sims.wiki.loader.page1"));
@@ -117,7 +113,7 @@ public class TutorialMenuTest {
                         .setImage(null)
                         .setText("i18n.sims.wiki.loader.page2"));
 
-                var topic = new TutorialTopicData()
+                TutorialTopicData topic = new TutorialTopicData()
                         .setId("loader")
                         .setTitle("i18n.sims.wiki.loader.title")
                         .setPages(pages);
@@ -125,7 +121,7 @@ public class TutorialMenuTest {
                 tutorials.add(topic);
             }
 
-            var section = new TutorialSectionData()
+            TutorialSectionData section = new TutorialSectionData()
                     .setSectionName("i18n.sims.wiki.jobs.name")
                     .setSectionDescription("i18n.sims.wiki.jobs.description")
                     .setTopics(tutorials);
@@ -133,11 +129,11 @@ public class TutorialMenuTest {
             sections.add(section);
         }
 
-        var tutorialSettings = new TutorialSettings()
+        TutorialSettings tutorialSettings = new TutorialSettings()
                 .setSearchMode(TutorialSearchMode.CLIENT)
                 .setSections(sections);
 
-        var tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
+        ITutorialMenuModule tutorialMenu = WadaAddons.get().getMenuManager().getTutorialMenu();
 
         tutorialMenu.setPlayerDataProvider(player -> {
             return new TutorialPlayerData()

@@ -1,10 +1,12 @@
 package dev.matswuuu.wada.menu.tutorial;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
+import dev.matswuuu.wada.menu.tutorial.data.TutorialSectionData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.element.TutorialArchiveElement;
@@ -12,6 +14,7 @@ import dev.matswuuu.wada.menu.tutorial.search.ClientSearchEngine;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
@@ -33,45 +36,37 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import gg.cristalix.enginex.util.TextUtil;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
-import lombok.var;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
-    TutorialSettings tutorialSettings;
-    ClientSearchEngine searchEngine;
+    private final TutorialSettings tutorialSettings;
+    private final ClientSearchEngine searchEngine;
 
-    Tabs sectionsTabs;
-    AbstractScrollView<VerticalLayout, ?> topicsScroll;
-    Input searchInput;
+    private final Tabs sectionsTabs;
+    private final AbstractScrollView<VerticalLayout, ?> topicsScroll;
+    private final Input searchInput;
 
-    Image image;
-    Text titleText;
-    Text subtitleText;
-    Text text;
-    Container controlContainer;
+    private final Image image;
+    private final Text titleText;
+    private final Text subtitleText;
+    private final Text text;
+    private final Container controlContainer;
 
-    @NonFinal
-    TutorialPlayerData playerData;
-    @NonFinal
-    TutorialTopicData selectedTopic;
-    @NonFinal
-    int selectedPageIndex;
+    private TutorialPlayerData playerData;
+    private TutorialTopicData selectedTopic;
+    private int selectedPageIndex;
 
     public TutorialArchiveMenu(MenuManager menuManager,
                                TutorialSettings tutorialSettings) {
         super(new VerticalLayout(), menuManager);
         this.tutorialSettings = tutorialSettings;
 
-        val searchMode = tutorialSettings.getSearchMode();
+        TutorialSearchMode searchMode = tutorialSettings.getSearchMode();
         if (searchMode != TutorialSearchMode.SERVER) {
             this.searchEngine = new ClientSearchEngine(tutorialSettings.getSections(), searchMode);
         } else {
@@ -81,14 +76,14 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         sectionsTabs = new Tabs("")
                 .setSize(new V3(1136, 22));
         sectionsTabs.registerEvent(TabsUpdateEvent.class, event -> {
-            val index = event.getIndex();
+            int index = event.getIndex();
             switchSection(index);
         });
-        val sectionsTabsContainer = new Container()
+        Container sectionsTabsContainer = new Container()
                 .setSize(new V3(1136, 22))
                 .addChild(sectionsTabs);
 
-        val loadingText = new Text("\uF03A")
+        Text loadingText = new Text("\uF03A")
                 .setId("loading-text")
                 .setScale(1.24)
                 .setPos(new V3(0, 36))
@@ -109,7 +104,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setColor(Palette.GREY_DARK_62);
         topicsScroll.getLayout()
                 .setSpacing(14);
-        val leftBlock = new VerticalLayout()
+        VerticalLayout leftBlock = new VerticalLayout()
                 .setSpacing(14)
                 .addChild(searchInput, topicsScroll);
 
@@ -125,14 +120,14 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setAutoSkip(750);
         controlContainer = getControlContainer();
 
-        val rightLayout = new VerticalLayout()
+        VerticalLayout rightLayout = new VerticalLayout()
                 .setSpacing(18)
                 .addChild(image, titleText, subtitleText, text);
-        val rightBlock = new Container()
+        Container rightBlock = new Container()
                 .setSize(new V3(750, leftBlock.getSize().getY()))
                 .addChild(rightLayout, controlContainer);
 
-        val layout = new HorizontalLayout()
+        HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
 
@@ -146,19 +141,19 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private Container getControlContainer() {
-        val previousButton = new Button("\uE40C Назад")
+        Button previousButton = new Button("\uE40C Назад")
                 .setButtonColor(ButtonColor.BLUE)
                 .setId("previous-button")
                 .setOriginAndAlign(Relative.LEFT);
         previousButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex - 1));
 
-        val nextButton = new Button("Далее \uE40D")
+        Button nextButton = new Button("Далее \uE40D")
                 .setButtonColor(ButtonColor.BLUE)
                 .setId("next-button")
                 .setOriginAndAlign(Relative.RIGHT);
         nextButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex + 1));
 
-        val pageLayout = new HorizontalLayout()
+        HorizontalLayout pageLayout = new HorizontalLayout()
                 .setSpacing(8)
                 .setId("page-layout")
                 .setOriginAndAlign(Relative.CENTER);
@@ -170,18 +165,18 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void initSections() {
-        val availableTopics = playerData.getAvailableTopics();
-        val sections = tutorialSettings.getSections();
-        val tabs = sections.stream()
+        Set<String> availableTopics = playerData.getAvailableTopics();
+        List<TutorialSectionData> sections = tutorialSettings.getSections();
+        List<TabsElement> tabs = sections.stream()
                 .map(section -> {
-                    val hasAvailableTopics = section.getTopics().stream()
+                    boolean hasAvailableTopics = section.getTopics().stream()
                             .anyMatch(topic -> availableTopics.contains(topic.getId()));
 
-                    val sectionName = section.getSectionName();
-                    val element = new TabsElement(sectionName, (int) TextUtil.getLocalizedTextWidth(sectionName));
+                    String sectionName = section.getSectionName();
+                    TabsElement element = new TabsElement(sectionName, (int) TextUtil.getLocalizedTextWidth(sectionName));
                     element.setEnabled(hasAvailableTopics);
 
-                    val description = section.getSectionDescription();
+                    String description = section.getSectionDescription();
                     if (description != null && !description.isEmpty()) {
                         element.getTextElement().setTooltip(description);
                     }
@@ -195,8 +190,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void searchTopics(String input) {
         if (input.isEmpty()) {
-            val section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
-            val topics = section.getTopics();
+            TutorialSectionData section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
+            List<TutorialTopicData> topics = section.getTopics();
             setTopics(topics);
             return;
         }
@@ -205,16 +200,16 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             topicsScroll.clearChildren();
             searchInput.getElementById("loading-text").setEnabled(true);
 
-            val sendData = new ModTransfer()
+            ModTransfer sendData = new ModTransfer()
                     .writeInt(sectionsTabs.getSelectedIndex())
                     .writeString(input);
             getMenuManager().getWada().getChannelManager()
                     .send(WadaChannel.SEARCH_TOPICS_TUTORIAL_MENU, sendData);
         } else {
-            val topics = searchEngine.search(input).stream()
+            List<TutorialTopicData> topics = searchEngine.search(input).stream()
                     .filter(indexedTopic -> indexedTopic.getSectionIndex() == sectionsTabs.getSelectedIndex())
                     .map(indexedTopic -> {
-                        val section = tutorialSettings.getSections().get(indexedTopic.getSectionIndex());
+                        TutorialSectionData section = tutorialSettings.getSections().get(indexedTopic.getSectionIndex());
                         return section.getTopics().get(indexedTopic.getTopicIndex());
                     })
                     .collect(Collectors.toList());
@@ -225,15 +220,15 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     public void setTopics(List<TutorialTopicData> topics) {
         topicsScroll.clearChildren();
 
-        val availableTopics = playerData.getAvailableTopics();
-        val readTopics = playerData.getReadTopics();
+        Set<String> availableTopics = playerData.getAvailableTopics();
+        Set<String> readTopics = playerData.getReadTopics();
 
-        for (val tutorial : topics) {
-            val id = tutorial.getId();
+        for (TutorialTopicData tutorial : topics) {
+            String id = tutorial.getId();
             if (!availableTopics.contains(id)) continue;
 
-            val read = readTopics.contains(id);
-            val element = new TutorialArchiveElement(tutorial, read);
+            boolean read = readTopics.contains(id);
+            TutorialArchiveElement element = new TutorialArchiveElement(tutorial, read);
             element.registerEvent(ButtonLeftActionEvent.class, event -> openTopic(tutorial, 0));
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 if (readTopics.contains(id)) return;
@@ -241,8 +236,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 readTopics.add(id);
                 element.getUnreadText().setEnabled(false);
 
-                val channelManager = getMenuManager().getWada().getChannelManager();
-                val sendData = new ModTransfer()
+                ChannelManager channelManager = getMenuManager().getWada().getChannelManager();
+                ModTransfer sendData = new ModTransfer()
                         .writeString(id);
                 channelManager.send(WadaChannel.PLAYER_READ_ARCHIVE_TOPIC, sendData);
             });
@@ -261,34 +256,34 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void openTopic(TutorialTopicData tutorial, int pageIndex) {
         if (selectedTopic != null) {
-            val element = getElementById(selectedTopic.getId(), AbstractButton.class);
+            AbstractButton element = getElementById(selectedTopic.getId(), AbstractButton.class);
             if (element != null) element.setActiveInstant(true);
         }
         this.selectedTopic = tutorial;
         getElementById(tutorial.getId(), AbstractButton.class).setActiveInstant(false);
 
-        val title = tutorial.getTitle();
+        String title = tutorial.getTitle();
         titleText.setValue(title);
 
         switchTopicPage(pageIndex);
     }
 
     private void openFirstTutorial() {
-        val section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
-        val topics = section.getTopics();
+        TutorialSectionData section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
+        List<TutorialTopicData> topics = section.getTopics();
         if (topics.isEmpty()) {
             throw new IllegalStateException(String.format("Section '%s' has no topics", section.getSectionName()));
         }
 
-        val topic = topics.get(0);
+        TutorialTopicData topic = topics.get(0);
         openTopic(topic, 0);
     }
 
     public void openTopic(String id, int pageIndex) {
-        val sections = tutorialSettings.getSections();
-        for (var i = 0; i < sections.size(); i++) {
-            val section = sections.get(i);
-            for (val topic : section.getTopics()) {
+        List<TutorialSectionData> sections = tutorialSettings.getSections();
+        for (int i = 0; i < sections.size(); i++) {
+            TutorialSectionData section = sections.get(i);
+            for (TutorialTopicData topic : section.getTopics()) {
                 if (topic.getId().equals(id)) {
                     switchSection(i);
                     openTopic(topic, pageIndex);
@@ -301,7 +296,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void switchTopicPage(int pageIndex) {
-        val pages = selectedTopic.getPages();
+        List<TutorialTopicData.Page> pages = selectedTopic.getPages();
         if (pageIndex >= pages.size()) {
             throw new IllegalArgumentException(String.format(
                     "Tutorial '%s' page index ('%s') out of bounds", selectedTopic.getTitle(), pageIndex));
@@ -309,20 +304,20 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
         controlContainer.getElementById("previous-button", AbstractButton.class).setEnabled(pageIndex > 0);
         controlContainer.getElementById("next-button", AbstractButton.class).setEnabled(pageIndex < pages.size() - 1);
-        val pageLayout = controlContainer.getElementById("page-layout");
+        AbstractElement<?> pageLayout = controlContainer.getElementById("page-layout");
         pageLayout.clearChildren();
-        for (var i = 0; i < pages.size(); i++) {
-            val page = new CarvedRectangle()
+        for (int i = 0; i < pages.size(); i++) {
+            CarvedRectangle page = new CarvedRectangle()
                     .setColor(i == pageIndex ? Palette.BLUE : Palette.GREY_DARK_62)
                     .setSize(new V3(20, 20));
-            val index = i;
+            int index = i;
             page.registerEvent(MouseLeftClickEvent.class, event -> switchTopicPage(index));
             pageLayout.addChild(page);
         }
 
         this.selectedPageIndex = pageIndex;
 
-        val page = pages.get(pageIndex);
+        TutorialTopicData.Page page = pages.get(pageIndex);
         if (page.getImage() == null) {
             image.setEnabled(false);
         } else {
@@ -330,7 +325,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             ImageUtil.setTexture(image, page.getImage());
         }
 
-        var subtitle = page.getSubtitle();
+        String subtitle = page.getSubtitle();
 
         subtitleText.setValue(subtitle)
                 .setEnabled(subtitle != null && !subtitle.isEmpty());
@@ -345,8 +340,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         initSections();
 
         if (selectedTopic == null) {
-            val sections = tutorialSettings.getSections();
-            val firstAvailable = IntStream.range(0, sections.size())
+            List<TutorialSectionData> sections = tutorialSettings.getSections();
+            int firstAvailable = IntStream.range(0, sections.size())
                     .filter(index -> sectionsTabs.getElement(index).isEnabled())
                     .findFirst()
                     .orElseThrow(() -> new IllegalStateException("No available topics"));

@@ -2,7 +2,14 @@ package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
+import dev.matswuuu.wada.menu.checkers.CheckersMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
+import dev.matswuuu.wada.menu.game2048.Game2048MenuManager;
+import dev.matswuuu.wada.menu.gamechess.GameChessMenuManager;
+import dev.matswuuu.wada.menu.minesweeper.MinesweeperMenuManager;
+import dev.matswuuu.wada.menu.pacman.PacmanMenuManager;
+import dev.matswuuu.wada.menu.stacktower.StackTowerMenuManager;
+import dev.matswuuu.wada.menu.tictactoe.TicTacToeMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;
 import dev.xdark.clientapi.event.Listener;
 import gg.cristalix.enginex.Enginex;
@@ -10,7 +17,6 @@ import gg.cristalix.enginex.JavaMod;
 import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.val;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -82,11 +88,18 @@ public class WadaAddonsMod extends JavaMod {
         registerModule(DonateMenuManager::new);
         registerModule(BattlePassMenuManager::new);
         registerModule(TutorialMenuManager::new);
+        registerModule(Game2048MenuManager::new);
+        registerModule(CheckersMenuManager::new);
+        registerModule(GameChessMenuManager::new);
+        registerModule(MinesweeperMenuManager::new);
+        registerModule(TicTacToeMenuManager::new);
+        registerModule(StackTowerMenuManager::new);
+        registerModule(PacmanMenuManager::new);
 //        this.registerModule(Test.class);
     }
 
     public <T extends AbstractModule> void registerModule(Supplier<T> factory) {
-        val module = factory.get();
+        T module = factory.get();
         this.modules.put(module.getClass(), module);
         module.setWada(this);
         module.init();

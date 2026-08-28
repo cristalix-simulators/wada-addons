@@ -6,16 +6,15 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.battlepass.*;
 import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassLevel;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
+import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
-import lombok.AccessLevel;
 import lombok.SneakyThrows;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -26,36 +25,34 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
     /**
      * key - ID игрока
      * value - настройки меню
      */
-    final Map<UUID, BattlePassSettings> openSettings = new HashMap<>();
+    private final Map<UUID, BattlePassSettings> openSettings = new HashMap<>();
 
-    @NonFinal
-    BattlePassSettings battlePassSettings;
-    @NonFinal
-    BattlePassDataProvider dataProvider;
-    @NonFinal
-    BattlePassInfoProvider infoProvider;
+    private BattlePassSettings battlePassSettings;
+    private BattlePassDataProvider dataProvider;
+    private BattlePassInfoProvider infoProvider;
 
     public BattlePassMenuModule() {
         WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ITEM_BATTLE_PASS, (player, data) -> {
-            val playerId = player.getUniqueId();
-            val level = data.readInt();
-            val tier = data.readString();
-            val settings = openSettings.get(playerId);
+            UUID playerId = player.getUniqueId();
+            int level = data.readInt();
+            String tier = data.readString();
+            BattlePassSettings settings = openSettings.get(playerId);
 
-            val levelData = settings.getLevels().get(level);
-            val item = levelData.getItems().get(tier);
+            BattlePassLevel levelData = settings.getLevels().get(level);
+            BattlePassItem item = levelData.getItems().get(tier);
             if (item == null) {
                 log.warn("VIOLATION. Player {} tried to claim non-existing item for level {}, tier {}", playerId, level, tier);
                 return;
@@ -71,7 +68,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
                     log.warn("VIOLATION. Player {} tried to claim reward from blocked tier. Level {}, tier {}", playerId, level, tier);
                 }
 
-                val m = battlePassData.getClaimedRewards().get(level);
+                Set<String> m = battlePassData.getClaimedRewards().get(level);
                 if (m != null && m.contains(tier)) {
                     log.warn("VIOLATION. Player {} tried to claim already given reward for level {}, tier {}", playerId, level, tier);
                     return;
@@ -82,12 +79,12 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
             });
         });
         WadaAddons.registerWadaChannel(WadaChannel.CLAIM_MISSION_XP_BATTLE_PASS, (player, data) -> {
-            val periodIndex = data.readInt();
-            val missionIndex = data.readInt();
+            int periodIndex = data.readInt();
+            int missionIndex = data.readInt();
 
             dataProvider.apply(player).thenAccept(battlePassData -> {
-                val period = battlePassData.getMissionPeriods().get(periodIndex);
-                val mission = period.getMissions().get(missionIndex);
+                BattlePassMissionPeriod period = battlePassData.getMissionPeriods().get(periodIndex);
+                BattlePassMission mission = period.getMissions().get(missionIndex);
 
                 if (mission.getProgress() < mission.getRequired()) {
                     log.warn("VIOLATION. Player {} tried to get reward for period {}, mission {}",
@@ -97,9 +94,9 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
                 mission.setCanGetReward(false);
 
-                val levels = battlePassSettings.getLevels();
-                val currentLevel = battlePassData.getLevel();
-                val nextLevel = currentLevel <= levels.size() ?
+                List<BattlePassLevel> levels = battlePassSettings.getLevels();
+                int currentLevel = battlePassData.getLevel();
+                int nextLevel = currentLevel <= levels.size() ?
                         levels.get(currentLevel - 1).getRequiredExperience() : -1;
 
                 new PlayerGetBattlePassMissionXpEvent(player, period, mission, nextLevel).callEvent();
@@ -108,15 +105,15 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
         });
 //        WadaAddons.registerWadaChannel(WadaChannel.CLAIM_ALL_MISSION_XP_BATTLE_PASS, (player, data) -> {
 //            dataProvider.apply(player).thenAccept(battlePassData -> {
-//                val levels = battlePassSettings.getLevels();
+//                List<BattlePassLevel> levels = battlePassSettings.getLevels();
 //
-//                for (val period : battlePassData.getMissionPeriods()) {
-//                    for (val mission : period.getMissions()) {
+//                for (BattlePassMissionPeriod period : battlePassData.getMissionPeriods()) {
+//                    for (BattlePassMission mission : period.getMissions()) {
 //                        if (mission.getProgress() < mission.getRequired()) continue;
 //
 //                        mission.setCanGetReward(false);
-//                        val currentLevel = battlePassData.getLevel();
-//                        val nextLevel = currentLevel <= levels.size() ?
+//                        int currentLevel = battlePassData.getLevel();
+//                        int nextLevel = currentLevel <= levels.size() ?
 //                                levels.get(currentLevel - 1).getRequiredExperience() : -1;
 //
 //                        new PlayerGetBattlePassMissionXpEvent(player, period, mission, nextLevel).callEvent();
@@ -127,17 +124,17 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 //            });
 //        });
         WadaAddons.registerWadaChannel(WadaChannel.BUY_BATTLE_PASS, (player, data) -> {
-//            val tier = data.readString();
-            val event = new PlayerBuyBattlePassEvent(player, null);
+//            String tier = data.readString();
+            PlayerBuyBattlePassEvent event = new PlayerBuyBattlePassEvent(player, null);
             event.callEvent();
             event.getUpdateFuture().thenRun(() -> updatePlayerData(player));
         });
         WadaAddons.registerWadaChannel(WadaChannel.GIFT_BATTLE_PASS, (player, data) -> {
-//            val tier = data.readString();
-            val targetNick = data.readString();
+//            String tier = data.readString();
+            String targetNick = data.readString();
             new PlayerGiftBattlePassEvent(player, targetNick, null).callEvent();
 
-            val targetPlayer = Bukkit.getPlayer(targetNick);
+            Player targetPlayer = Bukkit.getPlayer(targetNick);
             if (targetPlayer != null) {
                 updatePlayerData(targetPlayer);
             }
@@ -149,13 +146,13 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
             String response;
 
-            val id = data.readInt();
+            int id = data.readInt();
             if (id == 0) {
                 response = infoProvider.getBuyModalText(player);
             } else if (id == 1) {
                 response = infoProvider.getGiftModalText(player);
             } else if (id == 2) {
-                val levels = data.readInt();
+                int levels = data.readInt();
                 response = infoProvider.getSkipLevelModalText(player, levels);
             } else {
                 throw new IllegalArgumentException("Unknown id " + id);
@@ -168,8 +165,8 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
                     .send(WadaChannel.PREFIX + WadaChannel.BATTLE_PASS_INFO_RESPONSE, player);
         });
         WadaAddons.registerWadaChannel(WadaChannel.SKIP_LEVELS_BATTLE_PASS, (player, data) -> {
-            val levels = data.readInt();
-            val event = new PlayerSkipLevelBattlePassEvent(player, levels);
+            int levels = data.readInt();
+            PlayerSkipLevelBattlePassEvent event = new PlayerSkipLevelBattlePassEvent(player, levels);
             event.callEvent();
             event.getUpdateFuture().thenRun(() -> updatePlayerData(player));
         });
@@ -189,7 +186,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     @Override
     public void sendSettings(@NotNull BattlePassSettings battlePassSettings,
                              @NotNull Player... players) {
-        for (val player : players) {
+        for (Player player : players) {
             openSettings.put(player.getUniqueId(), battlePassSettings);
         }
 
@@ -227,7 +224,7 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
 
     @Override
     public void updatePlayerData(@NotNull Player... players) {
-        for (val player : players) {
+        for (Player player : players) {
             dataProvider.apply(player).thenAccept(battlePassData -> updatePlayerData(player, battlePassData));
         }
     }
@@ -235,14 +232,14 @@ public class BattlePassMenuModule implements Listener, IBattlePassMenuModule {
     @EventHandler
     public void onPlayerPostJoin(PlayerPostJoinEvent event) {
         if (battlePassSettings != null) {
-            val player = event.getPlayer();
+            Player player = event.getPlayer();
             sendSettings(battlePassSettings, player);
         }
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        val playerId = event.getPlayer().getUniqueId();
+        UUID playerId = event.getPlayer().getUniqueId();
         openSettings.remove(playerId);
     }
 

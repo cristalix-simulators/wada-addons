@@ -2,11 +2,9 @@ package dev.matswuuu.wada.menu.donate.data;
 
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
 public class Currency {
@@ -27,11 +25,11 @@ public class Currency {
             .setCanTopUp(true);
 
     @NonNull
-    String key;
+    private String key;
     @NonNull
-    String emoji;
-    String tooltip;
-    boolean hidden;
-    boolean canTopUp;
+    private String emoji;
+    private String tooltip;
+    private boolean hidden;
+    private boolean canTopUp;
 
 }

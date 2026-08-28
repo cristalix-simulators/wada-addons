@@ -1,12 +1,9 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -18,29 +15,28 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.input.Input;
+import lombok.Getter;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PromoCodeModal extends GuiModal {
 
     @Getter
-    Input input;
+    private final Input input;
 
-    @NonFinal
-    boolean entered;
+    private boolean entered;
 
     public PromoCodeModal(DonateMenu donateMenu) {
-        val palette = donateMenu.getPalette();
+        DonateMenuPalette palette = donateMenu.getPalette();
         input = new Input()
                 .setPlaceholder("Промокод")
                 .setSize(new V3(294, 38));
-        val applyButton = new Button("Применить")
+        Button applyButton = new Button("Применить")
                 .setId("apply-button")
                 .setButtonColor(palette.getConfirmButtonColor())
                 .setSize(new V3(140, 38));
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (entered) return;
 
-            val text = input.getText();
+            String text = input.getText();
             if (text.isEmpty()) {
                 input.playFailAnimation();;
                 return;
@@ -48,24 +44,24 @@ public class PromoCodeModal extends GuiModal {
 
             entered = true;
 
-            val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
-            val sendData = new ModTransfer()
+            ChannelManager channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
+            ModTransfer sendData = new ModTransfer()
                     .writeString(text);
             channelManager.send(WadaChannel.ENTER_PROMO_CODE, sendData);
 
             applyButton.setActive(false);
         });
 
-        val cancelButton = new Button("Отмена")
+        Button cancelButton = new Button("Отмена")
                 .setButtonColor(palette.getCancelButtonColor())
                 .setSize(new V3(140, 38));
         cancelButton.registerEvent(ButtonLeftActionEvent.class, event -> close());
 
-        val buttonLayout = new HorizontalLayout()
+        HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(applyButton, cancelButton);
 
-        val root = new VerticalLayout()
+        VerticalLayout root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor())

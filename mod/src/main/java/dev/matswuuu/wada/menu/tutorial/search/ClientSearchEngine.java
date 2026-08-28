@@ -4,19 +4,14 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialSectionData;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import gg.cristalix.enginex.util.TextUtil;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
-import lombok.var;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ClientSearchEngine {
 
-    List<IndexedTopic> indexedTopics;
-    TutorialSearchMode searchMode;
+    private final List<IndexedTopic> indexedTopics;
+    private final TutorialSearchMode searchMode;
 
     public ClientSearchEngine(List<TutorialSectionData> sections,
                               TutorialSearchMode searchMode) {
@@ -40,10 +35,10 @@ public class ClientSearchEngine {
     }
 
     private Set<String> tokenize(TutorialTopicData topic, TutorialSearchMode searchMode) {
-        val tokens = tokenizeAndNormalize(topic.getTitle());
+        Set<String> tokens = tokenizeAndNormalize(topic.getTitle());
 
         if (searchMode == TutorialSearchMode.CLIENT_AGGRESSIVE) {
-            for (val page : topic.getPages()) {
+            for (TutorialTopicData.Page page : topic.getPages()) {
                 tokens.addAll(tokenizeAndNormalize(page.getText()));
             }
         }
@@ -52,14 +47,14 @@ public class ClientSearchEngine {
     }
 
     private List<IndexedTopic> indexTopics(List<TutorialSectionData> sections) {
-        val indexedTopics = new ArrayList<IndexedTopic>();
-        for (var i = 0; i < sections.size(); i++) {
-            val section = sections.get(i);
-            val topics = section.getTopics();
-            for (var j = 0; j < topics.size(); j++) {
-                val topic = topics.get(j);
-                val tokens = tokenize(topic, searchMode);
-                val indexedTopic = new IndexedTopic(i, j, tokens);
+        List<IndexedTopic> indexedTopics = new ArrayList<>();
+        for (int i = 0; i < sections.size(); i++) {
+            TutorialSectionData section = sections.get(i);
+            List<TutorialTopicData> topics = section.getTopics();
+            for (int j = 0; j < topics.size(); j++) {
+                TutorialTopicData topic = topics.get(j);
+                Set<String> tokens = tokenize(topic, searchMode);
+                IndexedTopic indexedTopic = new IndexedTopic(i, j, tokens);
                 indexedTopics.add(indexedTopic);
             }
         }
@@ -67,7 +62,7 @@ public class ClientSearchEngine {
     }
 
     public List<IndexedTopic> search(String input) {
-        val normalizedInput = tokenizeAndNormalize(input);
+        Set<String> normalizedInput = tokenizeAndNormalize(input);
         return indexedTopics.stream()
                 .filter(indexed -> matches(indexed.getTokens(), normalizedInput))
                 .collect(Collectors.toList());

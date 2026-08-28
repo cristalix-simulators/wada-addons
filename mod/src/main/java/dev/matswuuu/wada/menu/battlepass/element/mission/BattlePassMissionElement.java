@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.battlepass.element.mission;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
@@ -18,29 +19,26 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 public class BattlePassMissionElement extends CarvedRectangle {
 
     public BattlePassMissionElement(BattlePassMenu menu,
                                     BattlePassMission mission,
                                     int period, int index) {
-        val progress = mission.getProgress();
-        val required = mission.getRequired();
+        long progress = mission.getProgress();
+        long required = mission.getRequired();
 
-        val missionText = new Text(mission.getText())
+        Text missionText = new Text(mission.getText())
                 .setAutoSkip(330)
                 .setPos(new V3(14, 14));
-        val givenText = new Text("\uE0EB")
+        Text givenText = new Text("\uE0EB")
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
                 .setEnabled(false);
 
-        val progressBar = new ProgressBar()
+        ProgressBar progressBar = new ProgressBar()
                 .setProgress((double) progress / required)
                 .setCarveSize(2)
                 .setColor(Palette.GREY_DARK_62)
@@ -57,7 +55,7 @@ public class BattlePassMissionElement extends CarvedRectangle {
                 .setOrigin(Relative.BOTTOM_LEFT)
                 .setAlign(Relative.TOP_LEFT);
 
-        val experienceButton = new Button(String.format("Награда: %s \uE1A6", mission.getExperienceReward()))
+        Button experienceButton = new Button(String.format("Награда: %s \uE1A6", mission.getExperienceReward()))
                 .setCarveCorners(false, false, true, true)
                 .setButtonColor(ButtonColor.GRAY)
                 .setSize(new V3(362, 44))
@@ -67,14 +65,14 @@ public class BattlePassMissionElement extends CarvedRectangle {
             givenText.setEnabled(true);
             experienceButton.setTooltip((TooltipData) null);
 
-            val channelManager = menu.getMenuManager().getWada().getChannelManager();
-            val sendData = new ModTransfer()
+            ChannelManager channelManager = menu.getMenuManager().getWada().getChannelManager();
+            ModTransfer sendData = new ModTransfer()
                     .writeInt(period)
                     .writeInt(index);
             channelManager.send(WadaChannel.CLAIM_MISSION_XP_BATTLE_PASS, sendData);
         });
 
-        val canGet = mission.isCanGetReward();
+        boolean canGet = mission.isCanGetReward();
         if (progress >= required && canGet) {
             experienceButton.setActive(true);
             experienceButton.setTooltip("\uE3FE Забрать награду");

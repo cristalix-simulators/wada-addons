@@ -14,7 +14,6 @@ import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,47 +23,46 @@ import java.util.*;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 public class DonateItemData extends DonateObject {
 
     @NotNull
-    List<TagData> tags = new ArrayList<>();
+    private List<TagData> tags = new ArrayList<>();
 
     /**
      * URL или ResourceLocation
      */
     @Nullable
-    String image;
+    private String image;
     /**
      * Если image == null, то будет использован ItemStack
      */
     @Nullable
-    ItemStack itemStack;
+    private ItemStack itemStack;
 
     @NotNull
-    String name;
+    private String name;
     @NotNull
-    String description;
+    private String description;
 
     /**
      * Скидка в диапазоне от 0 до 1
      */
-    double discount;
+    private double discount;
     @NotNull
-    ItemPrice price;
+    private ItemPrice price;
     @NotNull
-    ItemAmount amount;
+    private ItemAmount amount;
     /**
      * Список валют, за которые можно подарить предмет.
      * Если список пустой, то кнопки "Подарить" не будет.
      */
-    Set<String> gift = new HashSet<>();
-    Color rarityColor = Palette.GRAY_DARK_62;
+    private Set<String> gift = new HashSet<>();
+    private Color rarityColor = Palette.GRAY_DARK_62;
 
     @Expose
     @NotNull
-    List<ContentItem> content = new ArrayList<>();
+    private List<ContentItem> content = new ArrayList<>();
 
     public DonateItemData() {
         this.clazz = "item";
@@ -109,7 +107,7 @@ public class DonateItemData extends DonateObject {
             setPrice(new StaticItemPrice());
         }
 
-        val staticPrice = (StaticItemPrice) this.price;
+        StaticItemPrice staticPrice = (StaticItemPrice) this.price;
         staticPrice.addPrice(currencyKey, price);
         return this;
     }
@@ -123,7 +121,7 @@ public class DonateItemData extends DonateObject {
             setPrice(new DynamicItemPrice());
         }
 
-        val dynamicPrice = (DynamicItemPrice) this.price;
+        DynamicItemPrice dynamicPrice = (DynamicItemPrice) this.price;
         dynamicPrice.addPrice(currencyKey, amount, price);
         return this;
     }

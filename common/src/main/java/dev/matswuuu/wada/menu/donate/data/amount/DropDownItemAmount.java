@@ -2,19 +2,17 @@ package dev.matswuuu.wada.menu.donate.data.amount;
 
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 
 import java.util.List;
 
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
 public class DropDownItemAmount extends ItemAmount {
 
-    List<Integer> amounts;
+    private List<Integer> amounts;
 
     @Override
     public boolean isSingle() {

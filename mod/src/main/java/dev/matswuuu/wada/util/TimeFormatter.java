@@ -5,9 +5,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.var;
 
 import java.text.DecimalFormat;
 import java.util.*;
@@ -15,7 +12,6 @@ import java.util.concurrent.TimeUnit;
 
 @Accessors(fluent = true, chain = true)
 @Setter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class TimeFormatter {
 
@@ -28,10 +24,10 @@ public class TimeFormatter {
     public static final long MONTH = 30 * DAY;
     public static final long YEAR = 365 * DAY;
 
-    Collection<TimeField> fields = new HashSet<>();
-    long end;
+    private final Collection<TimeField> fields = new HashSet<>();
+    private final long end;
 
-    DecimalFormat format = new DecimalFormat("#.##");
+    private final DecimalFormat format = new DecimalFormat("#.##");
 
     public static TimeFormatter of(TimeUnit timeUnit, long time) {
         return new TimeFormatter(timeUnit.toMillis(time));
@@ -51,55 +47,55 @@ public class TimeFormatter {
     }
 
     public String get(String beforeTime) {
-        var args = new ArrayList<>();
+        ArrayList<Object> args = new ArrayList<>();
         args.add(beforeTime);
 
-        var difference = end;
+        long difference = end;
 
         if (fields.contains(TimeField.YEAR)) {
-            var years = difference / YEAR;
+            long years = difference / YEAR;
             difference = difference % YEAR;
             if (years > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_YEAR, years));
             }
         }
         if (fields.contains(TimeField.MONTH)) {
-            var months = difference / MONTH;
+            long months = difference / MONTH;
             difference = difference % MONTH;
             if (months > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_MONTH, months));
             }
         }
         if (fields.contains(TimeField.WEEK)) {
-            var weeks = difference / WEEK;
+            long weeks = difference / WEEK;
             difference = difference % WEEK;
             if (weeks > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_WEEK, weeks));
             }
         }
         if (fields.contains(TimeField.DAY)) {
-            var days = difference / DAY;
+            long days = difference / DAY;
             difference = difference % DAY;
             if (days > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_DAY, days));
             }
         }
         if (fields.contains(TimeField.HOUR)) {
-            var hours = difference / HOUR;
+            long hours = difference / HOUR;
             difference = difference % HOUR;
             if (hours > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_HOUR, hours));
             }
         }
         if (fields.contains(TimeField.MINUTE)) {
-            var minutes = difference / MINUTE;
+            long minutes = difference / MINUTE;
             difference = difference % MINUTE;
             if (minutes > 0) {
                 args.add(I18n.of(WadaTranslate.UTIL_TIME_MINUTE, minutes));
             }
         }
         if (fields.contains(TimeField.SECOND)) {
-            var ms = (double) difference / SECOND;
+            double ms = (double) difference / SECOND;
             args.add(I18n.of(WadaTranslate.UTIL_TIME_SECOND, format.format(ms)));
         }
 

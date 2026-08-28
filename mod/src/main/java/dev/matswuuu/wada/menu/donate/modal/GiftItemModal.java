@@ -3,18 +3,16 @@ package dev.matswuuu.wada.menu.donate.modal;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
+import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.element.input.AbstractTextInput;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -30,75 +28,70 @@ import gg.cristalix.enginex.element.input.Input;
 
 @Accessors(chain = true)
 @Setter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class GiftItemModal extends GuiModal {
 
-    DonateMenu donateMenu;
-    DonateMenuPalette palette;
-    Text itemInfoText;
-    HorizontalLayout itemInfoLayout;
+    private final DonateMenu donateMenu;
+    private final DonateMenuPalette palette;
+    private final Text itemInfoText;
+    private final HorizontalLayout itemInfoLayout;
 
-    @NonFinal
-    CompoundDisplay display;
+    private CompoundDisplay display;
 
-    @NonFinal
-    DonateItemData itemData;
-    @NonFinal
-    String currencyKey;
-    @NonFinal
-    int amount;
+    private DonateItemData itemData;
+    private String currencyKey;
+    private int amount;
 
     public GiftItemModal(DonateMenu donateMenu) {
         this.donateMenu = donateMenu;
         this.palette = donateMenu.getPalette();
 
-        val titleText = new Text("Оформление подарка");
-        val titleContainer = new Container()
+        Text titleText = new Text("Оформление подарка");
+        Container titleContainer = new Container()
                 .setSize(new V3(378, 16))
                 .addChild(titleText);
 
-        val line = new Rectangle()
+        Rectangle line = new Rectangle()
                 .setColor(palette.getModalDividerColor())
                 .setSize(new V3(350, 2))
                 .setPos(new V3(0, -2));
 
-        val infoText = new Text("§7О подарке");
+        Text infoText = new Text("§7О подарке");
 
         itemInfoText = new Text();
         itemInfoLayout = new HorizontalLayout()
                 .setSpacing(24);
-        val infoLayout = new VerticalLayout()
+        VerticalLayout infoLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor())
                 .addChild(infoText, line.clone(), itemInfoLayout);
 
-        val receiverText = new Text("§7Получатель");
-        val receiverInput = new Input()
+        Text receiverText = new Text("§7Получатель");
+        Input receiverInput = new Input()
                 .setPlaceholder("\uE0CD Поиск игрока")
                 .setTabCompletionId("donate-menu")
                 .setFilter(AbstractTextInput.EXTENDED_FILTER)
                 .setId("player-search-input")
                 .setSize(new V3(350, 38))
                 .setMaxLength(16);
-        val receiverLayout = new VerticalLayout()
+        VerticalLayout receiverLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor())
                 .addChild(receiverText, line.clone(), receiverInput);
 
-        val sendButton = new Button("Отправить")
+        Button sendButton = new Button("Отправить")
                 .setId("gift-topUp-button")
                 .setButtonColor(palette.getConfirmButtonColor())
                 .setSize(new V3(182, 38));
-        val cancelButton = new Button("Отмена")
+        Button cancelButton = new Button("Отмена")
                 .setButtonColor(palette.getCancelButtonColor())
                 .setSize(new V3(182, 38));
-        val buttonLayout = new HorizontalLayout()
+        HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(sendButton, cancelButton);
 
-        val root = new VerticalLayout()
+        VerticalLayout root = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor())
@@ -111,7 +104,7 @@ public class GiftItemModal extends GuiModal {
         sendButton.registerEvent(ButtonLeftActionEvent.class, e -> {
             animateClosing();
 
-            val sendData = new ModTransfer()
+            ModTransfer sendData = new ModTransfer()
                     .writeString(itemData.getKey())
                     .writeInt(amount)
                     .writeString(currencyKey)
@@ -129,8 +122,8 @@ public class GiftItemModal extends GuiModal {
     }
 
     private void animateClosing() {
-        val buyModal = donateMenu.getBuyItemModal();
-        val root = buyModal.getRoot();
+        BuyItemModal buyModal = donateMenu.getBuyItemModal();
+        VerticalLayout root = buyModal.getRoot();
         if (Animation.hasAnimation(root, "open_close")) return;
 
         close();
@@ -151,8 +144,8 @@ public class GiftItemModal extends GuiModal {
         itemInfoLayout.clearChildren()
                         .addChild(display.getElement(), itemInfoText);
 
-        val donateSettings = donateMenu.getDonateSettings();
-        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+        DonateSettings donateSettings = donateMenu.getDonateSettings();
+        BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();
         itemInfoText.setValue(
                 itemData.getName(),
                 "Количество: §a" + amount,

@@ -2,7 +2,6 @@ package dev.matswuuu.wada.menu.donate.data;
 
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;
 
@@ -14,7 +13,6 @@ import java.util.Set;
 @Builder
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @NoArgsConstructor
 @AllArgsConstructor
 public class BalanceData {
@@ -23,15 +21,15 @@ public class BalanceData {
      * Ключ - ID валюты, значение - сумма
      */
     @NotNull
-    Map<String, Integer> balanceMap = new HashMap<>();
+    private Map<String, Integer> balanceMap = new HashMap<>();
     /**
      * Предметы, которые больше нельзя купить. Отмечаются
      * как "Куплено"
      */
     @NotNull
-    Set<String> purchasedItems = new HashSet<>();
+    private Set<String> purchasedItems = new HashSet<>();
     @NotNull
-    Map<String, Map<DonateItemMetadataKey, String>> itemsMetadataMap = new HashMap<>();
+    private Map<String, Map<DonateItemMetadataKey, String>> itemsMetadataMap = new HashMap<>();
 
     public BalanceData(@NotNull Map<String, Integer> balanceMap) {
         this.balanceMap = balanceMap;

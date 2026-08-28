@@ -3,16 +3,13 @@ package dev.matswuuu.wada.menu.donate.element;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
@@ -20,26 +17,24 @@ import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.input.Input;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AmountInput extends Input {
 
-    CarvedRectangle leftButton;
-    CarvedRectangle rightButton;
+    private final CarvedRectangle leftButton;
+    private final CarvedRectangle rightButton;
 
-    int min;
-    int max;
-    DonateMenuPalette palette;
+    private final int min;
+    private final int max;
+    private final DonateMenuPalette palette;
 
     @Getter
-    @NonFinal
-    int amount;
+    private int amount;
 
     public AmountInput(DonateMenuPalette palette, int min, int max) {
         this.palette = palette;
         this.min = min;
         this.max = max;
 
-        val leftText = new Text("\uE40C")
+        Text leftText = new Text("\uE40C")
                 .setRotation(new V3(0, 0, -90))
                 .setPos(new V3(2, 0))
                 .setOriginAndAlign(Relative.CENTER);
@@ -52,7 +47,7 @@ public class AmountInput extends Input {
                 .addChild(leftText);
         leftButton.registerEvent(HoverEvent.class, event -> {
             Animation.stop(genericThis, "interactive");
-            val color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
+            Color color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
             leftButton.smoothChangeColor(color, 0.13);
         });
         leftButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
@@ -60,7 +55,7 @@ public class AmountInput extends Input {
             SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
         });
 
-        val rightText = new Text("\uE40C")
+        Text rightText = new Text("\uE40C")
                 .setRotation(new V3(0, 0, 90))
                 .setPos(new V3(-2, 0))
                 .setOriginAndAlign(Relative.CENTER);
@@ -74,7 +69,7 @@ public class AmountInput extends Input {
         rightButton.registerEvent(HoverEvent.class, event -> {
             if (Animation.hasAnimation(this, "fail")) return;
             Animation.stop(this, "interactive");
-            val color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
+            Color color = event.isHover() ? palette.getAmountButtonHoverColor() : palette.getAmountButtonDefaultColor();
             rightButton.smoothChangeColor(color, 0.13);
         });
         rightButton.registerEvent(MouseLeftReleaseEvent.class, event -> {
@@ -110,10 +105,10 @@ public class AmountInput extends Input {
     }
 
     private <T extends AbstractCarvedRectangle<T>> AnimationClip<?> fadeToFail(T element) {
-        val originalColor = palette.getAmountFailBaseColor();
-        val originalOutlineColor = Palette.getOutlineColor(originalColor);
-        val failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
-        val failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
+        Color originalColor = palette.getAmountFailBaseColor();
+        Color originalOutlineColor = Palette.getOutlineColor(originalColor);
+        Color failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
+        Color failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {
@@ -124,10 +119,10 @@ public class AmountInput extends Input {
     }
 
     private <T extends AbstractCarvedRectangle<T>> AnimationClip<?> fadeBack(T element) {
-        val originalColor = palette.getAmountFailBaseColor();
-        val originalOutlineColor = Palette.getOutlineColor(originalColor);
-        val failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
-        val failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
+        Color originalColor = palette.getAmountFailBaseColor();
+        Color originalOutlineColor = Palette.getOutlineColor(originalColor);
+        Color failColor = palette.getAmountFailColor().alpha(originalColor.getAlpha());
+        Color failOutlineColor = Palette.getOutlineColor(palette.getAmountFailColor()).alpha(originalOutlineColor.getAlpha());
         return new AnimationClip<>(
                 element, "fail", 0.26, Animation.DEFAULT_OUT_ANIMATION,
                 (e, progress) -> {

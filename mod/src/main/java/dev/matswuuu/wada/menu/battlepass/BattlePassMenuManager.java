@@ -6,19 +6,16 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.util.GsonUtil;
-import lombok.AccessLevel;
+import gg.cristalix.enginex.element.screen.type.GuiModal;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BattlePassMenuManager extends AbstractModule {
 
-    BattlePassMenu battlePassMenu;
+    private BattlePassMenu battlePassMenu;
     @Getter
-    BattlePassSettings battlePassSettings;
+    private BattlePassSettings battlePassSettings;
     @Getter
-    BattlePassData battlePassData;
+    private BattlePassData battlePassData;
 
     private void setBattlePassSettings(BattlePassSettings battlePassSettings) {
         this.battlePassSettings = battlePassSettings;
@@ -29,20 +26,20 @@ public class BattlePassMenuManager extends AbstractModule {
     @Override
     public void init() {
         registerChannel(WadaChannel.SETTINGS_BATTLE_PASS_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_BATTLE_PASS_MENU) {
-                val json = data.readString();
-                val settings = GsonUtil.fromJson(json, BattlePassSettings.class);
+                String json = data.readString();
+                BattlePassSettings settings = GsonUtil.fromJson(json, BattlePassSettings.class);
                 setBattlePassSettings(settings);
             }
         });
         registerChannel(WadaChannel.DATA_BATTLE_PASS_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.DATA_BATTLE_PASS_MENU) {
-                val json = data.readString();
+                String json = data.readString();
                 this.battlePassData = GsonUtil.fromJson(json, BattlePassData.class);
 
-                for (val modal : battlePassMenu.getModalList()) {
+                for (GuiModal modal : battlePassMenu.getModalList()) {
                     if (modal.isActive()) modal.close();
                 }
 
@@ -50,16 +47,16 @@ public class BattlePassMenuManager extends AbstractModule {
             }
         });
         registerChannel(WadaChannel.OPEN_BATTLE_PASS_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_BATTLE_PASS_MENU) {
                 battlePassMenu.open();
             }
         });
         registerChannel(WadaChannel.BATTLE_PASS_INFO_RESPONSE, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SKIP_LEVEL_INFO_BATTLE_PASS_MENU) {
-                val id = data.readInt();
-                val text = data.readString();
+                int id = data.readInt();
+                String text = data.readString();
 
                 if (id == 0) {
                     battlePassMenu.getBuyModal().setInfoText(text);

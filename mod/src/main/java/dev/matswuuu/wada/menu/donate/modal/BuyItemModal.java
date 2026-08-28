@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
@@ -8,8 +9,10 @@ import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.data.DonateItemMetadataKey;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
+import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.AmountInput;
 import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
@@ -18,6 +21,7 @@ import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
+import dev.xdark.clientapi.item.ItemStack;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.element.*;
@@ -38,38 +42,34 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
-import lombok.var;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuyItemModal extends GuiModal {
 
-    final DonateMenu donateMenu;
-    final DonateMenuPalette palette;
+    private final DonateMenu donateMenu;
+    private final DonateMenuPalette palette;
     @Getter
-    final VerticalLayout root;
-    final Text loadingText;
+    private final VerticalLayout root;
+    private final Text loadingText;
 
-    VerticalLayout leftBlock;
-    VerticalLayout rightBlock;
-    Text totalBoughtText;
-    Text itemPriceText;
-    Container itemNameTextContainer;
-    Container imageContainer;
-    Text descriptionText;
-    VerticalScrollView<?> descriptionScroll;
+    private VerticalLayout leftBlock;
+    private VerticalLayout rightBlock;
+    private Text totalBoughtText;
+    private Text itemPriceText;
+    private Container itemNameTextContainer;
+    private Container imageContainer;
+    private Text descriptionText;
+    private VerticalScrollView<?> descriptionScroll;
 
-    DonateItemData itemData;
-    int selectedAmount;
-    String selectedCurrency;
+    private DonateItemData itemData;
+    private int selectedAmount;
+    private String selectedCurrency;
 
     public BuyItemModal(DonateMenu donateMenu) {
         this.donateMenu = donateMenu;
@@ -102,7 +102,7 @@ public class BuyItemModal extends GuiModal {
         registerEvent(BalanceDataUpdateEvent.class, event -> {
             if (itemData == null) return;
 
-            val balanceData = event.getBalanceData();
+            BalanceData balanceData = event.getBalanceData();
             if (balanceData.getPurchasedItems().contains(itemData.getKey())) {
                 itemData = null;
                 close();
@@ -113,21 +113,21 @@ public class BuyItemModal extends GuiModal {
     }
 
     private int getPrice() {
-        val priceMap = itemData.getPrice().getPrice(selectedAmount);
-        val originalPrice = priceMap.get(selectedCurrency);
-        val discount = itemData.getDiscount();
+        Map<String, Integer> priceMap = itemData.getPrice().getPrice(selectedAmount);
+        Integer originalPrice = priceMap.get(selectedCurrency);
+        double discount = itemData.getDiscount();
         return (int) (originalPrice * (1 - discount));
     }
 
     private void setSelectedAmount(int selectedAmount) {
         this.selectedAmount = selectedAmount;
-        val donateSettings = donateMenu.getDonateSettings();
-        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+        DonateSettings donateSettings = donateMenu.getDonateSettings();
+        BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();
 
-        val texts = new ArrayList<String>();
+        List<String> texts = new ArrayList<>();
         texts.add(itemData.getName());
-        for (val currencyKey : itemData.getPrice().getCurrencies()) {
-            val priceText = ItemPriceText.format(itemData, donateSettings, balanceData, currencyKey, selectedAmount);
+        for (String currencyKey : itemData.getPrice().getCurrencies()) {
+            String priceText = ItemPriceText.format(itemData, donateSettings, balanceData, currencyKey, selectedAmount);
             texts.add(priceText);
         }
 
@@ -139,8 +139,8 @@ public class BuyItemModal extends GuiModal {
     }
 
     private void setMetadata(Map<DonateItemMetadataKey, String> metadata) {
-        val totalBought = metadata.get(DonateItemMetadataKey.TOTAL_BOUGHT);
-        val maxLimit = metadata.get(DonateItemMetadataKey.MAX_LIMIT);
+        String totalBought = metadata.get(DonateItemMetadataKey.TOTAL_BOUGHT);
+        String maxLimit = metadata.get(DonateItemMetadataKey.MAX_LIMIT);
 
         if (totalBought != null && maxLimit != null) {
             totalBoughtText.setValue(String.format("Куплено §a%s§r из §a%s§r", totalBought, maxLimit));
@@ -150,8 +150,8 @@ public class BuyItemModal extends GuiModal {
     }
 
     private Container getHeader(BalanceData balanceData) {
-        val titleText = new Text("Приобретение товара");
-        val currencyLayout = new BalanceLayout(donateMenu);
+        Text titleText = new Text("Приобретение товара");
+        BalanceLayout currencyLayout = new BalanceLayout(donateMenu);
         currencyLayout.setOriginAndAlign(Relative.TOP_RIGHT);
         currencyLayout.update(balanceData);
         return new Container()
@@ -160,25 +160,25 @@ public class BuyItemModal extends GuiModal {
     }
 
     private AbstractElement<?> getAmountElement() {
-        val amount = itemData.getAmount();
+        ItemAmount amount = itemData.getAmount();
         if (amount.isSingle()) return null;
 
         if (amount instanceof DropDownItemAmount) {
-            val amounts = ((DropDownItemAmount) amount).getAmounts();
+            List<Integer> amounts = ((DropDownItemAmount) amount).getAmounts();
             if (amounts.size() == 1) return new Container();
 
-            val names = amounts.stream().map(WadaUtil::format).collect(Collectors.toList());
-            val dropDownList = new DropDownList(names)
+            List<String> names = amounts.stream().map(WadaUtil::format).collect(Collectors.toList());
+            DropDownList dropDownList = new DropDownList(names)
                     .setColor(palette.getDropdownColor())
                     .setSize(new V3(234, 38));
             dropDownList.registerEvent(DropDownListSelectEvent.class, event -> {
-                val index = event.getIndex();
+                int index = event.getIndex();
                 setSelectedAmount(amounts.get(index));
             });
             return dropDownList;
         } else if (amount instanceof InputItemAmount) {
-            val input = (InputItemAmount) amount;
-            val element = new AmountInput(palette, input.getMin(), input.getMax());
+            InputItemAmount input = (InputItemAmount) amount;
+            AmountInput element = new AmountInput(palette, input.getMin(), input.getMax());
             element.registerEvent(InputTextUpdateEvent.class, event ->
                     setSelectedAmount(element.getAmount())
             );
@@ -189,9 +189,9 @@ public class BuyItemModal extends GuiModal {
     }
 
     private VerticalLayout getLeftBlock() {
-        val tagLayout = new TagLayout(itemData.getTags(), 234, palette);
+        TagLayout tagLayout = new TagLayout(itemData.getTags(), 234, palette);
 
-        val display = itemData.getImage() == null ?
+        CompoundDisplay display = itemData.getImage() == null ?
                 new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
         display.getElement()
                 .setSize(new V3(128, 128))
@@ -207,16 +207,16 @@ public class BuyItemModal extends GuiModal {
         itemPriceText = new Text()
                 .setAutoSkip(234)
                 .setOriginAndAlign(Relative.TOP_LEFT);
-        val totalBoughtTextContainer = new VerticalLayout()
+        VerticalLayout totalBoughtTextContainer = new VerticalLayout()
                 .addChild(totalBoughtText);
         itemNameTextContainer = new Container()
                 .addChild(itemPriceText);
 
-        val textLayout = new VerticalLayout()
+        VerticalLayout textLayout = new VerticalLayout()
                 .setSpacing(14)
                 .addChild(totalBoughtTextContainer, itemNameTextContainer);
 
-        val leftBlock = new VerticalLayout()
+        VerticalLayout leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor())
@@ -224,7 +224,7 @@ public class BuyItemModal extends GuiModal {
                 .setOutlineGradientHeight(0.4)
                 .setOriginAndAlign(Relative.TOP)
                 .addChild(tagLayout, imageContainer, textLayout);
-        val amountElement = getAmountElement();
+        AbstractElement<?> amountElement = getAmountElement();
         if (amountElement != null) {
             leftBlock.addChild(amountElement);
         }
@@ -233,8 +233,8 @@ public class BuyItemModal extends GuiModal {
     }
 
     private VerticalLayout getDescriptionLayout() {
-        val titleText = new Text("§7Описание");
-        val line = new Rectangle()
+        Text titleText = new Text("§7Описание");
+        Rectangle line = new Rectangle()
                 .setColor(palette.getModalDividerColor())
                 .setSize(new V3(514, 2))
                 .setPos(new V3(0, -2));
@@ -257,16 +257,16 @@ public class BuyItemModal extends GuiModal {
     }
 
     private void updateButtons() {
-        val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
-        val buttonsLayout = getElementById("buttons-layout");
-        val buyButton = getElementById("buy-topUp-button", AbstractButton.class);
-        val giftButton = getElementById("gift-button", AbstractButton.class);
-        val price = getPrice();
+        BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+        AbstractElement<?> buttonsLayout = getElementById("buttons-layout");
+        AbstractButton buyButton = getElementById("buy-topUp-button", AbstractButton.class);
+        AbstractButton giftButton = getElementById("gift-button", AbstractButton.class);
+        int price = getPrice();
 
-        val purchased = balanceData.getPurchasedItems().contains(itemData.getKey());
-        val canGift = itemData.getGift().contains(selectedCurrency);
+        boolean purchased = balanceData.getPurchasedItems().contains(itemData.getKey());
+        boolean canGift = itemData.getGift().contains(selectedCurrency);
         giftButton.setEnabled(canGift);
-        val currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
+        Currency currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
 
         if (balanceData.getBalance(selectedCurrency) >= price) {
             giftButton.setActiveInstant(true);
@@ -285,67 +285,67 @@ public class BuyItemModal extends GuiModal {
                     .setActiveInstant(false);
         }
 
-        val currenciesKey = itemData.getPrice().getCurrencies();
-        val maxX = currenciesKey.size() == 1 ? 514D : 424D;
+        Collection<String> currenciesKey = itemData.getPrice().getCurrencies();
+        double maxX = currenciesKey.size() == 1 ? 514D : 424D;
 
-        val buttons = buttonsLayout.getChildren().stream()
+        List<AbstractElement<?>> buttons = buttonsLayout.getChildren().stream()
                 .filter(child -> child instanceof AbstractButton<?>)
                 .filter(AbstractElement::isEnabled)
                 .collect(Collectors.toList());
-        val buttonsAmount = buttons.size();
-        val buttonSize = new V3((maxX - (buttonsAmount - 1) * 14) / buttonsAmount, 38);
-        for (val button : buttons) {
+        int buttonsAmount = buttons.size();
+        V3 buttonSize = new V3((maxX - (buttonsAmount - 1) * 14) / buttonsAmount, 38);
+        for (AbstractElement<?> button : buttons) {
             button.setSize(buttonSize);
         }
     }
 
     private HorizontalLayout getButtonLayout() {
-        val layout = new HorizontalLayout()
+        HorizontalLayout layout = new HorizontalLayout()
                 .setId("buttons-layout")
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(palette.getModalBackgroundColor());
 
-        val currenciesKey = itemData.getPrice().getCurrencies();
-        val donateSettings = donateMenu.getDonateMenuManager().getDonateSettings();
-        val currencies = currenciesKey.stream()
+        Collection<String> currenciesKey = itemData.getPrice().getCurrencies();
+        DonateSettings donateSettings = donateMenu.getDonateMenuManager().getDonateSettings();
+        List<Currency> currencies = currenciesKey.stream()
                 .map(donateSettings::getCurrency)
                 .collect(Collectors.toList());
         selectedCurrency = currencies.get(0).getKey();
 
         if (currenciesKey.size() > 1) {
-            val emojis = currencies.stream()
+            List<String> emojis = currencies.stream()
                     .map(Currency::getEmoji)
                     .collect(Collectors.toList());
-            val currencyDropDown = new DropDownList(emojis)
+            DropDownList currencyDropDown = new DropDownList(emojis)
                     .setSize(new V3(76, 38))
                     .setColor(palette.getDropdownColor())
                     .setTooltip(donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip());
 
             currencyDropDown.registerEvent(DropDownListSelectEvent.class, event -> {
-                val index = event.getIndex();
+                int index = event.getIndex();
                 selectedCurrency = currencies.get(index).getKey();
                 updateButtons();
 
-                val tooltip = donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip();
+                String tooltip = donateMenu.getDonateSettings().getCurrency(selectedCurrency).getTooltip();
                 currencyDropDown.setTooltip(tooltip);
             });
 
             layout.addChild(currencyDropDown);
         }
 
-        val buyButton = new Button()
+        Button buyButton = new Button()
                 .setId("buy-topUp-button");
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            val balanceData = donateMenu.getDonateMenuManager().getBalanceData();
-            val currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
-            val price = getPrice();
+            BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();
+            Currency currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
+            int price = getPrice();
 
             if (balanceData.getBalance(selectedCurrency) >= price) {
                 donateMenu.buyItem(itemData, selectedAmount, selectedCurrency);
                 buyButton.setActiveInstant(false);
             } else if (currency.isCanTopUp()) {
-                val paymentModal = donateMenu.getPaymentModal();
+                PaymentModal paymentModal = donateMenu.getPaymentModal();
                 paymentModal.setPrice(price);
                 paymentModal.setBalance(balanceData.getBalance(Currency.DONATE.getKey()));
                 paymentModal.setItemData(itemData);
@@ -354,7 +354,7 @@ public class BuyItemModal extends GuiModal {
                 paymentModal.open();
             }
         });
-        val giftButton = new Button("\uE3EB Подарить")
+        Button giftButton = new Button("\uE3EB Подарить")
                 .setId("gift-button")
                 .setButtonColor(palette.getGiftButtonColor());
         giftButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -374,7 +374,7 @@ public class BuyItemModal extends GuiModal {
     }
 
     private VerticalLayout getRightBlock() {
-        val descriptionLayout = getDescriptionLayout();
+        VerticalLayout descriptionLayout = getDescriptionLayout();
         return new VerticalLayout()
                 .setSpacing(8)
                 .addChild(descriptionLayout, getButtonLayout());
@@ -384,11 +384,11 @@ public class BuyItemModal extends GuiModal {
         imageContainer.setSizeY(128);
         descriptionScroll.setSizeY(descriptionText.getSize().getY());
 
-        var size = rightBlock.getChildCount() == 2 ? new V3(840, 330) : new V3(840, 440);
-        val imageY = size.getY() - (leftBlock.getSize().getY() - imageContainer.getSize().getY());
+        V3 size = rightBlock.getChildCount() == 2 ? new V3(840, 330) : new V3(840, 440);
+        double imageY = size.getY() - (leftBlock.getSize().getY() - imageContainer.getSize().getY());
         imageContainer.setSizeY(imageY);
 
-        val descriptionY = size.getY() - (rightBlock.getSize().getY() - descriptionScroll.getSize().getY());
+        double descriptionY = size.getY() - (rightBlock.getSize().getY() - descriptionScroll.getSize().getY());
         descriptionScroll.setSizeY(descriptionY);
     }
 
@@ -397,11 +397,11 @@ public class BuyItemModal extends GuiModal {
 
         leftBlock = getLeftBlock();
         rightBlock = getRightBlock();
-        val layout = new HorizontalLayout()
+        HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
 
-        val header = getHeader(balanceData);
+        Container header = getHeader(balanceData);
         root.clearChildren()
                 .addChild(header, layout)
                 .setEnabled(false);
@@ -411,16 +411,16 @@ public class BuyItemModal extends GuiModal {
             header.setSizeX(layout.getSize().getX());
         });
 
-        val allMetadata = balanceData.getItemsMetadataMap();
-        val itemMetadata = allMetadata.get(itemData.getKey());
+        Map<String, Map<DonateItemMetadataKey, String>> allMetadata = balanceData.getItemsMetadataMap();
+        Map<DonateItemMetadataKey, String> itemMetadata = allMetadata.get(itemData.getKey());
         if (itemMetadata != null) setMetadata(itemMetadata);
         setSelectedAmount(itemData.getAmount().getMin());
         updateSize();
         updateButtons();
         open();
 
-        val channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
-        val sendData = new ModTransfer()
+        ChannelManager channelManager = donateMenu.getMenuManager().getWada().getChannelManager();
+        ModTransfer sendData = new ModTransfer()
                 .writeString(itemData.getKey());
         channelManager.send(WadaChannel.REQUEST_ITEM_DONATE_MENU, sendData);
     }
@@ -432,12 +432,12 @@ public class BuyItemModal extends GuiModal {
         Animation.play(root, "open_close", 0.26, (e, progress) ->
                 e.setScale(donateMenu.getScaleModal() * progress));
 
-        val descriptionText = new Text("§7Содержание");
-        val line = new Rectangle()
+        Text descriptionText = new Text("§7Содержание");
+        Rectangle line = new Rectangle()
                 .setColor(palette.getModalDividerColor())
                 .setSize(new V3(514, 2))
                 .setPos(new V3(0, -2));
-        val itemsScroll = new VerticalScrollView<>(GridLayout.class)
+        VerticalScrollView<GridLayout> itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setDisableBarOnInactive(true);
         itemsScroll.getHandle()
                 .setColor(palette.getModalScrollHandleColor());
@@ -448,8 +448,8 @@ public class BuyItemModal extends GuiModal {
                 .setRows(-1)
                 .setSpacing(14);
 
-        for (val item : content) {
-            val layout = new VerticalLayout()
+        for (ContentItem item : content) {
+            VerticalLayout layout = new VerticalLayout()
                     .setInset(12)
                     .setOutlineGradientColor(item.getRarityColor())
                     .setOutlineGradientHeight(0.3)
@@ -457,25 +457,25 @@ public class BuyItemModal extends GuiModal {
                     .setSize(new V3(72, 72));
             itemsScroll.addChild(layout);
 
-            val itemStack = item.getItemStack();
+            ItemStack itemStack = item.getItemStack();
             if (itemStack != null) {
-                val itemRender = new ItemRender(itemStack, true, true)
+                ItemRender itemRender = new ItemRender(itemStack, true, true)
                         .setSize(new V3(48, 48));
                 layout.addChild(itemRender);
             } else {
-                val tooltip = TooltipData.builder()
+                TooltipData tooltip = TooltipData.builder()
                         .cornerColor(item.getRarityColor())
                         .title(item.getTitle())
                         .linesArray(item.getDescription())
                         .build();
 
-                val amount = item.getAmount();
-                val amountText = new Text(String.valueOf(amount))
+                int amount = item.getAmount();
+                Text amountText = new Text(String.valueOf(amount))
                         .setShadow(true)
                         .setScale(1.24)
                         .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                         .setEnabled(amount > 1);
-                val image = new Image()
+                Image image = new Image()
                         .setSize(new V3(48, 48))
                         .setTooltip(tooltip)
                         .addChild(amountText);
@@ -486,7 +486,7 @@ public class BuyItemModal extends GuiModal {
 
         itemsScroll.setSize(new V3(500, content.size() < 6 ? 72 : 72 * 2 + 14));
 
-        val contentLayout = new VerticalLayout()
+        VerticalLayout contentLayout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(8)
                 .setColor(palette.getModalBackgroundColor())

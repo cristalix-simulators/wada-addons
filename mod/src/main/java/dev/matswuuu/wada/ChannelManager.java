@@ -17,9 +17,9 @@ public class ChannelManager {
    public ChannelManager(Listener internalListener) {
       Event.bus(PluginMessage.class).register(internalListener, event -> {
          String channel = event.getChannel();
-         ByteBuf buffer = event.getData().retainedSlice();
          Consumer<ModTransfer> consumer = this.listeners.get(channel);
          if (consumer != null) {
+            ByteBuf buffer = event.getData().retainedSlice();
             ModTransfer data = new ModTransfer(buffer.copy());
             Enginex.getMinecraft().execute(() -> consumer.accept(data));
          }

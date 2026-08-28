@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate;
 
 import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.Currency;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
@@ -10,12 +11,9 @@ import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.common.item.ItemBuilder;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -27,22 +25,23 @@ import ru.cristalix.core.network.ISocketClient;
 import java.time.Duration;
 import java.util.*;
 
+@Slf4j
 public class DonateMenuTest {
 
     public void init() {
         CoreApi.get().registerService(IInvoiceService.class, new InvoiceService(ISocketClient.get()));
 
-        var customCurrency = new Currency()
+        Currency customCurrency = new Currency()
                 .setEmoji("\uE040")
                 .setKey("gold")
                 .setHidden(true)
                 .setTooltip("custom");
-        var discountTagData = new TagData("\uE38C", "Скидки");
-        var limitTagData = new TagData("\uE3F8", "Лимитированное");
-        var temporalTagData = new TagData("\uE0C7", "Временное");
+        TagData discountTagData = new TagData("\uE38C", "Скидки");
+        TagData limitTagData = new TagData("\uE3F8", "Лимитированное");
+        TagData temporalTagData = new TagData("\uE0C7", "Временное");
 
         // Большие баннеры
-        var firstBanner = new BannerData()
+        DonateObject firstBanner = new BannerData()
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_20-world-preview.png")
                 .setType("¨ffca42Новая коллекция")
                 .setTitle("¨4a8cecПробуждение пасхального яйца")
@@ -51,7 +50,7 @@ public class DonateMenuTest {
                 .setClickAction(BannerData.ClickAction.OPEN_CATEGORY)
                 .setClickValue(1)
                 .setKey("first-banner");
-        var secondBanner = new BannerData()
+        DonateObject secondBanner = new BannerData()
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_30-world-preview.png")
                 .setType("¨ffca42Вторая новая коллекция")
                 .setTitle("¨4a8cecВторое пробуждение пасхального яйца")
@@ -62,7 +61,7 @@ public class DonateMenuTest {
                 .setKey("second-banner");
 
         // Маленькие баннеры
-        var kingSpecialItem = new SpecialItemData();
+        SpecialItemData kingSpecialItem = new SpecialItemData();
         kingSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_10-world-preview.png")
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
                 .setStaticPrice(Currency.DONATE.getKey(), 999)
@@ -73,7 +72,7 @@ public class DonateMenuTest {
                 .setAmount(1)
                 .setGift(Currency.DONATE.getKey())
                 .setKey("king-subscription-2");
-        var queenSpecialItem = new SpecialItemData();
+        SpecialItemData queenSpecialItem = new SpecialItemData();
         queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
                 .setStaticPrice(Currency.DONATE.getKey(), 111)
@@ -85,20 +84,20 @@ public class DonateMenuTest {
                 .setGift(Currency.DONATE.getKey())
                 .setKey("queen-subscription-2");
 
-        var itemStack = ItemBuilder.of(Material.SPONGE)
+        ItemStack itemStack = ItemBuilder.of(Material.SPONGE)
                 .amount(44)
                 .build();
-        var itemContent = new ContentItem()
+        ContentItem itemContent = new ContentItem()
                 .setItemStack(itemStack)
                 .setRarityColor(Palette.ORANGE_LIGHT);
-        var itemContent2 = new ContentItem()
+        ContentItem itemContent2 = new ContentItem()
                 .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
                 .setTitle("title")
                 .setDescription("description1\ndescription2\ndescription3")
                 .setAmount(44)
                 .setRarityColor(Palette.ORANGE_LIGHT);
 
-        var kingItem = new DonateItemData()
+        DonateObject kingItem = new DonateItemData()
                 .setContent(Collections.nCopies(12, itemContent))
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://i.ytimg.com/vi/AxPnq8_6sQ4/sddefault.jpg")
@@ -108,7 +107,7 @@ public class DonateMenuTest {
                 .setAmount(new InputItemAmount(5, 10))
                 .setGift("donate")
                 .setKey("king-subscription");
-        var queenItem = new DonateItemData()
+        DonateObject queenItem = new DonateItemData()
                 .setContent(itemContent2)
                 .setStaticPrice(Currency.DONATE.getKey(), 555)
                 .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/strawberry.png")
@@ -118,12 +117,12 @@ public class DonateMenuTest {
                 .setAmount(new InputItemAmount(5, 10))
                 .setKey("queen-subscription");
 
-        var categories = new ArrayList<DonateCategoryData>();
+        ArrayList<DonateCategoryData> categories = new ArrayList<DonateCategoryData>();
 
         for (int i = 0; i < 25; i++) {
-            var items = new ArrayList<DonateItemData>();
+            ArrayList<DonateItemData> items = new ArrayList<DonateItemData>();
             for (int j = 1; j < 5; j++) {
-                var item = new DonateItemData()
+                DonateObject item = new DonateItemData()
                         .setStaticPrice(Currency.DONATE.getKey(), 10 * j)
                         .setStaticPrice("gold", 20 * j)
                         .setItemStack(itemStack)
@@ -138,13 +137,13 @@ public class DonateMenuTest {
                 items.add((DonateItemData) item);
             }
 
-            var category = new DonateCategoryData()
-                    .setName("п".repeat(i))
+            DonateCategoryData category = new DonateCategoryData()
+                    .setName("пggggggggg")
                     .setItems(items);
             categories.add(category);
         }
 
-//        var categories = Arrays.asList(
+//        List<DonateCategoryData> categories = Arrays.asList(
 //                new DonateCategoryData()
 //                        .setName("Популярное")
 //                        .setItems(items),
@@ -157,26 +156,26 @@ public class DonateMenuTest {
         palette.setItemBackgroundColor(Palette.RED);
         palette.setItemOutlineColor(Palette.RED);
 
-        var donateSettings = new DonateSettings()
-                .setCurrencies(Currency.CRYSTALS, Currency.CRYSTALS, customCurrency)
+        DonateSettings donateSettings = new DonateSettings()
+                .setCurrencies(Currency.DONATE, customCurrency)
                 .setBanners((BannerData) firstBanner, (BannerData) secondBanner)
                 .setSpecial(kingSpecialItem, queenSpecialItem)
                 .setCategories(categories)
                 .setPromoCode(false)
                 .setBannerChangePeriod(Duration.ofSeconds(3))
                 .setPalette(palette);
-        var donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+        IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setDonateSettings(donateSettings);
         donateMenu.setBalanceProvider(playerId ->
                 IInvoiceService.get().getBalanceData(playerId).thenApply(balance -> {
-                        val balanceMap = new HashMap<String, Integer>();
-                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals() + 1);
+                        HashMap<String, Integer> balanceMap = new HashMap<String, Integer>();
+                        balanceMap.put(Currency.CRYSTALS.getKey(), balance.getCrystals() + 123123);
                         balanceMap.put(Currency.COINS.getKey(), balance.getCoins());
-                        balanceMap.put(customCurrency.getKey(), RandomUtils.nextInt(0, 10_000));
+                        balanceMap.put(customCurrency.getKey(), 123231);
 
-                        val purchasedItems = Set.of(queenItem.getKey());
+                        Set<String> purchasedItems = Set.of(queenItem.getKey());
 
-                        val metadata = new HashMap<String, Map<DonateItemMetadataKey, String>>();
+                        HashMap<String, Map<DonateItemMetadataKey, String>> metadata = new HashMap<String, Map<DonateItemMetadataKey, String>>();
                         metadata.put(kingItem.getKey(), Map.of(
                                 DonateItemMetadataKey.MAX_LIMIT, "10",
                                 DonateItemMetadataKey.TOTAL_BOUGHT, "23"
@@ -191,10 +190,36 @@ public class DonateMenuTest {
                     return null;
                 })
         );
+//
+//        donateMenu.setBalanceProvider(uuid -> IInvoiceService.get().getBalanceData(uuid).handle((balance, ex) -> {
+////            if (ex != null) {
+////                log.error("[Donate] getBalanceData failed for {}", uuid, ex);
+////                return BalanceData.builder().balanceMap (Collections.emptyMap()).build();
+////            }
+//
+//            int crystals = balance.getCrystals();
+//            int bonuses = balance.getCoins();
+//            log.info("[Donate] balance {} -> crystals={} bonuses={} (raw c={} vc={} coins={} total={})",
+//                    uuid, crystals, bonuses, balance.getCrystals(), balance.getVisualCoins(),
+//                    balance.getCoins(), balance.getTotalCrystals());
+//
+//            Map<String, Integer> balances = new HashMap<>();
+//            balances.put(Currency.CRYSTALS.getKey(), crystals);
+//            balances.put(Currency.COINS.getKey(), bonuses);
+//            return BalanceData.builder()
+//                    .balanceMap(balances)
+//                    .purchasedItems(new HashSet<>())
+//                    .itemsMetadataMap(new HashMap<>())
+//                    .build();
+//        }).exceptionally(e -> {
+//            e.printStackTrace();
+//            return null;
+//        }));
+
         donateMenu.setDonateCustomizer((player, donateObject) -> {
             if (donateObject instanceof DonateItemData data) {
-                var testTag = new TagData("--", "Тестовое");
-                var tags = new ArrayList<>(data.getTags());
+                TagData testTag = new TagData("--", "Тестовое");
+                ArrayList<TagData> tags = new ArrayList<>(data.getTags());
                 tags.add(testTag);
                 data.setTags(tags);
             }

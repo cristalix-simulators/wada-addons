@@ -1,7 +1,10 @@
 package dev.matswuuu.wada.menu.battlepass.element.tooltip;
 
+import com.mojang.authlib.GameProfile;
+import dev.xdark.clientapi.entity.EntityPlayer;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.item.TooltipFlag;
+import dev.xdark.clientapi.nbt.NBTTagCompound;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -15,21 +18,20 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.util.GLUtils;
 import gg.cristalix.enginex.util.EntityUtil;
-import lombok.val;
 
 import java.util.UUID;
 
 public class P13nTooltip extends CarvedRectangle {
 
     public P13nTooltip(ItemStack itemStack) {
-        val nbt = itemStack.getTagCompound();
-        val p13nModelId = UUID.fromString(nbt.getString("p13nModelId"));
-        val playerEntity = EntityUtil.createFakeEntityPlayer();
+        NBTTagCompound nbt = itemStack.getTagCompound();
+        UUID p13nModelId = UUID.fromString(nbt.getString("p13nModelId"));
+        EntityPlayer playerEntity = EntityUtil.createFakeEntityPlayer();
         Enginex.getClientApi().p13nProvider().enableModel(playerEntity, p13nModelId);
-        val gameProfile = Enginex.getPlayer().getPlayerInfo().getGameProfile();
+        GameProfile gameProfile = Enginex.getPlayer().getPlayerInfo().getGameProfile();
         EntityUtil.updateProperties(playerEntity, gameProfile);
 
-        val playerModel = new PlayerModel()
+        PlayerModel playerModel = new PlayerModel()
                 .setScaleModel(144)
                 .setEntityPlayer(playerEntity)
                 .setPosition(new V3(0, -24))
@@ -48,7 +50,7 @@ public class P13nTooltip extends CarvedRectangle {
         registerEvent(PreRenderEvent.class, event -> GLUtils.disableScissor());
 
         Animation.play(playerModel, "rotation", 5, x -> x, (e, progress) -> {
-            val yaw = (float) (360 * (progress - 0.5));
+            float yaw = (float) (360 * (progress - 0.5));
             e.setRotationYawHead(yaw);
             e.setRenderYawOffset(yaw);
             e.setPrevRenderYawOffset(yaw);

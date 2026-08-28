@@ -10,10 +10,8 @@ import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
-import lombok.AccessLevel;
 import lombok.SneakyThrows;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -24,23 +22,24 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
-    final Map<UUID, Boolean> playerTutorialMap = new HashMap<>();
+    private final Map<UUID, Boolean> playerTutorialMap = new HashMap<>();
 
-    TutorialSettings tutorialSettings;
-    TutorialPlayerDataProvider playerDataProvider;
-    SearchEngine searchEngine;
+    private TutorialSettings tutorialSettings;
+    private TutorialPlayerDataProvider playerDataProvider;
+    private SearchEngine searchEngine;
 
     public TutorialMenuModule() {
         this.playerDataProvider = player -> {
-            val readTopics = tutorialSettings.getSections().stream()
+            Set<String> readTopics = tutorialSettings.getSections().stream()
                     .flatMap(v -> v.getTopics().stream())
                     .map(TutorialTopicData::getId)
                     .collect(Collectors.toSet());
@@ -51,15 +50,15 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
 
         WadaAddons.registerBukkitEvents(this);
         WadaAddons.registerWadaChannel(WadaChannel.PLAYER_READ_ARCHIVE_TOPIC, (player, data) -> {
-            val topicId = data.readString();
+            String topicId = data.readString();
             new PlayerReadTopicEvent(player, topicId).callEvent();
         });
         WadaAddons.registerWadaChannel(WadaChannel.SEARCH_TOPICS_TUTORIAL_MENU, (player, data) -> {
-            val currentSection = data.readInt();
-            val input = data.readString();
+            int currentSection = data.readInt();
+            String input = data.readString();
             Objects.requireNonNull(searchEngine, "Search engine is not set");
 
-            val ids = searchEngine.search(player, currentSection, input);
+            List<String> ids = searchEngine.search(player, currentSection, input);
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.SEARCH_RESULTS_TUTORIAL_MENU)
                     .writeCollection(ids, ModTransfer::writeString)
@@ -81,8 +80,8 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     @Override
     public void sendSettings(@NotNull TutorialSettings tutorialSettings,
                              @NotNull Player... players) {
-        for (val player : players) {
-            val playerId = player.getUniqueId();
+        for (Player player : players) {
+            UUID playerId = player.getUniqueId();
             playerTutorialMap.put(playerId, true);
         }
 
@@ -100,15 +99,15 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     @SneakyThrows
     @Override
     public void openArchive(@NotNull Player... players) {
-        for (val player : players) {
-            val playerId = player.getUniqueId();
+        for (Player player : players) {
+            UUID playerId = player.getUniqueId();
             if (!playerTutorialMap.containsKey(playerId) && tutorialSettings != null) {
                 sendSettings(tutorialSettings, player);
             }
         }
 
-        for (val player : players) {
-            val playerData = playerDataProvider.getPlayerData(player);
+        for (Player player : players) {
+            TutorialPlayerData playerData = playerDataProvider.getPlayerData(player);
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.OPEN_ARCHIVE_TUTORIAL_MENU)
                     .writeJson(playerData)
@@ -133,8 +132,8 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     @SneakyThrows
     @Override
     public void openTutorial(@NotNull String topicId, boolean force, @NotNull Player... players) {
-        for (val player : players) {
-            val playerId = player.getUniqueId();
+        for (Player player : players) {
+            UUID playerId = player.getUniqueId();
             if (!playerTutorialMap.containsKey(playerId) && tutorialSettings != null) {
                 sendSettings(tutorialSettings, player);
             }
@@ -149,14 +148,14 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     @EventHandler
     public void onPlayerPostJoin(PlayerPostJoinEvent event) {
         if (tutorialSettings != null) {
-            val player = event.getPlayer();
+            Player player = event.getPlayer();
             sendSettings(tutorialSettings, player);
         }
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        val playerId = event.getPlayer().getUniqueId();
+        UUID playerId = event.getPlayer().getUniqueId();
         playerTutorialMap.remove(playerId);
     }
 

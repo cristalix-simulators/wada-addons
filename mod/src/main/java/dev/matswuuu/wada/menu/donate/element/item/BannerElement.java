@@ -2,12 +2,10 @@ package dev.matswuuu.wada.menu.donate.element.item;
 
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.BannerData;
+import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.util.ImageUtil;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
-import lombok.val;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
@@ -21,33 +19,32 @@ import gg.cristalix.enginex.math.V3;
 
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.List;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import lombok.var;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BannerElement extends AbstractDonateElement {
 
-    Image image;
-    TagLayout tagsLayout;
-    HorizontalLayout bannerButtonLayout;
-    VerticalLayout textLayout;
-    CarvedRectangle textCarved;
+    private final Image image;
+    private final TagLayout tagsLayout;
+    private final HorizontalLayout bannerButtonLayout;
+    private final VerticalLayout textLayout;
+    private final CarvedRectangle textCarved;
 
-    @NonFinal
-    BannerData bannerData;
+    private BannerData bannerData;
 
     public BannerElement(DonateMenu donateMenu) {
         super(donateMenu);
 
-        val donateSettings = donateMenu.getDonateSettings();
-        val palette = donateMenu.getPalette();
-        val imageSize = donateSettings.getSpecial().isEmpty() ? new V3(1_184, 300) : new V3(820, 370);
+        DonateSettings donateSettings = donateMenu.getDonateSettings();
+        DonateMenuPalette palette = donateMenu.getPalette();
+        V3 imageSize = donateSettings.getSpecial().isEmpty() ? new V3(1_184, 300) : new V3(820, 370);
 
         textLayout = new VerticalLayout()
                 .setSpacing(14)
@@ -61,7 +58,7 @@ public class BannerElement extends AbstractDonateElement {
         tagsLayout = new TagLayout(new ArrayList<>(), 270, palette);
         tagsLayout.setPos(new V3(14, 14));
 
-        val banners = donateSettings.getBanners();
+        List<BannerData> banners = donateSettings.getBanners();
         bannerButtonLayout = new HorizontalLayout()
                 .setSpacing(8)
                 .setPos(new V3(14, -14))
@@ -73,9 +70,9 @@ public class BannerElement extends AbstractDonateElement {
                 .setOutlineColor(palette.getBannerOutlineColor())
                 .setSize(imageSize);
 
-        var index = 0;
-        for (val bannerData : banners) {
-            val bannerButton = new Button(palette.getBannerButtonColor())
+        int index = 0;
+        for (BannerData bannerData : banners) {
+            Button bannerButton = new Button(palette.getBannerButtonColor())
                     .setId(String.format("%s-button", index))
                     .setText(String.valueOf(index + 1))
                     .setSize(new V3(40, 40));
@@ -91,12 +88,12 @@ public class BannerElement extends AbstractDonateElement {
             }
         }
 
-        val changePeriod = donateSettings.getBannerChangePeriod();
+        Duration changePeriod = donateSettings.getBannerChangePeriod();
         if (!changePeriod.isNegative()) {
             Enginex.getTimerManager().every(changePeriod.getSeconds(), self -> {
-                var currentIndex = banners.indexOf(bannerData);
+                int currentIndex = banners.indexOf(bannerData);
                 currentIndex = currentIndex + 1 == banners.size() ? 0 : currentIndex + 1;
-                val bannerButton = getElementById(String.format("%s-button", currentIndex), Button.class);
+                Button bannerButton = getElementById(String.format("%s-button", currentIndex), Button.class);
                 bannerButton.fireEvent(new ButtonLeftActionEvent(bannerButton));
             });
         }
@@ -111,7 +108,7 @@ public class BannerElement extends AbstractDonateElement {
     protected void registerEvents() {
         super.registerEvents();
         registerEvent(MouseLeftReleaseEvent.class, event -> {
-            val clickValue = bannerData.getClickValue();
+            Object clickValue = bannerData.getClickValue();
             if (clickValue == null) return;
 
             switch (bannerData.getClickAction()) {
@@ -123,7 +120,7 @@ public class BannerElement extends AbstractDonateElement {
                     }
                     break;
                 case OPEN_CATEGORY:
-                    val index = ((Double) clickValue).intValue();
+                    int index = ((Double) clickValue).intValue();
                     if (donateMenu.getSelectedCategory() != index) {
                         donateMenu.openCategory(index);
                     }
@@ -136,8 +133,8 @@ public class BannerElement extends AbstractDonateElement {
         registerEvent(PreRenderEvent.class, event -> {
             if (donateMenu.getTopOpenedModal() != null) return;
 
-            val mouseV3 = GLUtils.getMousePos();
-            val hover = getHover2d(mouseV3.getX(), mouseV3.getY());
+            V3 mouseV3 = GLUtils.getMousePos();
+            boolean hover = getHover2d(mouseV3.getX(), mouseV3.getY());
             if (Animation.hasAnimation(textCarved, "simple_position")) return;
 
             if (hover && !textCarved.getPos().equals(new V3(0, 0))) {
@@ -175,22 +172,22 @@ public class BannerElement extends AbstractDonateElement {
         tagsLayout.setTags(bannerData.getTags());
 
         textLayout.clearChildren();
-        val type = bannerData.getType();
+        String type = bannerData.getType();
         if (!isEmpty(type)) {
-            val text = new Text(type);
+            Text text = new Text(type);
             textLayout.addChild(text);
         }
 
-        val title = bannerData.getTitle();
+        String title = bannerData.getTitle();
         if (!isEmpty(title)) {
-            val text = new Text(title)
+            Text text = new Text(title)
                     .setScale(1.24);
             textLayout.addChild(text);
         }
 
-        val description = bannerData.getDescription();
+        String description = bannerData.getDescription();
         if (!isEmpty(description)) {
-            val text = new Text(description)
+            Text text = new Text(description)
                     .setAutoSkip(700);
             textLayout.addChild(text);
         }

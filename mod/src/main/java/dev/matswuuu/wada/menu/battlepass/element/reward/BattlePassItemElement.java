@@ -12,6 +12,7 @@ import dev.xdark.clientapi.nbt.NBTTagString;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -34,38 +35,34 @@ import gg.cristalix.enginex.render.util.GLUtils;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.util.EntityUtil;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 import java.util.UUID;
 
 @Setter
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class BattlePassItemElement extends CarvedRectangle {
 
-    ItemRender itemRender;
-    boolean canCollect;
+    private ItemRender itemRender;
+    private boolean canCollect;
 
     public BattlePassItemElement(BattlePassItem item,
                                  boolean canCollect,
                                  boolean collected) {
         this.canCollect = canCollect && item.getItem() != null && !collected;
 
-        val tierText = new Text()
+        Text tierText = new Text()
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setPos(new V3(8, 8));
-        val stateText = new Text()
+        Text stateText = new Text()
                 .setPos(new V3(-8, 8))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
 
         itemRender = new ItemRender()
                 .setSize(new V3(84, 84))
                 .setOriginAndAlign(Relative.CENTER);
-        val itemRenderLayout = new VerticalLayout()
+        VerticalLayout itemRenderLayout = new VerticalLayout()
                 .setInset(4)
                 .setOutlineGradientHeight(0.32)
                 .setOutlineGradientColor(item.getColor())
@@ -74,7 +71,7 @@ public class BattlePassItemElement extends CarvedRectangle {
                 .setAlign(Relative.TOP)
                 .addChild(itemRender);
 
-        val amountText = new Text()
+        Text amountText = new Text()
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setPos(new V3(0, -14))
                 .setOriginAndAlign(Relative.BOTTOM);
@@ -93,28 +90,28 @@ public class BattlePassItemElement extends CarvedRectangle {
         }
 
         if (item.getItem() == null) {
-            val emptyItem = ItemStack.of(Item.of(337), 1, 0);
+            ItemStack emptyItem = ItemStack.of(Item.of(337), 1, 0);
             emptyItem.setTagInfo("other", NBTTagString.of("tochka"));
             itemRender.setItem(emptyItem);
 
             amountText.setValue("\uE0EC");
         } else {
-            val itemStack = item.getItem();
+            ItemStack itemStack = item.getItem();
             itemRender.setItem(itemStack);
 
-            val nbt = itemStack.getTagCompound();
+            NBTTagCompound nbt = itemStack.getTagCompound();
 
-            val amount = nbt == null ? 1 : Math.max(1, nbt.getInteger("amount"));
+            int amount = nbt == null ? 1 : Math.max(1, nbt.getInteger("amount"));
             amountText.setValue(amount + " шт.");
 
             if (nbt != null && nbt.hasKey("p13nModelId")) {
-                val tooltip = new P13nTooltip(itemStack);
+                P13nTooltip tooltip = new P13nTooltip(itemStack);
                 addChild(tooltip);
                 registerEvent(HoverEvent.class, event -> tooltip.setEnabled(event.isHover()));
             } else {
                 registerEvent(PostRenderEvent.class, event -> {
                     if (!isHover) return;
-                    val tooltipData = TooltipData.builder()
+                    TooltipData tooltipData = TooltipData.builder()
                             .lines(itemStack.getTooltip(Enginex.getPlayer(), TooltipFlag.NORMAL))
                             .build();
                     Enginex.getCustomTooltip().render(tooltipData);
@@ -126,11 +123,11 @@ public class BattlePassItemElement extends CarvedRectangle {
     }
 
     private void registerEvents() {
-        val color = getColor();
+        Color color = getColor();
         registerEvent(HoverEvent.class, event -> {
-            val hover = event.isHover();
+            boolean hover = event.isHover();
             if (!canCollect && hover) return;
-            val target = hover ? Palette.getHoverColor(color) : color;
+            Color target = hover ? Palette.getHoverColor(color) : color;
             smoothChangeColor(target, Animation.DEFAULT_ANIMATION_SPEED);
         });
     }

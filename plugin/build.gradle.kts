@@ -42,7 +42,7 @@ tasks {
         val modBundle = modProject.layout.buildDirectory.file("libs/default-mod-bundle-${modProject.version}.jar")
 
         dependsOn(":common:jar")
-        dependsOn(":mod:bundle")
+        dependsOn(":mod:bundle", ":mod:stripBundleDebugInfo")
 
         from(
             configurations.runtimeClasspath.get()

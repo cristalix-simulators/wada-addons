@@ -4,31 +4,29 @@ import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Accessors(chain = true)
 @Data
-@FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
 public class ContentItem {
 
     @NotNull
-    Color rarityColor = Palette.GRAY_DARK;
+    private Color rarityColor = Palette.GRAY_DARK;
 
     @Nullable
-    ItemStack itemStack;
+    private ItemStack itemStack;
 
     @Nullable
-    String image;
+    private String image;
     @Nullable
-    String title;
+    private String title;
     @Nullable
-    String description;
-    int amount;
+    private String description;
+    private int amount;
 
     public ContentItem(@Nullable ItemStack itemStack, @NotNull Color rarityColor) {
         this.itemStack = itemStack;

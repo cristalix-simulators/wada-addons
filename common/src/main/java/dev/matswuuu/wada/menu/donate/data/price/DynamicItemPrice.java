@@ -1,7 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data.price;
 
 import lombok.*;
-import lombok.experimental.FieldDefaults;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -10,12 +9,11 @@ import java.util.Map;
 @ToString
 @Setter
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DynamicItemPrice extends ItemPrice {
 
     public static final int TYPE = 1;
 
-    Map<String, Map<Integer, Integer>> price;
+    private Map<String, Map<Integer, Integer>> price;
 
     /**
      * key - item amount
@@ -39,8 +37,8 @@ public class DynamicItemPrice extends ItemPrice {
 
     @Override
     public Map<String, Integer> getPrice(int selectedAmount) {
-        val priceMap = new HashMap<String, Integer>();
-        for (val e : price.entrySet()) {
+        Map<String, Integer> priceMap = new HashMap<>();
+        for (Map.Entry<String, Map<Integer, Integer>> e : price.entrySet()) {
             priceMap.put(e.getKey(), e.getValue().get(selectedAmount));
         }
         return priceMap;

@@ -4,7 +4,6 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import lombok.*;
 import lombok.experimental.Accessors;
-import lombok.experimental.FieldDefaults;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -20,30 +19,29 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 @Accessors(chain = true)
 @SuppressWarnings("unchecked")
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateSettings {
 
     @NotNull
-    String title = "\uE49F\uE4A0 Донат-магазин";
+    private String title = "\uE49F\uE4A0 Донат-магазин";
     @NotNull
-    List<Currency> currencies = new ArrayList<>();
+    private List<Currency> currencies = new ArrayList<>();
     @NotNull
-    List<BannerData> banners = new ArrayList<>();
+    private List<BannerData> banners = new ArrayList<>();
     @NotNull
-    List<DonateCategoryData> categories = new ArrayList<>();
+    private List<DonateCategoryData> categories = new ArrayList<>();
     @NotNull
-    List<SpecialItemData> special = new ArrayList<>();
-    boolean promoCode;
-    String backgroundImage;
+    private List<SpecialItemData> special = new ArrayList<>();
+    private boolean promoCode;
+    private String backgroundImage;
     /**
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
      */
-    double discount;
+    private double discount;
     @NotNull
-    Duration bannerChangePeriod = Duration.ofSeconds(-1);
+    private Duration bannerChangePeriod = Duration.ofSeconds(-1);
     @NotNull
-    DonateMenuPalette palette = new DonateMenuPalette();
+    private DonateMenuPalette palette = new DonateMenuPalette();
 
     private void applyGlobalDiscount() {
         categories.stream()

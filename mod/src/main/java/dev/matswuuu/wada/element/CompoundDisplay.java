@@ -6,15 +6,12 @@ import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.item.ItemRender;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CompoundDisplay {
 
-    AbstractElement<?> element;
+    private final AbstractElement<?> element;
 
     public CompoundDisplay(String texture) {
         this.element = new Image();

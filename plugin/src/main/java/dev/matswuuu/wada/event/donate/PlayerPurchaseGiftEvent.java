@@ -1,10 +1,7 @@
 package dev.matswuuu.wada.event.donate;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
@@ -12,18 +9,16 @@ import org.bukkit.event.player.PlayerEvent;
 import java.util.concurrent.CompletableFuture;
 
 @Getter
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlayerPurchaseGiftEvent extends PlayerEvent {
     public static final HandlerList handlers = new HandlerList();
 
-    String key;
-    int amount;
-    String currencyKey;
-    String receiver;
+    private final String key;
+    private final int amount;
+    private final String currencyKey;
+    private final String receiver;
 
     @Setter
-    @NonFinal
-    CompletableFuture<PlayerDonateEvent.Result> result = CompletableFuture.completedFuture(PlayerDonateEvent.Result.SUCCESS);
+    private CompletableFuture<PlayerDonateEvent.Result> result = CompletableFuture.completedFuture(PlayerDonateEvent.Result.SUCCESS);
 
     public PlayerPurchaseGiftEvent(Player who, String key, int amount, String currencyKey, String receiver) {
         super(who);

@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.donate;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import dev.matswuuu.wada.AbstractModule;
 import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
@@ -16,27 +17,30 @@ import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
+import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
+import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.util.GsonUtil;
+import dev.xdark.clientapi.item.ItemStack;
 import gg.cristalix.enginex.sound.Sound;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.sound.SoundPlayer;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class DonateMenuManager extends AbstractModule {
 
-    DonateMenu donateMenu;
+    private DonateMenu donateMenu;
     @Getter
-    DonateSettings donateSettings;
+    private DonateSettings donateSettings;
     @Getter
-    BalanceData balanceData = new BalanceData();
+    private BalanceData balanceData = new BalanceData();
 
     private void setDonateSettings(DonateSettings donateSettings) {
         this.donateSettings = donateSettings;
@@ -47,24 +51,24 @@ public class DonateMenuManager extends AbstractModule {
     public void init() {
         GsonUtil.configure(gsonBuilder -> {
             gsonBuilder.registerTypeAdapter(ItemPrice.class, (JsonDeserializer<ItemPrice>) (jsonElement, type, context) -> {
-                val jsonObject = jsonElement.getAsJsonObject();
-                val classType = jsonObject.get("type").getAsInt();
-                val jsonPrice = jsonObject.get("price");
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                int classType = jsonObject.get("type").getAsInt();
+                JsonElement jsonPrice = jsonObject.get("price");
                 if (classType == StaticItemPrice.TYPE) {
-                    val price = new StaticItemPrice();
-                    for (val e : jsonPrice.getAsJsonObject().entrySet()) {
-                        val currency = e.getKey();
-                        val itemPrice = e.getValue().getAsInt();
+                    StaticItemPrice price = new StaticItemPrice();
+                    for (Map.Entry<String, JsonElement> e : jsonPrice.getAsJsonObject().entrySet()) {
+                        String currency = e.getKey();
+                        int itemPrice = e.getValue().getAsInt();
                         price.addPrice(currency, itemPrice);
                     }
                     return price;
                 } else if (classType == DynamicItemPrice.TYPE) {
-                    val price = new DynamicItemPrice();
-                    for (val e : jsonPrice.getAsJsonObject().entrySet()) {
-                        val currency = e.getKey();
-                        for (val e2 : e.getValue().getAsJsonObject().entrySet()) {
-                            val amount = Integer.parseInt(e2.getKey());
-                            val itemPrice = e2.getValue().getAsInt();
+                    DynamicItemPrice price = new DynamicItemPrice();
+                    for (Map.Entry<String, JsonElement> e : jsonPrice.getAsJsonObject().entrySet()) {
+                        String currency = e.getKey();
+                        for (Map.Entry<String, JsonElement> e2 : e.getValue().getAsJsonObject().entrySet()) {
+                            int amount = Integer.parseInt(e2.getKey());
+                            int itemPrice = e2.getValue().getAsInt();
                             price.addPrice(currency, amount, itemPrice);
                         }
                     }
@@ -74,21 +78,21 @@ public class DonateMenuManager extends AbstractModule {
                 throw new IllegalArgumentException("Unknown class type: " + classType);
             });
             gsonBuilder.registerTypeAdapter(ItemAmount.class, (JsonDeserializer<ItemAmount>) (jsonElement, type, context) -> {
-                val jsonObject = jsonElement.getAsJsonObject();
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
                 if (jsonObject.has("amounts")) {
-                    val amounts = jsonObject.get("amounts").getAsJsonArray().asList().stream()
+                    List<Integer> amounts = jsonObject.get("amounts").getAsJsonArray().asList().stream()
                             .map(JsonElement::getAsInt)
                             .collect(Collectors.toList());
                     return new DropDownItemAmount(amounts);
                 } else {
-                    val min = jsonObject.get("min").getAsInt();
-                    val max = jsonObject.get("max").getAsInt();
+                    int min = jsonObject.get("min").getAsInt();
+                    int max = jsonObject.get("max").getAsInt();
                     return new InputItemAmount(min, max);
                 }
             });
             gsonBuilder.registerTypeAdapter(DonateObject.class, (JsonDeserializer<DonateObject>) (jsonElement, type, context) -> {
-                val jsonObject = jsonElement.getAsJsonObject();
-                val classType = jsonObject.get("clazz").getAsString();
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                String classType = jsonObject.get("clazz").getAsString();
 
                 switch (classType) {
                     case "item":
@@ -104,20 +108,20 @@ public class DonateMenuManager extends AbstractModule {
         });
 
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.SETTINGS_DONATE_MENU) {
-                val json = data.readString();
-                val settings = GsonUtil.fromJson(json, DonateSettings.class);
+                String json = data.readString();
+                DonateSettings settings = GsonUtil.fromJson(json, DonateSettings.class);
                 setDonateSettings(settings);
             }
         });
         registerChannel(WadaChannel.OPEN_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU ||
                     protocolVersion == AddonsProtocolVersion.OPEN_DONATE_MENU_ITEM) {
-                val json = data.readString();
-                val array = GsonUtil.fromJson(json, JsonArray.class);
-                val items = array.asList().stream()
+                String json = data.readString();
+                JsonArray array = GsonUtil.fromJson(json, JsonArray.class);
+                Map<String, DonateObject> items = array.asList().stream()
                         .map(jsonElement -> GsonUtil.fromJson(jsonElement, DonateObject.class))
                         .collect(Collectors.toMap(DonateObject::getKey, v -> v));
 
@@ -126,7 +130,7 @@ public class DonateMenuManager extends AbstractModule {
                     itemKey = data.readString();
                 }
 
-                for (val category : donateSettings.getCategories()) {
+                for (DonateCategoryData category : donateSettings.getCategories()) {
                     category.getItems().replaceAll(existing ->
                             (DonateItemData) items.getOrDefault(existing.getKey(), existing));
                 }
@@ -144,30 +148,30 @@ public class DonateMenuManager extends AbstractModule {
             }
         });
         registerChannel(WadaChannel.BALANCE_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.BALANCE_DONATE_MENU) {
-                val json = data.readString();
+                String json = data.readString();
                 this.balanceData = GsonUtil.fromJson(json, BalanceData.class);
                 Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
             }
         });
         registerChannel(WadaChannel.ITEM_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.ITEM_DONATE_MENU) {
-                val content = data.readCollection(ArrayList::new, receivedData -> {
-                    val isItemStack = receivedData.readBoolean();
-                    val rarityColor = receivedData.readColor();
+                List<ContentItem> content = data.readCollection(ArrayList::new, receivedData -> {
+                    boolean isItemStack = receivedData.readBoolean();
+                    Color rarityColor = receivedData.readColor();
 
                     if (isItemStack) {
-                        val itemStack = receivedData.readItem();
+                        ItemStack itemStack = receivedData.readItem();
                         return new ContentItem()
                                 .setItemStack(itemStack)
                                 .setRarityColor(rarityColor);
                     } else {
-                        val image = receivedData.readString();
-                        val title = receivedData.readString();
-                        val description = receivedData.readString();
-                        val amount = receivedData.readInt();
+                        String image = receivedData.readString();
+                        String title = receivedData.readString();
+                        String description = receivedData.readString();
+                        int amount = receivedData.readInt();
                         return new ContentItem()
                                 .setImage(image)
                                 .setTitle(title)
@@ -176,16 +180,16 @@ public class DonateMenuManager extends AbstractModule {
                                 .setRarityColor(rarityColor);
                     }
                 });
-                val modal = donateMenu.getBuyItemModal();
+                BuyItemModal modal = donateMenu.getBuyItemModal();
                 modal.setContent(content);
             }
         });
         registerChannel(WadaChannel.RESULT_BUY_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_BUY) {
-                val success = data.readInt() == 0;
+                boolean success = data.readInt() == 0;
 
-                val modal = donateMenu.getBuyItemModal();
+                BuyItemModal modal = donateMenu.getBuyItemModal();
                 modal.getElementById("buy-topUp-button", AbstractButton.class).setActive(true);
                 if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
@@ -196,11 +200,11 @@ public class DonateMenuManager extends AbstractModule {
             }
         });
         registerChannel(WadaChannel.RESULT_GIFT_DONATE_MENU, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_GIFT) {
-                val success = data.readInt() == 0;
+                boolean success = data.readInt() == 0;
 
-                val modal = donateMenu.getGiftItemModal();
+                GiftItemModal modal = donateMenu.getGiftItemModal();
                 modal.getElementById("gift-topUp-button", AbstractButton.class).setActive(true);
                 if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);
@@ -211,11 +215,11 @@ public class DonateMenuManager extends AbstractModule {
             }
         });
         registerChannel(WadaChannel.RESULT_PROMO_CODE, data -> {
-            val protocolVersion = data.readByte();
+            byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.RESULT_PROMO_CODE) {
-                val success = data.readInt() == 0;
+                boolean success = data.readInt() == 0;
 
-                val modal = donateMenu.getPromoCodeModal();
+                PromoCodeModal modal = donateMenu.getPromoCodeModal();
                 modal.getElementById("apply-button", AbstractButton.class).setActive(true);
                 if (success) {
                     SoundPlayer.play(DonateMenu.SUCCESS);

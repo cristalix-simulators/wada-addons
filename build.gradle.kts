@@ -2,6 +2,7 @@ plugins {
     java
     `java-library`
     `maven-publish`
+    id("org.hidetake.ssh") version "2.12.0"
 }
 
 allprojects {
@@ -9,10 +10,11 @@ allprojects {
         plugin("java")
         plugin("java-library")
         plugin("maven-publish")
+        from("${rootProject.projectDir}/deployment.gradle")
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.57"
+    version = "0.0.58"
 
     java {
         withSourcesJar()
@@ -61,5 +63,5 @@ fun getEnv(vararg keys: String): String {
         if (value != null) return value
     }
 
-    throw IllegalArgumentException("No environment variable '$keys'")
+    throw IllegalArgumentException("No environment variable '${keys.contentToString()}'")
 }

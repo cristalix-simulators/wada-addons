@@ -1,7 +1,11 @@
 package dev.matswuuu.wada.menu.battlepass.element.reward;
 
+import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
+import dev.matswuuu.wada.menu.battlepass.data.BattlePassLevel;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -13,19 +17,17 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.AccessLevel;
-import lombok.experimental.FieldDefaults;
-import lombok.val;
-import lombok.var;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BattlePassRewardBlock extends CarvedRectangle {
 
-    BattlePassMenu menu;
+    private final BattlePassMenu menu;
 
-    HorizontalScrollView<HorizontalLayout> columnsScroll;
+    private final HorizontalScrollView<HorizontalLayout> columnsScroll;
 
     public BattlePassRewardBlock(BattlePassMenu menu) {
         this.menu = menu;
@@ -50,26 +52,26 @@ public class BattlePassRewardBlock extends CarvedRectangle {
     public void update() {
         columnsScroll.clearChildren();
 
-        val data = menu.getBattlePassMenuManager().getBattlePassData();
-        val tiers = data.getTiers();
-        val levels = menu.getBattlePassSettings().getLevels();
+        BattlePassData data = menu.getBattlePassMenuManager().getBattlePassData();
+        Set<String> tiers = data.getTiers();
+        List<BattlePassLevel> levels = menu.getBattlePassSettings().getLevels();
 
-        var maxY = 0D;
-        for (var i = 0; i < levels.size(); i++) {
-            val level = levels.get(i);
-            val collectedItem = data.getClaimedRewards().get(i);
-            val canCollect = data.getLevel() - 1 >= i;
+        double maxY = 0D;
+        for (int i = 0; i < levels.size(); i++) {
+            BattlePassLevel level = levels.get(i);
+            Set<String> collectedItem = data.getClaimedRewards().get(i);
+            boolean canCollect = data.getLevel() - 1 >= i;
 
-            val items = new ArrayList<AbstractElement<?>>();
-            val index = i;
+            ArrayList<AbstractElement<?>> items = new ArrayList<>();
+            int index = i;
 
-            val entries = new ArrayList<>(level.getItems().entrySet());
-            val itemsCount = entries.size();
+            ArrayList<Map.Entry<String, BattlePassItem>> entries = new ArrayList<>(level.getItems().entrySet());
+            int itemsCount = entries.size();
             for (int j = 0; j < itemsCount; j++) {
-                val e = entries.get(j);
-                val tier = e.getKey();
-                val item = e.getValue();
-                val itemElement = new BattlePassItemElement(item, canCollect && tiers.contains(tier),
+                Map.Entry<String, BattlePassItem> e = entries.get(j);
+                String tier = e.getKey();
+                BattlePassItem item = e.getValue();
+                BattlePassItemElement itemElement = new BattlePassItemElement(item, canCollect && tiers.contains(tier),
                         collectedItem != null && collectedItem.contains(tier));
 
                 itemElement.setCarveOutlines(j == itemsCount - 1 ?
@@ -81,8 +83,8 @@ public class BattlePassRewardBlock extends CarvedRectangle {
 
                     itemElement.setCanCollect(false);
 
-                    val channelManager = menu.getMenuManager().getWada().getChannelManager();
-                    val sendData = new ModTransfer()
+                    ChannelManager channelManager = menu.getMenuManager().getWada().getChannelManager();
+                    ModTransfer sendData = new ModTransfer()
                             .writeInt(index)
                             .writeString(tier);
                     channelManager.send(WadaChannel.CLAIM_ITEM_BATTLE_PASS, sendData);
@@ -91,7 +93,7 @@ public class BattlePassRewardBlock extends CarvedRectangle {
                 items.add(itemElement);
             }
 
-            val column = new BattlePassColumnElement(i + 1, items);
+            BattlePassColumnElement column = new BattlePassColumnElement(i + 1, items);
             maxY = Math.max(maxY, column.getSize().getY());
             columnsScroll.addChild(column);
         }

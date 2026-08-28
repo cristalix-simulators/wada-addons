@@ -46,6 +46,41 @@ public class WadaChannel {
     public final String SEARCH_TOPICS_TUTORIAL_MENU = register("menu:tt:srch");
     public final String SEARCH_RESULTS_TUTORIAL_MENU = register("menu:tt:srch:res");
 
+    public final String SETTINGS_GAME_2048_MENU = register("menu:g2048:settings");
+    public final String OPEN_GAME_2048_MENU = register("menu:g2048:open");
+    public final String MOVE_GAME_2048_MENU = register("menu:g2048:move");
+    public final String STATE_GAME_2048_MENU = register("menu:g2048:state");
+
+    public final String SETTINGS_CHECKERS_MENU = register("menu:chkrs:settings");
+    public final String OPEN_CHECKERS_MENU = register("menu:chkrs:open");
+    public final String ACTION_CHECKERS_MENU = register("menu:chkrs:act");
+    public final String STATE_CHECKERS_MENU = register("menu:chkrs:state");
+
+    public final String SETTINGS_GAME_CHESS_MENU = register("menu:gchess:settings");
+    public final String OPEN_GAME_CHESS_MENU = register("menu:gchess:open");
+    public final String ACTION_GAME_CHESS_MENU = register("menu:gchess:act");
+    public final String STATE_GAME_CHESS_MENU = register("menu:gchess:state");
+
+    public final String SETTINGS_MINESWEEPER_MENU = register("menu:ms:settings");
+    public final String OPEN_MINESWEEPER_MENU = register("menu:ms:open");
+    public final String ACTION_MINESWEEPER_MENU = register("menu:ms:act");
+    public final String STATE_MINESWEEPER_MENU = register("menu:ms:state");
+
+    public final String SETTINGS_TIC_TAC_TOE_MENU = register("menu:ttt:settings");
+    public final String OPEN_TIC_TAC_TOE_MENU = register("menu:ttt:open");
+    public final String ACTION_TIC_TAC_TOE_MENU = register("menu:ttt:act");
+    public final String STATE_TIC_TAC_TOE_MENU = register("menu:ttt:state");
+
+    public final String SETTINGS_PACMAN_MENU = register("menu:pacman:settings");
+    public final String OPEN_PACMAN_MENU = register("menu:pacman:open");
+    public final String ACTION_PACMAN_MENU = register("menu:pacman:act");
+    public final String STATE_PACMAN_MENU = register("menu:pacman:state");
+
+    public final String SETTINGS_STACK_TOWER_MENU = register("menu:st:settings");
+    public final String OPEN_STACK_TOWER_MENU = register("menu:st:open");
+    public final String ACTION_STACK_TOWER_MENU = register("menu:st:act");
+    public final String STATE_STACK_TOWER_MENU = register("menu:st:state");
+
     public String register(String channel) {
         assert !CHANNELS.contains(channel) : "duplicate channel: " + channel;
         CHANNELS.add(channel);
