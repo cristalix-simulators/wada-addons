@@ -10,11 +10,14 @@ import dev.matswuuu.wada.menu.pacman.IPacmanMenuModule;
 import dev.matswuuu.wada.menu.stacktower.IStackTowerMenuModule;
 import dev.matswuuu.wada.menu.tictactoe.ITicTacToeMenuModule;
 import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
+import org.jetbrains.annotations.ApiStatus;
 
 public interface IAddonsMenuManager {
 
     IDonateMenuModule getDonateMenu();
 
+    @ApiStatus.ScheduledForRemoval
+    @Deprecated
     IBattlePassMenuModule getBattlePassMenu();
 
     ITutorialMenuModule getTutorialMenu();
