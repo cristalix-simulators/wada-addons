@@ -5,3 +5,9 @@
 -keepclassmembers class gg.cristalix.enginex.** {
     <fields>;
 }
+-keepclassmembers class * {
+    synthetic <methods>;
+}
+-keepclasseswithmembers class * {
+    synthetic <methods>;
+}

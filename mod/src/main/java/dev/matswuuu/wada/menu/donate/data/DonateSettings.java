@@ -28,6 +28,8 @@ public class DonateSettings {
     List<SpecialItemData> special = new ArrayList<>();
     @Builder.Default
     Duration bannerChangePeriod = Duration.ofSeconds(-1);
+    @Builder.Default
+    Duration specialChangePeriod = Duration.ofSeconds(-1);
     @NonNull
     @Builder.Default
     DonateMenuPalette palette = new DonateMenuPalette();

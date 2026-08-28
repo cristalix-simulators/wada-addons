@@ -31,6 +31,7 @@ public class DonateSettings {
     private List<DonateCategoryData> categories = new ArrayList<>();
     @NotNull
     private List<SpecialItemData> special = new ArrayList<>();
+    private Duration specialChangePeriod = Duration.ofSeconds(-1);
     private boolean promoCode;
     private String backgroundImage;
     /**

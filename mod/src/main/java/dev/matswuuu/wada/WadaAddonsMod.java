@@ -95,7 +95,6 @@ public class WadaAddonsMod extends JavaMod {
         registerModule(TicTacToeMenuManager::new);
         registerModule(StackTowerMenuManager::new);
         registerModule(PacmanMenuManager::new);
-//        this.registerModule(Test.class);
     }
 
     public <T extends AbstractModule> void registerModule(Supplier<T> factory) {

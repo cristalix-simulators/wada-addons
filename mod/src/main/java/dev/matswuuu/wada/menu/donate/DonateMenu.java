@@ -38,10 +38,13 @@ import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.IllformedLocaleException;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.Text;
@@ -166,9 +169,25 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         VerticalLayout specialBannerLayout = new VerticalLayout()
                 .setSpacing(14)
                 .setEnabled(!special.isEmpty());
+        List<SpecialDonateElement> specialElements = new ArrayList<>();
         for (SpecialItemData specialItemData : special) {
             SpecialDonateElement element = new SpecialDonateElement(this, specialItemData);
             specialBannerLayout.addChild(element);
+            specialElements.add(element);
+        }
+
+        Duration specialChangePeriod = donateSettings.getSpecialChangePeriod();
+        if (!specialChangePeriod.isNegative() && specialElements.size() > 2) {
+            for (int i = 1; i < specialElements.size(); i++) {
+                specialElements.get(i).setEnabled(false);
+            }
+            AtomicInteger currentIndex = new AtomicInteger(0);
+            Enginex.getTimerManager().every(specialChangePeriod.getSeconds(), self -> {
+                specialElements.get(currentIndex.get()).setEnabled(false);
+                int next = (currentIndex.get() + 1) % specialElements.size();
+                currentIndex.set(next);
+                specialElements.get(next).setEnabled(true);
+            });
         }
 
         HorizontalLayout bannersLayout = new HorizontalLayout()

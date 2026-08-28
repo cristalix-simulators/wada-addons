@@ -83,6 +83,17 @@ public class DonateMenuTest {
                 .setAmount(1)
                 .setGift(Currency.DONATE.getKey())
                 .setKey("queen-subscription-2");
+        SpecialItemData queenSpecialItem2 = new SpecialItemData();
+        queenSpecialItem.setBannerImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/world/gate_5-world-preview.png")
+                .setImage("https://storage.c7x.dev/matswuuu/beeswarm/v2.0.2/resources/textures/item/treat/blueberry.png")
+                .setStaticPrice(Currency.DONATE.getKey(), 123)
+                .setStaticPrice("gold", 4678)
+                .setName("Подписка “23232323”")
+                .setDescription("Почувствуйте себя настоящей героиней и защитницей этого прекрасного праздника с великолепным набором!")
+                .setTags(discountTagData, limitTagData)
+                .setAmount(1)
+                .setGift(Currency.DONATE.getKey())
+                .setKey("queen-subscription323-2");
 
         ItemStack itemStack = ItemBuilder.of(Material.SPONGE)
                 .amount(44)
@@ -131,6 +142,7 @@ public class DonateMenuTest {
                         .setDescription("SEO (Search Engine Optimization) — это поисковая оптимизация, то есть набор методов для улучшения позиций сайта в поисковых системах (Google, Яндекс и т. д.).")
                         .setTags(j % 2 == 0 ? temporalTagData : limitTagData)
                         .setDiscount(j / 100D)
+                        .setRarityColor(Palette.RED)
                         .setStaticPrice("donate", 20)
                         .setAmount(new InputItemAmount(5, 10))
                         .setKey("item-" + j + "-" + i);
@@ -153,16 +165,17 @@ public class DonateMenuTest {
 //        );
 
         DonateMenuPalette palette = new DonateMenuPalette();
-        palette.setItemBackgroundColor(Palette.RED);
-        palette.setItemOutlineColor(Palette.RED);
+//        palette.setItemBackgroundColor(Palette.RED);
+//        palette.setItemOutlineColor(Palette.RED);
 
         DonateSettings donateSettings = new DonateSettings()
                 .setCurrencies(Currency.DONATE, customCurrency)
                 .setBanners((BannerData) firstBanner, (BannerData) secondBanner)
-                .setSpecial(kingSpecialItem, queenSpecialItem)
+                .setSpecial(kingSpecialItem, queenSpecialItem, queenSpecialItem2)
                 .setCategories(categories)
                 .setPromoCode(false)
                 .setBannerChangePeriod(Duration.ofSeconds(3))
+                .setSpecialChangePeriod(Duration.ofSeconds(5))
                 .setPalette(palette);
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.setDonateSettings(donateSettings);

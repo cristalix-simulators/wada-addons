@@ -1,11 +1,17 @@
 package dev.matswuuu.wada.menu.donate.element.item;
 
+import dev.matswuuu.wada.WadaAddonsTexture;
 import dev.matswuuu.wada.element.CompoundDisplay;
+import dev.matswuuu.wada.element.RarityHighlight;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
+import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.mask.Mask;
 import lombok.Getter;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
@@ -51,7 +57,14 @@ public class DonateElement extends AbstractDonateElement {
         setSize(new V3(222, 242));
         if (itemData.getRarityColor() != null) {
             setOutlineGradientColor(itemData.getRarityColor());
-            setOutlineGradientHeight(0.25);
+            setOutlineGradientHeight(0.2);
+
+            RarityHighlight rarityHighlight = new RarityHighlight();
+            rarityHighlight.setTexture(WadaAddonsTexture.RARITY, new V3(250, 100), 1)
+                    .setRarityColor(itemData.getRarityColor())
+                    .setTextureOriginAndAlign(Relative.BOTTOM)
+                    .setSize(getSize());
+            addChild(rarityHighlight);
         }
         setColor(palette.getItemBackgroundColor());
         setOutlineColor(palette.getItemOutlineColor());
@@ -80,7 +93,7 @@ public class DonateElement extends AbstractDonateElement {
                         Color targetOutlineColor = isHover ? palette.getItemHoverOutlineColor() : palette.getItemOutlineColor();
                         setColor(getColor().lerpRGB(targetColor, progress));
                         setOutlineColor(getOutlineColor().lerpRGB(targetOutlineColor, progress));
-                        setOutlineGradientHeight(0.25 + 0.35 * progress);
+                        setOutlineGradientHeight(0.2 + 0.3 * progress);
                     }
             );
         });

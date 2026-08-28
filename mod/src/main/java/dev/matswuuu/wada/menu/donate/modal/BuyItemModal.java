@@ -1,8 +1,11 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.ChannelManager;
+import dev.matswuuu.wada.WadaAddonsTexture;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.element.CompoundDisplay;
+import dev.matswuuu.wada.element.Header;
+import dev.matswuuu.wada.element.RarityHighlight;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.ContentItem;
@@ -27,7 +30,9 @@ import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.item.ItemRender;
+import gg.cristalix.enginex.element.layout.AbstractLayout;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -58,7 +63,7 @@ public class BuyItemModal extends GuiModal {
     private final VerticalLayout root;
     private final Text loadingText;
 
-    private VerticalLayout leftBlock;
+    private CarvedRectangle leftBlock;
     private VerticalLayout rightBlock;
     private Text totalBoughtText;
     private Text itemPriceText;
@@ -75,10 +80,8 @@ public class BuyItemModal extends GuiModal {
         this.donateMenu = donateMenu;
         this.palette = donateMenu.getPalette();
         root = new VerticalLayout()
-                .setInset(14)
                 .setSpacing(14)
-                .setOriginAndAlign(Relative.CENTER)
-                .setColor(palette.getModalBackgroundColor());
+                .setOriginAndAlign(Relative.CENTER);
         addChild(root);
 
         loadingText = new Text("Загрузка товара", "")
@@ -188,7 +191,7 @@ public class BuyItemModal extends GuiModal {
         throw new IllegalArgumentException("Unknown amount class: " + amount.getClass());
     }
 
-    private VerticalLayout getLeftBlock() {
+    private CarvedRectangle getLeftBlock() {
         TagLayout tagLayout = new TagLayout(itemData.getTags(), 234, palette);
 
         CompoundDisplay display = itemData.getImage() == null ?
@@ -198,7 +201,7 @@ public class BuyItemModal extends GuiModal {
                 .setOriginAndAlign(Relative.CENTER);
 
         imageContainer = new Container()
-                .setSize(new V3(128, 128))
+                .setSize(new V3(234, 128))
                 .addChild(display.getElement());
 
         totalBoughtText = new Text()
@@ -219,9 +222,6 @@ public class BuyItemModal extends GuiModal {
         VerticalLayout leftBlock = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(palette.getModalBackgroundColor())
-                .setOutlineGradientColor(itemData.getRarityColor())
-                .setOutlineGradientHeight(0.4)
                 .setOriginAndAlign(Relative.TOP)
                 .addChild(tagLayout, imageContainer, textLayout);
         AbstractElement<?> amountElement = getAmountElement();
@@ -229,15 +229,17 @@ public class BuyItemModal extends GuiModal {
             leftBlock.addChild(amountElement);
         }
 
-        return leftBlock;
+        CarvedRectangle backgroundCarved = new CarvedRectangle()
+                .setColor(palette.getModalBackgroundColor())
+                .setOutlineGradientColor(itemData.getRarityColor())
+                .setOutlineGradientHeight(0.4)
+                .addChild(leftBlock);
+        leftBlock.registerEvent(LayoutRescaleEvent.class, event -> backgroundCarved.setSize(leftBlock.getSize()));
+
+        return backgroundCarved;
     }
 
     private VerticalLayout getDescriptionLayout() {
-        Text titleText = new Text("§7Описание");
-        Rectangle line = new Rectangle()
-                .setColor(palette.getModalDividerColor())
-                .setSize(new V3(514, 2))
-                .setPos(new V3(0, -2));
         descriptionText = new Text(itemData.getDescription())
                 .setAutoSkip(514);
         descriptionScroll = new VerticalScrollView<>()
@@ -253,14 +255,14 @@ public class BuyItemModal extends GuiModal {
                 .setInset(14)
                 .setSpacing(8)
                 .setColor(palette.getModalBackgroundColor())
-                .addChild(titleText, line, descriptionScroll);
+                .addChild(descriptionScroll);
     }
 
     private void updateButtons() {
         BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();
-        AbstractElement<?> buttonsLayout = getElementById("buttons-layout");
-        AbstractButton buyButton = getElementById("buy-topUp-button", AbstractButton.class);
-        AbstractButton giftButton = getElementById("gift-button", AbstractButton.class);
+        AbstractLayout<?> buttonsLayout = getElementById("buttons-layout", AbstractLayout.class);
+        AbstractButton<?> buyButton = getElementById("buy-topUp-button", AbstractButton.class);
+        AbstractButton<?> giftButton = getElementById("gift-button", AbstractButton.class);
         int price = getPrice();
 
         boolean purchased = balanceData.getPurchasedItems().contains(itemData.getKey());
@@ -285,13 +287,24 @@ public class BuyItemModal extends GuiModal {
                     .setActiveInstant(false);
         }
 
-        Collection<String> currenciesKey = itemData.getPrice().getCurrencies();
-        double maxX = currenciesKey.size() == 1 ? 514D : 424D;
-
         List<AbstractElement<?>> buttons = buttonsLayout.getChildren().stream()
                 .filter(child -> child instanceof AbstractButton<?>)
                 .filter(AbstractElement::isEnabled)
                 .collect(Collectors.toList());
+
+        Collection<String> currenciesKey = itemData.getPrice().getCurrencies();
+        boolean single = currenciesKey.size() == 1 && buttons.size() == 1;
+        double maxX;
+        if (single) {
+            maxX = 514 + buttonsLayout.getInset().getX() * 2;
+        } else if (currenciesKey.size() == 1) {
+            maxX = 514;
+        } else {
+            maxX = 424;
+        }
+
+        buttonsLayout.setInset(single ? 0 : 14);
+
         int buttonsAmount = buttons.size();
         V3 buttonSize = new V3((maxX - (buttonsAmount - 1) * 14) / buttonsAmount, 38);
         for (AbstractElement<?> button : buttons) {
@@ -302,8 +315,7 @@ public class BuyItemModal extends GuiModal {
     private HorizontalLayout getButtonLayout() {
         HorizontalLayout layout = new HorizontalLayout()
                 .setId("buttons-layout")
-                .setInset(14)
-                .setSpacing(14)
+                .setSpacing(10)
                 .setColor(palette.getModalBackgroundColor());
 
         Collection<String> currenciesKey = itemData.getPrice().getCurrencies();
@@ -401,7 +413,16 @@ public class BuyItemModal extends GuiModal {
                 .setSpacing(14)
                 .addChild(leftBlock, rightBlock);
 
-        Container header = getHeader(balanceData);
+        BalanceLayout currencyLayout = new BalanceLayout(donateMenu);
+        currencyLayout.setPos(new V3(-14, 0));
+        currencyLayout.setOriginAndAlign(Relative.RIGHT);
+        currencyLayout.update(balanceData);
+
+        Header header = new Header("Приобретение товара", this);
+        header.getBackgroundCarved()
+                .setColor(palette.getModalBackgroundColor())
+                .addChild(currencyLayout);
+
         root.clearChildren()
                 .addChild(header, layout)
                 .setEnabled(false);
