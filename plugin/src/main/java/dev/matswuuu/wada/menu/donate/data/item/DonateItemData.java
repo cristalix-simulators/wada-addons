@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose;
 import dev.matswuuu.wada.menu.donate.data.ContentItem;
 import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.TagData;
+import dev.matswuuu.wada.menu.donate.annotation.DynamicPriceAmountsValid;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
@@ -27,6 +28,7 @@ import java.util.*;
 
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
+@DynamicPriceAmountsValid
 @Data
 @AllArgsConstructor
 public class DonateItemData extends DonateObject {

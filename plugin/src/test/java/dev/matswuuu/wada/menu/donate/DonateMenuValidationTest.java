@@ -169,8 +169,48 @@ class DonateMenuValidationTest {
         return settings;
     }
 
-    private DonateItemData validItem(String key) {
-        DonateItemData item = new DonateItemData()
+    @Test
+    void dynamicPriceMissingAnAmountIsRejected() {
+        DonateItemData item = validItem("dynamic-missing")
+                .setAmount(List.of(1, 5, 10))
+                .setDynamicPrice(Currency.DONATE.getKey(), 1, 100)
+                .setDynamicPrice(Currency.DONATE.getKey(), 10, 900);
+
+        DonateSettings settings = settingsWith(item);
+
+        assertThatThrownBy(() -> module.setDonateSettings(settings))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Missing amount prices");
+    }
+
+    @Test
+    void dynamicPriceAllAmountsConfiguredPass() {
+        DonateItemData item = validItem("dynamic-ok")
+                .setAmount(List.of(1, 5, 10))
+                .setDynamicPrice(Currency.DONATE.getKey(), 1, 100)
+                .setDynamicPrice(Currency.DONATE.getKey(), 5, 400)
+                .setDynamicPrice(Currency.DONATE.getKey(), 10, 900)
+                .setDynamicPrice("gold", 1, 60)
+                .setDynamicPrice("gold", 5, 280)
+                .setDynamicPrice("gold", 10, 550);
+
+        DonateSettings settings = settingsWith(item);
+
+        module.setDonateSettings(settings);
+
+        assertThat(module.getDonateSettings()).isSameAs(settings);
+    }
+
+    private DonateSettings settingsWith(DonateItemData item) {
+        DonateSettings settings = new DonateSettings();
+        settings.setCurrencies(Currency.DONATE);
+        settings.setCategories(new DonateCategoryData().setName("Кат").setItems(item));
+        settings.setBanners();
+        settings.setSpecial();
+        return settings;
+    }
+
+    private DonateItemData validItem(String key) {        DonateItemData item = new DonateItemData()
                 .setName("Предмет")
                 .setDescription("Описание")
                 .setDisplay(new TextureDisplay("https://storage.c7x.dev/item.png"))
