@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.data.item;
 
 import dev.matswuuu.wada.menu.donate.data.DonateObject;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import lombok.experimental.Accessors;
 
@@ -13,7 +14,7 @@ public class SpecialItemData extends DonateItemData {
     /**
      * URL или ResourceLocation
      */
-    @NonNull
+    @NotBlank
     private String bannerImage;
 
     public SpecialItemData() {

@@ -4,19 +4,19 @@ import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.modal.GameOverModal;
 import dev.matswuuu.wada.menu.minesweeper.data.MinesweeperSettings;
 import dev.matswuuu.wada.menu.minesweeper.data.MinesweeperStateDto;
 import dev.matswuuu.wada.menu.minesweeper.element.CellElement;
 import dev.matswuuu.wada.menu.minesweeper.element.MineBoardElement;
+import dev.matswuuu.wada.menu.modal.GameOverModal;
 import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -104,9 +104,9 @@ public class MinesweeperMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Вся логика, включая расстановку мин, выполняется на сервере:
-     * мины передаются только после конца партии
+     * Применяет состояние, полученное с сервера. Вся логика, включая
+     * расстановку мин, выполняется на сервере: мины передаются только после
+     * конца партии
      */
     public void onState(MinesweeperStateDto newState) {
         state = newState;

@@ -8,8 +8,6 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.transfer.ModTransfer;
 
-import java.util.function.Consumer;
-
 public class UpdatingModal extends GuiModal {
 
     protected final BattlePassMenu menu;

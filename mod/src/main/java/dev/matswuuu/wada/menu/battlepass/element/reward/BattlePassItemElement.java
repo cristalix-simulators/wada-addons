@@ -2,43 +2,27 @@ package dev.matswuuu.wada.menu.battlepass.element.reward;
 
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassItem;
 import dev.matswuuu.wada.menu.battlepass.element.tooltip.P13nTooltip;
-import dev.matswuuu.wada.util.ImageUtil;
-import dev.matswuuu.wada.util.WadaUtil;
 import dev.xdark.clientapi.item.Item;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.item.TooltipFlag;
 import dev.xdark.clientapi.nbt.NBTTagCompound;
 import dev.xdark.clientapi.nbt.NBTTagString;
-import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.item.ItemRender;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.element.player.PlayerModel;
 import gg.cristalix.enginex.event.HoverEvent;
-import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
-import gg.cristalix.enginex.event.tick.PreRenderEvent;
-import gg.cristalix.enginex.event.tick.PreTransformEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
-import gg.cristalix.enginex.render.util.GLUtils;
-import gg.cristalix.enginex.sound.Sound;
-import gg.cristalix.enginex.sound.SoundPlayer;
-import gg.cristalix.enginex.util.EntityUtil;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.UUID;
 
 @Setter
 @Getter

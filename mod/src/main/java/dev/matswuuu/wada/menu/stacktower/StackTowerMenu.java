@@ -11,9 +11,9 @@ import dev.matswuuu.wada.menu.stacktower.element.StackBoardElement;
 import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
@@ -96,8 +96,8 @@ public class StackTowerMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Движение сегмента и вся логика выполняются на сервере
+     * Применяет состояние, полученное с сервера. Движение сегмента и вся логика
+     * выполняются на сервере
      */
     public void onState(StackTowerStateDto newState) {
         board.update(newState, settings);

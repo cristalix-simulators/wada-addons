@@ -4,56 +4,49 @@ import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.donate.data.BalanceData;
-import dev.matswuuu.wada.menu.donate.data.BannerData;
-import dev.matswuuu.wada.menu.donate.data.DonateCategoryData;
-import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
-import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
-import dev.matswuuu.wada.menu.donate.element.*;
+import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
 import dev.matswuuu.wada.menu.donate.element.item.BannerElement;
 import dev.matswuuu.wada.menu.donate.element.item.DonateElement;
 import dev.matswuuu.wada.menu.donate.element.item.SpecialDonateElement;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
-import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
+import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.util.ImageUtil;
+import dev.xdark.clientapi.network.NetworkPlayerInfo;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.layout.type.GridLayout;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.element.player.PlayerHead;
 import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
+import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import dev.xdark.clientapi.network.NetworkPlayerInfo;
-import dev.xdark.clientapi.resource.ResourceLocation;
-import lombok.*;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.event.tick.PostRenderEvent;
-import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.math.V3;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.IllformedLocaleException;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
-import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.GridLayout;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.player.PlayerHead;
-import gg.cristalix.enginex.element.Container;
 
 @Getter
 public class DonateMenu extends AbstractMenu<VerticalLayout> {
@@ -109,13 +102,13 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         setHasImageBackground(true);
 
         registerEvent(PostRenderEvent.class, event ->
-            Enginex.getBlurRender().draw(
-                    getSize(),
-                    new V3(0, 1), new V3(1, 0),
-                    modalBlur,
-                    0,
-                    false, false, false, false
-            )
+                Enginex.getBlurRender().draw(
+                        getSize(),
+                        new V3(0, 1), new V3(1, 0),
+                        modalBlur,
+                        0,
+                        false, false, false, false
+                )
         );
     }
 
@@ -235,7 +228,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             categoryScroll.setSize(new V3(categoryBlockX, 38));
         }
 
-        boolean buttonEnabled = categoriesSizeX > 820;
+        boolean buttonEnabled = categoriesSizeX > categoryBlockX;
         Button previousButton = new Button("\uE40C")
                 .setSize(new V3(38, 38))
                 .setEnabled(buttonEnabled);

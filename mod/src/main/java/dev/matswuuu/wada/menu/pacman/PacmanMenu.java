@@ -16,10 +16,10 @@ import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.GuiScreenCloseEvent;
@@ -168,7 +168,8 @@ public class PacmanMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет полный снимок состояния: открывается меню, рестарт или новый уровень
+     * Применяет полный снимок состояния: открывается меню, рестарт или новый
+     * уровень
      */
     public void onInit(PacmanInitDto init) {
         if (board == null) {
@@ -189,8 +190,8 @@ public class PacmanMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет тиковый снимок. Игровой цикл выполняется на сервере,
-     * мод только отображает приходящие кадры
+     * Применяет тиковый снимок. Игровой цикл выполняется на сервере, мод только
+     * отображает приходящие кадры
      */
     public void onTick(PacmanTickDto tick) {
         if (board == null || pellets == null) {

@@ -8,18 +8,15 @@ import dev.matswuuu.wada.util.WadaUtil;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.tooltip.custom.data.TooltipData;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.RequiredArgsConstructor;
 
 public class BattlePassMissionElement extends CarvedRectangle {
 

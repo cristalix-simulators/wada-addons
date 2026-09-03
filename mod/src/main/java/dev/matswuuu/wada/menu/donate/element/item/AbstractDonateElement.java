@@ -1,13 +1,7 @@
 package dev.matswuuu.wada.menu.donate.element.item;
 
 import dev.matswuuu.wada.menu.donate.DonateMenu;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.event.element.ScrollViewLayoutElementHiddenEvent;
-import gg.cristalix.enginex.event.tick.PostRenderEvent;
-import gg.cristalix.enginex.element.Parent;
-import gg.cristalix.enginex.math.V3;
 
 public abstract class AbstractDonateElement extends Mask {
 

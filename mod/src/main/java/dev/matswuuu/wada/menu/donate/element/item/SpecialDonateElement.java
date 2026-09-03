@@ -1,5 +1,7 @@
 package dev.matswuuu.wada.menu.donate.element.item;
 
+import dev.matswuuu.wada.WadaAddonsTexture;
+import dev.matswuuu.wada.element.RarityHighlight;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
@@ -8,9 +10,9 @@ import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.HoverEvent;
@@ -49,13 +51,23 @@ public class SpecialDonateElement extends AbstractDonateElement {
 
         tileCarved = new CarvedRectangle()
                 .setCarveCorners(false, false, true, true)
-                .setOutlineGradientColor(itemData.getRarityColor())
-                .setOutlineGradientHeight(0.6)
                 .setColor(palette.getItemBackgroundColor())
                 .setOutlineColor(palette.getItemOutlineColor())
                 .setSize(new V3(350, 60))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(textLayout);
+
+        if (itemData.getRarityColor() != null) {
+            tileCarved.setOutlineGradientColor(itemData.getRarityColor());
+            tileCarved.setOutlineGradientHeight(0.2);
+
+            RarityHighlight rarityHighlight = new RarityHighlight();
+            rarityHighlight.setTexture(WadaAddonsTexture.RARITY, new V3(250, 100), 1)
+                    .setRarityColor(itemData.getRarityColor())
+                    .setTextureOriginAndAlign(Relative.BOTTOM)
+                    .setSize(getSize());
+            tileCarved.addChild(rarityHighlight);
+        }
 
         setSize(new V3(350, 178));
         setOriginAndAlign(Relative.CENTER);

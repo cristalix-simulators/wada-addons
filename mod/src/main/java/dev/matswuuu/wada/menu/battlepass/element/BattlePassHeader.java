@@ -1,33 +1,23 @@
 package dev.matswuuu.wada.menu.battlepass.element;
 
-import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
 import dev.matswuuu.wada.util.TimeFormatter;
 import dev.matswuuu.wada.util.WadaUtil;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.math.util.MathUtil;
-import gg.cristalix.enginex.transfer.ModTransfer;
 import lombok.Getter;
-import org.checkerframework.checker.units.qual.A;
 
 public class BattlePassHeader extends HorizontalLayout {
 
@@ -65,7 +55,7 @@ public class BattlePassHeader extends HorizontalLayout {
         progressBar = new ProgressBar()
                 .setCarveSize(2)
                 .setProgress(0.5)
-                .setSize(new V3(enableSkip ? 658 : 658 + 14 + 240 , 12))
+                .setSize(new V3(enableSkip ? 658 : 658 + 14 + 240, 12))
                 .setPos(new V3(14, -10))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(experienceText, endDateText);

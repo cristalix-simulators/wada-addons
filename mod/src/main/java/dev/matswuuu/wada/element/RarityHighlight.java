@@ -1,11 +1,9 @@
 package dev.matswuuu.wada.element;
 
-import dev.matswuuu.wada.WadaAddonsTexture;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.mask.Mask;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 public class RarityHighlight extends Mask {

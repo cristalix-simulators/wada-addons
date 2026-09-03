@@ -4,13 +4,17 @@ import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.TagData;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
+import dev.matswuuu.wada.visual.display.Display;
 import dev.xdark.clientapi.item.ItemStack;
+import gg.cristalix.enginex.color.Color;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
-import gg.cristalix.enginex.color.Color;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @ToString
 @SuperBuilder
@@ -22,16 +26,8 @@ public class DonateItemData extends DonateObject {
     @Builder.Default
     private final List<TagData> tags = new ArrayList<>();
 
-    /**
-     * URL или ResourceLocation
-     */
     @Nullable
-    private final String image;
-    /**
-     * Если image == null, то будет использован ItemStack
-     */
-    @Nullable
-    private final ItemStack itemStack;
+    private final Display display;
 
     @NonNull
     private final String name;
@@ -46,8 +42,8 @@ public class DonateItemData extends DonateObject {
     @NonNull
     private final ItemAmount amount;
     /**
-     * Список валют, за которые можно подарить предмет.
-     * Если список пустой, то кнопки "Подарить" не будет.
+     * Список валют, за которые можно подарить предмет. Если список пустой, то
+     * кнопки "Подарить" не будет.
      */
     @NonNull
     private final Set<String> gift = new HashSet<>();

@@ -11,6 +11,8 @@ import dev.matswuuu.wada.menu.pacman.PacmanMenuManager;
 import dev.matswuuu.wada.menu.stacktower.StackTowerMenuManager;
 import dev.matswuuu.wada.menu.tictactoe.TicTacToeMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;
+import dev.matswuuu.wada.visual.display.Display;
+import dev.matswuuu.wada.visual.display.item.ClientItemDisplay;
 import dev.xdark.clientapi.event.Listener;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.JavaMod;
@@ -25,7 +27,6 @@ import java.util.function.Supplier;
 
 @Getter
 @Setter
-@SuppressWarnings("deprecation")
 public class WadaAddonsMod extends JavaMod {
 
     private final Map<Class<? extends AbstractModule>, AbstractModule> modules = new HashMap<>();
@@ -44,16 +45,20 @@ public class WadaAddonsMod extends JavaMod {
     public void onLoad() {
         this.onDisable.add(() -> {
             this.unloadModules();
-            this.clientApi.eventBus().unregisterAll(this.listener);
+//            this.clientApi.eventBus().unregisterAll(this.listener);
         });
-        this.internalListener = this.clientApi.eventBus().createListener();
-        this.modulesListener = this.clientApi.eventBus().createListener();
+//        this.internalListener = this.clientApi.eventBus().createListener();
+        this.internalListener = Enginex.getListener();
+//        this.modulesListener = this.clientApi.eventBus().createListener();
+        this.modulesListener = Enginex.getListener();
 
         this.cleanAndReload();
     }
 
     @Override
     public void asyncOnLoad() {
+        Display.REGISTRY.registerSubtype("bukkit-item", ClientItemDisplay.class);
+
         this.channelManager = new ChannelManager(this.internalListener);
         this.registerChannels();
         this.channelManager.send("ready_to_setup", new ModTransfer());
@@ -61,7 +66,6 @@ public class WadaAddonsMod extends JavaMod {
 
     private void registerChannels() {
         this.channelManager.register("load", data -> {
-            ProtocolVersion.loadProtocols(data);
             this.channelManager.send("loaded", new ModTransfer());
         });
         this.channelManager.register("reset", data -> {

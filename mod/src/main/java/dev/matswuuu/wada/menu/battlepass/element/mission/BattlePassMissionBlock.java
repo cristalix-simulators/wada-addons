@@ -1,32 +1,23 @@
 package dev.matswuuu.wada.menu.battlepass.element.mission;
 
-import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassData;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMission;
 import dev.matswuuu.wada.menu.battlepass.data.mission.BattlePassMissionPeriod;
 import dev.matswuuu.wada.util.TimeFormatter;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
-import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.transfer.ModTransfer;
+
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class BattlePassMissionBlock extends CarvedRectangle {
 

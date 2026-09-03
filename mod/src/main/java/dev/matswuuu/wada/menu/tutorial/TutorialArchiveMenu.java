@@ -4,14 +4,12 @@ import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialPlayerData;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSearchMode;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSectionData;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
-import dev.matswuuu.wada.menu.tutorial.data.TutorialSettings;
+import dev.matswuuu.wada.menu.tutorial.data.*;
 import dev.matswuuu.wada.menu.tutorial.element.TutorialArchiveElement;
 import dev.matswuuu.wada.menu.tutorial.search.ClientSearchEngine;
 import dev.matswuuu.wada.util.ImageUtil;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -256,7 +254,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private void openTopic(TutorialTopicData tutorial, int pageIndex) {
         if (selectedTopic != null) {
-            AbstractButton element = getElementById(selectedTopic.getId(), AbstractButton.class);
+            AbstractButton<?> element = getElementById(selectedTopic.getId(), AbstractButton.class);
             if (element != null) element.setActiveInstant(true);
         }
         this.selectedTopic = tutorial;
@@ -324,6 +322,14 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             image.setEnabled(true);
             ImageUtil.setTexture(image, page.getImage());
         }
+
+        image.setScale(0.9);
+        SimpleAnimation.playScale(
+                image,
+                new V3(1, 1),
+                Animation.DEFAULT_ANIMATION_SPEED,
+                Animation.DEFAULT_OUT_ANIMATION
+        );
 
         String subtitle = page.getSubtitle();
 

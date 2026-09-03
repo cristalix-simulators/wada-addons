@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.data;
 
 import gg.cristalix.wada.color.Color;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,16 +14,15 @@ import org.jetbrains.annotations.Nullable;
 @NoArgsConstructor
 public class TagData {
 
-    @NotNull
+    @NotBlank
     private String emoji;
-    @NotNull
+    @NotBlank
     private String text;
-    @Nullable
     private String tooltip;
 
-    public TagData(@NotNull String emoji,
-                   @NotNull String text,
-                   @Nullable String tooltip) {
+    public TagData(String emoji,
+                   String text,
+                   String tooltip) {
         this.emoji = emoji;
         this.text = text;
         this.tooltip = tooltip;

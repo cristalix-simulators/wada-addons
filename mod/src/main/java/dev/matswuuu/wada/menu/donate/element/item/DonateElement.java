@@ -3,25 +3,22 @@ package dev.matswuuu.wada.menu.donate.element.item;
 import dev.matswuuu.wada.WadaAddonsTexture;
 import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.element.RarityHighlight;
+import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
-import dev.matswuuu.wada.menu.donate.DonateMenu;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
 import dev.matswuuu.wada.menu.donate.element.TagLayout;
-import dev.matswuuu.wada.util.ImageUtil;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.mask.Mask;
-import lombok.Getter;
+import dev.matswuuu.wada.visual.display.Display;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.HoverEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.Flex;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import lombok.Getter;
 
 public class DonateElement extends AbstractDonateElement {
 
@@ -37,9 +34,8 @@ public class DonateElement extends AbstractDonateElement {
         Flex tagsLayout = new TagLayout(itemData.getTags(), 250, true, palette)
                 .setPos(new V3(14, 14));
 
-        CompoundDisplay display = itemData.getImage() == null ?
-                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
-        display.getElement()
+        CompoundDisplay display = new CompoundDisplay()
+                .apply(itemData.getDisplay())
                 .setSize(new V3(96, 96))
                 .setPos(new V3(0, -28))
                 .setOriginAndAlign(Relative.CENTER);
@@ -69,7 +65,7 @@ public class DonateElement extends AbstractDonateElement {
         setColor(palette.getItemBackgroundColor());
         setOutlineColor(palette.getItemOutlineColor());
         setOriginAndAlign(Relative.CENTER);
-        addChild(tagsLayout, display.getElement(), textLayout);
+        addChild(tagsLayout, display, textLayout);
     }
 
     @Override

@@ -3,29 +3,18 @@ package dev.matswuuu.wada.menu.battlepass.modal;
 import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenu;
-import dev.matswuuu.wada.menu.donate.DonateMenu;
-import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
-import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
-import dev.matswuuu.wada.util.ImageUtil;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.input.Input;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class BattlePassGiftModal extends UpdatingModal {
 

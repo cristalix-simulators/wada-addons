@@ -1,9 +1,10 @@
 package dev.matswuuu.wada.menu.battlepass.data;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

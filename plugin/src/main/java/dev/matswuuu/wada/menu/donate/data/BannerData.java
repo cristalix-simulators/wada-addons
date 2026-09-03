@@ -1,6 +1,9 @@
 package dev.matswuuu.wada.menu.donate.data;
 
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.Accessors;
 
@@ -13,12 +16,12 @@ import java.util.List;
 @AllArgsConstructor
 public class BannerData extends DonateObject {
 
-    @NonNull
-    private List<TagData> tags = new ArrayList<>();
+    @NotNull
+    private List<@Valid TagData> tags = new ArrayList<>();
     /**
      * URL или ResourceLocation
      */
-    @NonNull
+    @NotBlank
     private String image;
     /**
      * Верхний текст над заголовком

@@ -5,10 +5,10 @@ import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.tutorial.data.TutorialTopicData;
 import dev.matswuuu.wada.tutorial.TutorialElement;
 import dev.matswuuu.wada.tutorial.TutorialPage;
+import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 

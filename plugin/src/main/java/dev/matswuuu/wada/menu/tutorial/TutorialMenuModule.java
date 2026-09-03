@@ -38,7 +38,7 @@ public class TutorialMenuModule implements ITutorialMenuModule, Listener {
     private SearchEngine searchEngine;
 
     public TutorialMenuModule() {
-        this.playerDataProvider = player -> {
+        this.playerDataProvider = _ -> {
             Set<String> readTopics = tutorialSettings.getSections().stream()
                     .flatMap(v -> v.getTopics().stream())
                     .map(TutorialTopicData::getId)

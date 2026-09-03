@@ -1,6 +1,8 @@
 package dev.matswuuu.wada.menu.donate.data.item;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 @ToString

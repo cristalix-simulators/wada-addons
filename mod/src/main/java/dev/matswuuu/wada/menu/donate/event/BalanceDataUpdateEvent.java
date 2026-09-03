@@ -1,8 +1,8 @@
 package dev.matswuuu.wada.menu.donate.event;
 
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
-import lombok.Getter;
 import gg.cristalix.enginex.event.ComponentEvent;
+import lombok.Getter;
 
 @Getter
 public class BalanceDataUpdateEvent extends ComponentEvent {

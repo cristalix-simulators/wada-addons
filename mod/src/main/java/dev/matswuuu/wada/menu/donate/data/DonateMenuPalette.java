@@ -157,4 +157,5 @@ public class DonateMenuPalette {
     private ButtonColor createButtonColor(Color defaultColor, Color hoverColor, Color activeColor, Color disabledColor) {
         return new ButtonColor(defaultColor, hoverColor, activeColor, disabledColor);
     }
+
 }

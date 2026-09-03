@@ -50,7 +50,7 @@ bundle {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.14.0")
+    implementation("gg.cristalix:enginex:5.16.11")
     implementation("dev.matswuuu.wada:tutorial:0.0.1")
 }
 

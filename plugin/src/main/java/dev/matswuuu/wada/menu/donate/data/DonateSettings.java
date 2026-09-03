@@ -1,7 +1,13 @@
 package dev.matswuuu.wada.menu.donate.data;
 
+import dev.matswuuu.wada.menu.donate.annotation.UniqueDonateItemKeys;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.NotNull;
@@ -14,23 +20,23 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@Data
-@NoArgsConstructor
 @AllArgsConstructor
+@Data
 @Accessors(chain = true)
-@SuppressWarnings("unchecked")
+@UniqueDonateItemKeys
 public class DonateSettings {
 
-    @NotNull
+    @NotBlank
     private String title = "\uE49F\uE4A0 Донат-магазин";
+    @NotEmpty
+    private List<@Valid Currency> currencies = new ArrayList<>();
+    @NotEmpty
+    private List<@Valid DonateCategoryData> categories = new ArrayList<>();
     @NotNull
-    private List<Currency> currencies = new ArrayList<>();
+    private List<@Valid BannerData> banners = new ArrayList<>();
     @NotNull
-    private List<BannerData> banners = new ArrayList<>();
+    private List<@Valid SpecialItemData> special = new ArrayList<>();
     @NotNull
-    private List<DonateCategoryData> categories = new ArrayList<>();
-    @NotNull
-    private List<SpecialItemData> special = new ArrayList<>();
     private Duration specialChangePeriod = Duration.ofSeconds(-1);
     private boolean promoCode;
     private String backgroundImage;
@@ -38,11 +44,18 @@ public class DonateSettings {
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
      */
+    @Max(1)
+    @Min(0)
     private double discount;
     @NotNull
     private Duration bannerChangePeriod = Duration.ofSeconds(-1);
     @NotNull
+    @Valid
     private DonateMenuPalette palette = new DonateMenuPalette();
+
+    public DonateSettings() {
+
+    }
 
     private void applyGlobalDiscount() {
         categories.stream()
@@ -51,40 +64,40 @@ public class DonateSettings {
                 .forEach(item -> item.setDiscount(discount));
     }
 
-    public <C extends Currency> DonateSettings setCurrencies(List<C> currencies) {
-        this.currencies = (List<Currency>) currencies;
+    public DonateSettings setCurrencies(List<Currency> currencies) {
+        this.currencies = currencies;
         return this;
     }
 
-    public <C extends Currency> DonateSettings setCurrencies(C... currencies) {
+    public DonateSettings setCurrencies(Currency... currencies) {
         return setCurrencies(Arrays.asList(currencies));
     }
 
-    public <B extends BannerData> DonateSettings setBanners(List<B> banners) {
-        this.banners = (List<BannerData>) banners;
+    public DonateSettings setBanners(List<BannerData> banners) {
+        this.banners = banners;
         return this;
     }
 
-    public <B extends BannerData> DonateSettings setBanners(B... banners) {
+    public DonateSettings setBanners(BannerData... banners) {
         return setBanners(Arrays.asList(banners));
     }
 
-    public <C extends DonateCategoryData> DonateSettings setCategories(List<C> categories) {
-        this.categories = (List<DonateCategoryData>) categories;
+    public DonateSettings setCategories(List<DonateCategoryData> categories) {
+        this.categories = categories;
         applyGlobalDiscount();
         return this;
     }
 
-    public <C extends DonateCategoryData> DonateSettings setCategories(C... categories) {
+    public DonateSettings setCategories(DonateCategoryData... categories) {
         return setCategories(Arrays.asList(categories));
     }
 
-    public <S extends SpecialItemData> DonateSettings setSpecial(List<S> special) {
-        this.special = (List<SpecialItemData>) special;
+    public DonateSettings setSpecial(List<SpecialItemData> special) {
+        this.special = special;
         return this;
     }
 
-    public <S extends SpecialItemData> DonateSettings setSpecial(S... special) {
+    public DonateSettings setSpecial(SpecialItemData... special) {
         return setSpecial(Arrays.asList(special));
     }
 

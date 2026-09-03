@@ -4,14 +4,7 @@ import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
-import dev.matswuuu.wada.menu.gamechess.data.ChessColor;
-import dev.matswuuu.wada.menu.gamechess.data.GameChessOverReason;
-import dev.matswuuu.wada.menu.gamechess.data.GameChessResult;
-import dev.matswuuu.wada.menu.gamechess.data.GameChessSettings;
-import dev.matswuuu.wada.menu.gamechess.data.GameChessStateDto;
-import dev.matswuuu.wada.menu.gamechess.data.GameChessStatus;
-import dev.matswuuu.wada.menu.gamechess.data.Move;
-import dev.matswuuu.wada.menu.gamechess.data.Pieces;
+import dev.matswuuu.wada.menu.gamechess.data.*;
 import dev.matswuuu.wada.menu.gamechess.element.ChessBoardElement;
 import dev.matswuuu.wada.menu.modal.GameOverModal;
 import dev.matswuuu.wada.util.ImageUtil;
@@ -20,10 +13,10 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -188,8 +181,8 @@ public class GameChessMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Ходы бота и статус партии приходят готовыми - мод только отображает
+     * Применяет состояние, полученное с сервера. Ходы бота и статус партии
+     * приходят готовыми - мод только отображает
      */
     public void onState(GameChessStateDto newState) {
         state = newState;

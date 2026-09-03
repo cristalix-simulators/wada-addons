@@ -1,7 +1,5 @@
 package dev.matswuuu.wada.menu.donate.data;
 
-import gg.cristalix.enginex.color.Color;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;

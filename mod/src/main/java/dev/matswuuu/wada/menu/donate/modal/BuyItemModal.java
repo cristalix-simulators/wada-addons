@@ -1,18 +1,11 @@
 package dev.matswuuu.wada.menu.donate.modal;
 
 import dev.matswuuu.wada.ChannelManager;
-import dev.matswuuu.wada.WadaAddonsTexture;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.element.CompoundDisplay;
 import dev.matswuuu.wada.element.Header;
-import dev.matswuuu.wada.element.RarityHighlight;
 import dev.matswuuu.wada.menu.donate.DonateMenu;
-import dev.matswuuu.wada.menu.donate.data.BalanceData;
-import dev.matswuuu.wada.menu.donate.data.ContentItem;
-import dev.matswuuu.wada.menu.donate.data.Currency;
-import dev.matswuuu.wada.menu.donate.data.DonateItemMetadataKey;
-import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
-import dev.matswuuu.wada.menu.donate.data.DonateSettings;
+import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.amount.DropDownItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
@@ -24,6 +17,8 @@ import dev.matswuuu.wada.menu.donate.element.TagLayout;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.util.ImageUtil;
 import dev.matswuuu.wada.util.WadaUtil;
+import dev.matswuuu.wada.visual.display.Display;
+import dev.matswuuu.wada.visual.display.item.ItemDisplay;
 import dev.xdark.clientapi.item.ItemStack;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
@@ -194,15 +189,14 @@ public class BuyItemModal extends GuiModal {
     private CarvedRectangle getLeftBlock() {
         TagLayout tagLayout = new TagLayout(itemData.getTags(), 234, palette);
 
-        CompoundDisplay display = itemData.getImage() == null ?
-                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
-        display.getElement()
+        CompoundDisplay display = new CompoundDisplay()
+                .apply(itemData.getDisplay())
                 .setSize(new V3(128, 128))
                 .setOriginAndAlign(Relative.CENTER);
 
         imageContainer = new Container()
                 .setSize(new V3(234, 128))
-                .addChild(display.getElement());
+                .addChild(display);
 
         totalBoughtText = new Text()
                 .setAutoSkip(234)
@@ -478,12 +472,12 @@ public class BuyItemModal extends GuiModal {
                     .setSize(new V3(72, 72));
             itemsScroll.addChild(layout);
 
-            ItemStack itemStack = item.getItemStack();
-            if (itemStack != null) {
-                ItemRender itemRender = new ItemRender(itemStack, true, true)
-                        .setSize(new V3(48, 48));
-                layout.addChild(itemRender);
-            } else {
+            Display display = item.getDisplay();
+            CompoundDisplay compoundDisplay = new CompoundDisplay()
+                    .setSize(new V3(48, 48))
+                    .apply(display);
+
+            if (!(display instanceof ItemDisplay)) {
                 TooltipData tooltip = TooltipData.builder()
                         .cornerColor(item.getRarityColor())
                         .title(item.getTitle())
@@ -496,13 +490,11 @@ public class BuyItemModal extends GuiModal {
                         .setScale(1.24)
                         .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                         .setEnabled(amount > 1);
-                Image image = new Image()
-                        .setSize(new V3(48, 48))
-                        .setTooltip(tooltip)
-                        .addChild(amountText);
-                ImageUtil.setTexture(image, item.getImage());
-                layout.addChild(image);
+
+                compoundDisplay.setTooltip(tooltip);
+                compoundDisplay.addChild(amountText);
             }
+            layout.addChild(compoundDisplay);
         }
 
         itemsScroll.setSize(new V3(500, content.size() < 6 ? 72 : 72 * 2 + 14));

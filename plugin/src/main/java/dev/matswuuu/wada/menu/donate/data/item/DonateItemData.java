@@ -10,13 +10,18 @@ import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import dev.matswuuu.wada.visual.display.Display;
+import dev.matswuuu.wada.visual.display.item.BukkitItemDisplay;
+import dev.matswuuu.wada.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.color.palette.Palette;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import lombok.experimental.Accessors;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.hibernate.validator.constraints.Range;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.*;
 
@@ -27,57 +32,49 @@ import java.util.*;
 public class DonateItemData extends DonateObject {
 
     @NotNull
-    private List<TagData> tags = new ArrayList<>();
-
-    /**
-     * URL или ResourceLocation
-     */
-    @Nullable
-    private String image;
-    /**
-     * Если image == null, то будет использован ItemStack
-     */
-    @Nullable
-    private ItemStack itemStack;
-
+    private List<@Valid TagData> tags = new ArrayList<>();
     @NotNull
+    @Valid
+    private Display display;
+    @NotBlank
     private String name;
-    @NotNull
+    @NotBlank
     private String description;
 
     /**
      * Скидка в диапазоне от 0 до 1
      */
+    @Max(1)
+    @Min(0)
     private double discount;
     @NotNull
+    @Valid
     private ItemPrice price;
     @NotNull
+    @Valid
     private ItemAmount amount;
     /**
      * Список валют, за которые можно подарить предмет.
      * Если список пустой, то кнопки "Подарить" не будет.
      */
-    private Set<String> gift = new HashSet<>();
+    @NotNull
+    private Set<@NotBlank String> gift = new HashSet<>();
+    @NotNull
+    @Valid
     private Color rarityColor = Palette.GRAY_DARK_62;
 
     @Expose
     @NotNull
-    private List<ContentItem> content = new ArrayList<>();
+    private List<@Valid ContentItem> content = new ArrayList<>();
 
     public DonateItemData() {
         this.clazz = "item";
     }
 
-    @Override
-    public DonateObject copy() {
-        return new DonateItemData(this);
-    }
-
     public DonateItemData(DonateItemData donateItemData) {
         super(donateItemData);
         this.tags = new ArrayList<>(donateItemData.tags);
-        this.image = donateItemData.image;
-        this.itemStack = donateItemData.itemStack;
+        this.display = donateItemData.display;
         this.name = donateItemData.name;
         this.description = donateItemData.description;
         this.discount = donateItemData.discount;
@@ -88,6 +85,11 @@ public class DonateItemData extends DonateObject {
         this.content = new ArrayList<>(donateItemData.content);
     }
 
+    @Override
+    public DonateObject copy() {
+        return new DonateItemData(this);
+    }
+
     public DonateItemData setTags(List<TagData> tags) {
         this.tags = tags;
         return this;
@@ -95,6 +97,20 @@ public class DonateItemData extends DonateObject {
 
     public DonateItemData setTags(TagData... tags) {
         return setTags(Arrays.asList(tags));
+    }
+
+    @ApiStatus.ScheduledForRemoval(inVersion = "0.0.70")
+    @Deprecated
+    public DonateItemData setImage(String image) {
+        this.display = new TextureDisplay(image);
+        return this;
+    }
+
+    @ApiStatus.ScheduledForRemoval(inVersion = "0.0.70")
+    @Deprecated
+    public DonateItemData setItemStack(ItemStack itemStack) {
+        this.display = new BukkitItemDisplay(itemStack);
+        return this;
     }
 
     public DonateItemData setPrice(ItemPrice price) {

@@ -4,17 +4,17 @@ import dev.matswuuu.wada.AddonsProtocolVersion;
 import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
+import dev.matswuuu.wada.menu.modal.GameOverModal;
 import dev.matswuuu.wada.menu.tictactoe.data.TicTacToeResult;
 import dev.matswuuu.wada.menu.tictactoe.data.TicTacToeSettings;
 import dev.matswuuu.wada.menu.tictactoe.data.TicTacToeStateDto;
-import dev.matswuuu.wada.menu.modal.GameOverModal;
 import dev.matswuuu.wada.menu.tictactoe.element.BoardElement;
 import dev.matswuuu.wada.menu.tictactoe.element.CellElement;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -100,8 +100,8 @@ public class TicTacToeMenu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Вся игровая логика, включая ходы бота, выполняется на сервере
+     * Применяет состояние, полученное с сервера. Вся игровая логика, включая
+     * ходы бота, выполняется на сервере
      */
     public void onState(TicTacToeStateDto newState) {
         state = newState;

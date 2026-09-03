@@ -13,21 +13,23 @@ import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
-import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.ItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
 import dev.matswuuu.wada.util.GsonUtil;
+import dev.matswuuu.wada.visual.display.Display;
+import dev.matswuuu.wada.visual.display.item.ClientItemDisplay;
 import dev.xdark.clientapi.item.ItemStack;
-import gg.cristalix.enginex.sound.Sound;
-import lombok.Getter;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.button.AbstractButton;
+import gg.cristalix.enginex.sound.Sound;
 import gg.cristalix.enginex.sound.SoundPlayer;
+import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,6 +107,15 @@ public class DonateMenuManager extends AbstractModule {
                         throw new IllegalArgumentException("Unknown class type: " + classType);
                 }
             });
+            gsonBuilder.registerTypeAdapter(Display.class, (JsonDeserializer<Display>) (jsonElement, type, context) -> {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                String typeValue = jsonObject.get("type").getAsString();
+                Class<? extends Display> subclass = Display.REGISTRY.getSubclass(typeValue);
+                if (subclass == null) {
+                    throw new IllegalArgumentException("Unknown display type: " + typeValue);
+                }
+                return context.deserialize(jsonObject, subclass);
+            });
         });
 
         registerChannel(WadaChannel.SETTINGS_DONATE_MENU, data -> {
@@ -159,26 +170,15 @@ public class DonateMenuManager extends AbstractModule {
             byte protocolVersion = data.readByte();
             if (protocolVersion == AddonsProtocolVersion.ITEM_DONATE_MENU) {
                 List<ContentItem> content = data.readCollection(ArrayList::new, receivedData -> {
-                    boolean isItemStack = receivedData.readBoolean();
                     Color rarityColor = receivedData.readColor();
-
-                    if (isItemStack) {
-                        ItemStack itemStack = receivedData.readItem();
-                        return new ContentItem()
-                                .setItemStack(itemStack)
-                                .setRarityColor(rarityColor);
-                    } else {
-                        String image = receivedData.readString();
-                        String title = receivedData.readString();
-                        String description = receivedData.readString();
-                        int amount = receivedData.readInt();
-                        return new ContentItem()
-                                .setImage(image)
-                                .setTitle(title)
-                                .setDescription(description)
-                                .setAmount(amount)
-                                .setRarityColor(rarityColor);
-                    }
+                    String displayJson = receivedData.readString();
+                    Display display = GsonUtil.fromJson(displayJson, Display.class);
+                    return new ContentItem()
+                            .setRarityColor(rarityColor)
+                            .setDisplay(display)
+                            .setTitle(receivedData.readString())
+                            .setDescription(receivedData.readString())
+                            .setAmount(receivedData.readInt());
                 });
                 BuyItemModal modal = donateMenu.getBuyItemModal();
                 modal.setContent(content);

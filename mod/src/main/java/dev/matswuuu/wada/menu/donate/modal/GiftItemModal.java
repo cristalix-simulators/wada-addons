@@ -8,23 +8,23 @@ import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.element.ItemPriceText;
-import dev.matswuuu.wada.util.ImageUtil;
-import gg.cristalix.enginex.element.input.AbstractTextInput;
-import gg.cristalix.enginex.transfer.ModTransfer;
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import dev.matswuuu.wada.visual.display.Display;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.input.AbstractTextInput;
+import gg.cristalix.enginex.element.input.Input;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.screen.type.GuiModal;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.Rectangle;
-import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.input.Input;
+import gg.cristalix.enginex.transfer.ModTransfer;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 @Setter
@@ -137,12 +137,11 @@ public class GiftItemModal extends GuiModal {
     public void open() {
         super.open();
 
-        display = itemData.getImage() == null ?
-                new CompoundDisplay(itemData.getItemStack()) : new CompoundDisplay(itemData.getImage());
-        display.getElement()
+        display = new CompoundDisplay()
+                .apply(itemData.getDisplay())
                 .setSize(new V3(68, 68));
         itemInfoLayout.clearChildren()
-                        .addChild(display.getElement(), itemInfoText);
+                .addChild(display, itemInfoText);
 
         DonateSettings donateSettings = donateMenu.getDonateSettings();
         BalanceData balanceData = donateMenu.getDonateMenuManager().getBalanceData();

@@ -11,8 +11,6 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.screen.type.GuiModal;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -111,8 +109,7 @@ public class BattlePassSkipLevelModal extends UpdatingModal {
             Button b = ((Button) e);
             int skip = Integer.parseInt(b.getId());
             if (levels + skip < 0) b.setActive(false);
-            else if (levels + skip > max) b.setActive(false);
-            else b.setActive(true);
+            else b.setActive(levels + skip <= max);
         }
 
         sendButton.setActive(levels > 0);

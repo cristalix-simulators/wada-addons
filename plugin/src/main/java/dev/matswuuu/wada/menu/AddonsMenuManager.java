@@ -9,6 +9,7 @@ import dev.matswuuu.wada.menu.checkers.CheckersMenuModule;
 import dev.matswuuu.wada.menu.checkers.ICheckersMenuModule;
 import dev.matswuuu.wada.menu.donate.DonateMenuModule;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
+import dev.matswuuu.wada.menu.donate.data.DonateSettings;
 import dev.matswuuu.wada.menu.game2048.Game2048MenuModule;
 import dev.matswuuu.wada.menu.game2048.IGame2048MenuModule;
 import dev.matswuuu.wada.menu.gamechess.GameChessMenuModule;
@@ -26,11 +27,19 @@ import dev.matswuuu.wada.menu.tutorial.TutorialMenuModule;
 import gg.cristalix.wada.color.Color;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.ByteBuf;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.bukkit.inventory.ItemStack;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import ru.cristalix.core.GlobalSerializers;
 
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class AddonsMenuManager implements IAddonsMenuManager {
 
@@ -47,10 +56,8 @@ public class AddonsMenuManager implements IAddonsMenuManager {
 
     public AddonsMenuManager() {
         GlobalSerializers.configure(gsonBuilder -> {
-            gsonBuilder.registerTypeAdapter(Color.class,
-                    (JsonSerializer<Color>) (o, type, context) -> new JsonPrimitive(o.getDecimal()));
-            gsonBuilder.registerTypeAdapter(Color.class, (JsonDeserializer<Color>)
-                    (jsonElement, type, jsonDeserializationContext) -> {
+            gsonBuilder.registerTypeAdapter(Color.class, (JsonSerializer<Color>) (o, type, context) -> new JsonPrimitive(o.getDecimal()));
+            gsonBuilder.registerTypeAdapter(Color.class, (JsonDeserializer<Color>) (jsonElement, type, jsonDeserializationContext) -> {
                 int decimal = jsonElement.getAsInt();
                 double r = (float) (decimal >> 16 & 255) / 255D;
                 double g = (float) (decimal >> 8 & 255) / 255D;
@@ -74,6 +81,23 @@ public class AddonsMenuManager implements IAddonsMenuManager {
                 return new JsonPrimitive(millis);
             });
         });
+    }
+
+    public static <T> void validate(T object) {
+        try (ValidatorFactory factory = Validation.byDefaultProvider()
+                .configure()
+                .messageInterpolator(new ParameterMessageInterpolator())
+                .buildValidatorFactory()) {
+            Validator validator = factory.getValidator();
+            Set<ConstraintViolation<T>> violations = validator.validate(object);
+
+            if (!violations.isEmpty()) {
+                String message = violations.stream()
+                        .map(v -> "%s: %s".formatted(v.getPropertyPath(), v.getMessage()))
+                        .collect(Collectors.joining(", "));
+                throw new IllegalArgumentException(message);
+            }
+        }
     }
 
     @Override

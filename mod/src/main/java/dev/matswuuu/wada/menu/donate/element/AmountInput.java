@@ -1,21 +1,21 @@
 package dev.matswuuu.wada.menu.donate.element;
 
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
-import gg.cristalix.enginex.sound.Sound;
-import gg.cristalix.enginex.sound.SoundPlayer;
-import lombok.Getter;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.AnimationClip;
-import gg.cristalix.enginex.event.HoverEvent;
-import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.AbstractCarvedRectangle;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.input.Input;
+import gg.cristalix.enginex.event.HoverEvent;
+import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.sound.Sound;
+import gg.cristalix.enginex.sound.SoundPlayer;
+import lombok.Getter;
 
 public class AmountInput extends Input {
 

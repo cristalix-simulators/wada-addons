@@ -6,6 +6,8 @@ import dev.matswuuu.wada.WadaChannel;
 import dev.matswuuu.wada.event.donate.PlayerDonateEvent;
 import dev.matswuuu.wada.event.donate.PlayerEnterPromoCodeEvent;
 import dev.matswuuu.wada.event.donate.PlayerPurchaseGiftEvent;
+import dev.matswuuu.wada.menu.AddonsMenuManager;
+import dev.matswuuu.wada.menu.IAddonsMenuManager;
 import dev.matswuuu.wada.menu.donate.data.BalanceData;
 import dev.matswuuu.wada.menu.donate.data.DonateObject;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
@@ -14,8 +16,14 @@ import dev.matswuuu.wada.menu.donate.data.amount.ItemAmount;
 import dev.matswuuu.wada.menu.donate.data.amount.InputItemAmount;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
+import dev.matswuuu.wada.visual.display.Display;
+import dev.matswuuu.wada.visual.display.item.ItemDisplay;
 import gg.cristalix.wada.transfer.ModTransfer;
 import io.netty.buffer.Unpooled;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
@@ -23,6 +31,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerPostJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,18 +64,12 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
             ModTransfer sendData = new ModTransfer()
                     .writeByte(AddonsProtocolVersion.ITEM_DONATE_MENU);
             sendData.writeCollection(itemData.getContent(), (transferData, v) -> {
-                boolean isItemStack = v.getItemStack() != null;
-                transferData.writeBoolean(isItemStack)
-                        .writeColor(v.getRarityColor());
-
-                if (isItemStack) {
-                    transferData.writeItem(v.getItemStack());
-                } else {
-                    transferData.writeString(v.getImage())
-                            .writeString(v.getTitle())
-                            .writeString(v.getDescription())
-                            .writeInt(v.getAmount());
-                }
+                Display display = v.getDisplay();
+                transferData.writeColor(v.getRarityColor())
+                        .writeJson(display)
+                        .writeString(v.getTitle())
+                        .writeString(v.getDescription())
+                        .writeInt(v.getAmount());
             });
 
             sendData.send(WadaChannel.PREFIX + WadaChannel.ITEM_DONATE_MENU, player);
@@ -147,17 +150,13 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
         return donateSettings;
     }
 
-    private Stream<DonateItemData> getItemStream(DonateSettings donateSettings, String key) {
-        Stream<DonateItemData> categoryItems = donateSettings.getCategories().stream()
+    private DonateItemData getItemData(DonateSettings donateSettings, String key) {
+        Stream<? extends DonateItemData> categoryItems = donateSettings.getCategories().stream()
                 .flatMap(category -> category.getItems().stream())
                 .filter(item -> key == null || item.getKey().equals(key));
         Stream<SpecialItemData> specialItems = donateSettings.getSpecial().stream()
                 .filter(item -> key == null || item.getKey().equals(key));
-        return Stream.concat(categoryItems, specialItems);
-    }
-
-    private DonateItemData getItemData(DonateSettings donateSettings, String key) {
-        return getItemStream(donateSettings, key)
+        return Stream.concat(categoryItems, specialItems)
                 .findFirst()
                 .orElseThrow(() -> new IllformedLocaleException("No item found for key " + key));
     }
@@ -170,11 +169,9 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
      */
     private boolean isInRange(DonateItemData itemData, int amount) {
         ItemAmount itemAmount = itemData.getAmount();
-        if (itemAmount instanceof DropDownItemAmount) {
-            DropDownItemAmount dropDown = (DropDownItemAmount) itemAmount;
+        if (itemAmount instanceof DropDownItemAmount dropDown) {
             return dropDown.getAmounts().contains(amount);
-        } else if (itemAmount instanceof InputItemAmount) {
-            InputItemAmount input = (InputItemAmount) itemAmount;
+        } else if (itemAmount instanceof InputItemAmount input) {
             return amount >= input.getMin() && amount <= input.getMax();
         }
 
@@ -183,19 +180,10 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
     @Override
     public void setDonateSettings(@Nullable DonateSettings donateSettings) {
-        this.donateSettings = donateSettings;
-
         if (donateSettings != null) {
-            List<String> duplicate = getItemStream(donateSettings, null)
-                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-                    .entrySet().stream()
-                    .filter(e -> e.getValue() > 1)
-                    .map(e -> e.getKey().getKey())
-                    .collect(Collectors.toList());
-            if (!duplicate.isEmpty()) {
-                throw new IllegalStateException("Duplicate items keys: " + duplicate);
-            }
+            AddonsMenuManager.validate(donateSettings);
         }
+        this.donateSettings = donateSettings;
     }
 
     @Override
@@ -264,7 +252,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
         for (Player player : players) {
             Set<DonateObject> updatedObjects = objectCustomizer == null ?
-                    Collections.EMPTY_SET : applyCustomizer(player);
+                    Collections.emptySet() : applyCustomizer(player);
 
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU)
@@ -280,7 +268,7 @@ public class DonateMenuModule implements Listener, IDonateMenuModule {
 
         for (Player player : players) {
             Set<DonateObject> updatedObjects = objectCustomizer == null ?
-                    Collections.EMPTY_SET : applyCustomizer(player);
+                    Collections.emptySet() : applyCustomizer(player);
 
             new ModTransfer()
                     .writeByte(AddonsProtocolVersion.OPEN_DONATE_MENU_ITEM)

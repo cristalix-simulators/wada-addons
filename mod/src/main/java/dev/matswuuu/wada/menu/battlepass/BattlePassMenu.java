@@ -2,24 +2,21 @@ package dev.matswuuu.wada.menu.battlepass;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.battlepass.data.BattlePassSettings;
-import dev.matswuuu.wada.menu.battlepass.element.mission.BattlePassMissionBlock;
 import dev.matswuuu.wada.menu.battlepass.element.BattlePassHeader;
+import dev.matswuuu.wada.menu.battlepass.element.mission.BattlePassMissionBlock;
 import dev.matswuuu.wada.menu.battlepass.element.reward.BattlePassRewardBlock;
 import dev.matswuuu.wada.menu.battlepass.modal.BattlePassBuyModal;
 import dev.matswuuu.wada.menu.battlepass.modal.BattlePassGiftModal;
 import dev.matswuuu.wada.menu.battlepass.modal.BattlePassSkipLevelModal;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.tabs.Tabs;
 import gg.cristalix.enginex.event.element.TabsUpdateEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.math.util.MathUtil;
 import lombok.Getter;
 import lombok.Setter;
 

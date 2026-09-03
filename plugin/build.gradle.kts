@@ -1,9 +1,33 @@
+java {
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
 dependencies {
     implementation(project(":common"))
-    compileOnly("gg.cristalix:wada:4.0.6")
+
+    implementation("jakarta.validation:jakarta.validation-api:3.1.1")
+    implementation("org.hibernate.validator:hibernate-validator:9.1.3.Final")
+
+    compileOnly("gg.cristalix:wada:4.17.0")
     compileOnly("gg.cristalix:diamondpaper:1.2.50")
     compileOnly("ru.cristalix.core:bukkit-api:1.11.8")
     compileOnly("org.jetbrains:annotations:26.0.2")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.assertj:assertj-core:3.26.3")
+    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
+    testImplementation("org.glassfish:jakarta.el:4.0.2")
+    testImplementation("gg.cristalix:wada:4.17.0")
+    testImplementation("gg.cristalix:diamondpaper:1.2.50")
+    testImplementation("ru.cristalix.core:bukkit-api:1.11.8") {
+        exclude(group = "ru.cristalix.core", module = "custom-blocks")
+    }
 }
 
 publishing {
@@ -20,23 +44,23 @@ publishing {
     repositories {
         mavenLocal()
         maven {
-            val repo = if ((version as String).contains("snapshot", ignoreCase = true)) {
-                "maven-snapshots"
-            } else {
-                "maven-releases"
-            }
-
+            val repo = if (version.toString().contains("SNAPSHOT")) "maven-snapshots" else "maven-releases"
             url = uri("https://repo.c7x.dev/repository/$repo")
-            name = "c7x-releases"
+            name = "cristalix"
             credentials {
-                username = getEnv("REPO_C7X_USERNAME", "C7X_USERNAME")
-                password = getEnv("REPO_C7X_PASSWORD", "C7X_PASSWORD")
+                username = getValue("REPO_USERNAME")
+                password = getValue("REPO_PASSWORD")
             }
         }
     }
 }
 
 tasks {
+    test {
+        useJUnitPlatform()
+        systemProperty("net.bytebuddy.experimental", "true")
+    }
+
     jar {
         val modProject = project(":mod")
         val modBundle = modProject.layout.buildDirectory.file("libs/default-mod-bundle-${modProject.version}.jar")
@@ -61,13 +85,10 @@ tasks {
     }
 }
 
-fun getEnv(vararg keys: String): String {
-    for (key in keys) {
-        var value = System.getenv(key)
-        if (value != null) return value
-        value = findProperty(key) as String?
-        if (value != null) return value
-    }
-
-    throw IllegalArgumentException("No environment variable '$keys'")
+fun getValue(key: String): String {
+    return providers.gradleProperty(key)
+        .map { it.split(",") }.get()
+        .firstNotNullOfOrNull {
+                key -> System.getenv(key) ?: findProperty(key) as? String
+        } ?: throw IllegalArgumentException("Value not found for keys: keys")
 }

@@ -32,8 +32,8 @@ public class BannerData extends DonateObject {
     private ClickAction clickAction;
     /**
      * OPEN_URL - String. URL, который будет открыт при нажатии на баннер.
-     * OPEN_CATEGORY - int. индекс категории, которая будет открыта.
-     * OPEN_ITEM - String. ключ предмета, который будет открыть.
+     * OPEN_CATEGORY - int. индекс категории, которая будет открыта. OPEN_ITEM -
+     * String. ключ предмета, который будет открыть.
      */
     private Object clickValue;
 

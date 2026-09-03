@@ -13,10 +13,10 @@ import dev.xdark.clientapi.gui.Screen;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
@@ -156,8 +156,8 @@ public class Game2048Menu extends AbstractMenu<VerticalLayout> {
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Вся игровая логика выполняется на сервере, мод только отображает поле
+     * Применяет состояние, полученное с сервера. Вся игровая логика выполняется
+     * на сервере, мод только отображает поле
      */
     public void onState(Game2048StateDto newState) {
         state = newState;
@@ -167,7 +167,8 @@ public class Game2048Menu extends AbstractMenu<VerticalLayout> {
 
         if (newState.isJustWon()) {
             gameOverModal.show("Победа!", "§7Достигнута плитка §f" + settings.getWinValue(),
-                    "Продолжить", () -> { });
+                    "Продолжить", () -> {
+                    });
             return;
         }
 

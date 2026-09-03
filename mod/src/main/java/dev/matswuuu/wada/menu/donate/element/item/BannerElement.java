@@ -9,25 +9,25 @@ import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.element.*;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftReleaseEvent;
 import gg.cristalix.enginex.event.tick.PreRenderEvent;
-import gg.cristalix.enginex.render.util.GLUtils;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.util.GLUtils;
 
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 
 public class BannerElement extends AbstractDonateElement {
 
@@ -44,7 +44,7 @@ public class BannerElement extends AbstractDonateElement {
 
         DonateSettings donateSettings = donateMenu.getDonateSettings();
         DonateMenuPalette palette = donateMenu.getPalette();
-        V3 imageSize = donateSettings.getSpecial().isEmpty() ? new V3(1_184, 300) : new V3(820, 370);
+        V3 imageSize = donateSettings.getSpecial().isEmpty() ? new V3(1184, 300) : new V3(820, 370);
 
         textLayout = new VerticalLayout()
                 .setSpacing(14)

@@ -12,8 +12,8 @@ import lombok.Getter;
 import java.util.List;
 
 /**
- * Поле стэка: сетка пустых клеток, поставленные ряды башни
- * и движущийся сегмент в текущем ряду
+ * Поле стэка: сетка пустых клеток, поставленные ряды башни и движущийся сегмент
+ * в текущем ряду
  */
 @Getter
 public class StackBoardElement extends Container {
@@ -74,8 +74,8 @@ public class StackBoardElement extends Container {
     }
 
     /**
-     * Ряды стэка рисуются снизу вверх: {x, длина} -> координаты клеток.
-     * Блок рисуется одной плиткой на всю длину сегмента
+     * Ряды стэка рисуются снизу вверх: {x, длина} -> координаты клеток. Блок
+     * рисуется одной плиткой на всю длину сегмента
      */
     private void addBlock(int color, int startX, int length, int rowFromBottom) {
         CarvedRectangle block = new CarvedRectangle()

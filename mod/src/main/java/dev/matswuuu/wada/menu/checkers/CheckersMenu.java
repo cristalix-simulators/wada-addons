@@ -11,9 +11,9 @@ import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.modal.GameOverModal;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -88,8 +88,8 @@ public class CheckersMenu extends AbstractMenu<VerticalLayout> implements BoardE
     }
 
     /**
-     * Применяет состояние, полученное с сервера.
-     * Логика игры и серии взятий бота приходят готовыми - мод только отображает
+     * Применяет состояние, полученное с сервера. Логика игры и серии взятий
+     * бота приходят готовыми - мод только отображает
      */
     public void onState(CheckersStateDto newState) {
         state = newState;

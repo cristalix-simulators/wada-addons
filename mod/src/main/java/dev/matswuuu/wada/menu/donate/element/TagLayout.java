@@ -2,10 +2,10 @@ package dev.matswuuu.wada.menu.donate.element;
 
 import dev.matswuuu.wada.menu.donate.data.DonateMenuPalette;
 import dev.matswuuu.wada.menu.donate.data.TagData;
-import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.Text;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 
 import java.util.List;
 

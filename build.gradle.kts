@@ -14,7 +14,7 @@ allprojects {
     }
 
     group = "dev.matswuuu.wada"
-    version = "0.0.58"
+    version = "0.0.58-SNAPSHOT"
 
     java {
         withSourcesJar()
