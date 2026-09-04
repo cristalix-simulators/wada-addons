@@ -190,9 +190,9 @@ public class BuyItemModal extends GuiModal {
         TagLayout tagLayout = new TagLayout(itemData.getTags(), 234, palette);
 
         CompoundDisplay display = new CompoundDisplay()
-                .apply(itemData.getDisplay())
                 .setSize(new V3(128, 128))
-                .setOriginAndAlign(Relative.CENTER);
+                .setOriginAndAlign(Relative.CENTER)
+                .apply(itemData.getDisplay());
 
         imageContainer = new Container()
                 .setSize(new V3(234, 128))

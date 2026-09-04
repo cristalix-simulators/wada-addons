@@ -35,10 +35,10 @@ public class DonateElement extends AbstractDonateElement {
                 .setPos(new V3(14, 14));
 
         CompoundDisplay display = new CompoundDisplay()
-                .apply(itemData.getDisplay())
                 .setSize(new V3(96, 96))
                 .setPos(new V3(0, -28))
-                .setOriginAndAlign(Relative.CENTER);
+                .setOriginAndAlign(Relative.CENTER)
+                .apply(itemData.getDisplay());
 
         Text itemNameText = new Text(itemData.getName())
                 .setAutoSkip(190);
