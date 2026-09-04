@@ -32,10 +32,10 @@ public class TagLayout extends Flex {
 
             String text = shortTags ? tagEmoji : tagEmoji + " " + tagText;
             Text textElement = new Text(text)
-                    .setColor(palette.getTagTextColor());
+                    .setColor(tagData.getTextColor() == null ? palette.getTagTextColor() : tagData.getTextColor());
             VerticalLayout tagElement = new VerticalLayout()
                     .setCarveSize(2)
-                    .setColor(palette.getTagBackgroundColor())
+                    .setColor(tagData.getColor() == null ? palette.getTagBackgroundColor() : tagData.getColor())
                     .setInset(8)
                     .addChild(textElement)
                     .setTooltip(tooltip);

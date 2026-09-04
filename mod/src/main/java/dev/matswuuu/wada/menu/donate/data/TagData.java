@@ -1,5 +1,6 @@
 package dev.matswuuu.wada.menu.donate.data;
 
+import gg.cristalix.enginex.color.Color;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
@@ -17,6 +18,8 @@ public class TagData {
     private String text;
     @Nullable
     private String tooltip;
+    private Color color;
+    private Color textColor;
 
     public TagData(@NotNull String emoji,
                    @NotNull String text,

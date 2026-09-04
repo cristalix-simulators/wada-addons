@@ -19,6 +19,8 @@ public class TagData {
     @NotBlank
     private String text;
     private String tooltip;
+    private Color color;
+    private Color textColor;
 
     public TagData(String emoji,
                    String text,
