@@ -16,9 +16,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @AllArgsConstructor
 @Data
@@ -39,6 +36,7 @@ public class DonateSettings {
     @NotNull
     private Duration specialChangePeriod = Duration.ofSeconds(-1);
     private boolean promoCode;
+    private boolean allItemsCategory;
     private String backgroundImage;
     /**
      * Скидка от 0 до 1. Работает на предмете, если у

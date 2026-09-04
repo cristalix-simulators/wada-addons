@@ -46,6 +46,7 @@ import lombok.Setter;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Getter
@@ -65,6 +66,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private HorizontalScrollView<HorizontalLayout> categoryScroll;
     @Getter(AccessLevel.NONE)
     private VerticalScrollView<GridLayout> itemsScroll;
+    @Getter(AccessLevel.NONE)
+    private List<DonateCategoryData> effectiveCategories;
 
     @Setter
     private float modalBlur;
@@ -191,6 +194,19 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     private void setupItems() {
         List<DonateCategoryData> categories = donateSettings.getCategories();
+        if (donateSettings.isAllItemsCategory()) {
+            List<DonateItemData> allItems = categories.stream()
+                    .flatMap(c -> c.getItems().stream())
+                    .collect(Collectors.toList());
+            effectiveCategories = new ArrayList<>();
+            effectiveCategories.add(DonateCategoryData.builder()
+                    .name("Все товары")
+                    .items(allItems)
+                    .build());
+            effectiveCategories.addAll(categories);
+        } else {
+            effectiveCategories = categories;
+        }
         DonateMenuPalette palette = getPalette();
 
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
@@ -211,8 +227,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         categoryScroll.getLayout()
                 .setColor(palette.getCategoryScrollColor());
 
-        for (int i = 0; i < categories.size(); i++) {
-            DonateCategoryData category = categories.get(i);
+        for (int i = 0; i < effectiveCategories.size(); i++) {
+            DonateCategoryData category = effectiveCategories.get(i);
             Button button = new Button(category.getName(), palette.getCategoryButtonColor());
             int index = i;
             button.registerEvent(ButtonLeftActionEvent.class, event -> openCategory(index));
@@ -271,7 +287,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     public void openCategory(int index) {
         selectCategory(index);
 
-        List<DonateCategoryData> categories = donateSettings.getCategories();
+        List<DonateCategoryData> categories = effectiveCategories;
         DonateCategoryData categoryData = categories.get(index);
         List<DonateItemData> items = categoryData.getItems();
 

@@ -34,6 +34,7 @@ public class DonateSettings {
     @Builder.Default
     DonateMenuPalette palette = new DonateMenuPalette();
     boolean promoCode;
+    boolean allItemsCategory;
     String backgroundImage;
 
     public Currency getCurrency(String currencyKey) {
