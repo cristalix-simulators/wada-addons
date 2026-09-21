@@ -25,10 +25,10 @@ public class ImageUtil {
         if (texture.startsWith("http")) {
             Enginex.getMinecraft().execute(() -> {
                 if (frames > 0 && fps > 0) {
-                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, texture)
+                    Enginex.getTextureManager().loadAnimatedDynamicTextureFromUrl(texture, texture, frames, fps)
                             .thenAccept(future::complete);
                 } else {
-                    Enginex.getTextureManager().loadAnimatedDynamicTextureFromUrl(texture, texture, frames, fps)
+                    Enginex.getTextureManager().loadDynamicTextureFromUrl(texture, texture)
                             .thenAccept(future::complete);
                 }
             });
