@@ -3,6 +3,7 @@ package dev.matswuuu.wada.menu.donate.data;
 import dev.matswuuu.wada.menu.donate.annotation.UniqueDonateItemKeys;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
+import dev.matswuuu.wada.visual.display.texture.TextureDisplay;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -37,7 +38,7 @@ public class DonateSettings {
     private Duration specialChangePeriod = Duration.ofSeconds(-1);
     private boolean promoCode;
     private boolean allItemsCategory;
-    private String backgroundImage;
+    private TextureDisplay backgroundImage;
     /**
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка

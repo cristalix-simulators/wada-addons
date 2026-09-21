@@ -1,6 +1,7 @@
 package dev.matswuuu.wada.menu.donate.data;
 
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
+import dev.matswuuu.wada.visual.display.texture.TextureDisplay;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
@@ -35,7 +36,7 @@ public class DonateSettings {
     DonateMenuPalette palette = new DonateMenuPalette();
     boolean promoCode;
     boolean allItemsCategory;
-    String backgroundImage;
+    TextureDisplay backgroundImage;
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;

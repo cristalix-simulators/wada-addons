@@ -11,6 +11,8 @@ public class TextureDisplay implements Display {
     private String type = TYPE;
     private String path;
     private String hash;
+    private int frames;
+    private int fps;
 
     public TextureDisplay() {
 
