@@ -110,7 +110,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setCarveSize(4)
                 .setOutlineColor(Palette.GRAY_28)
                 .setOutline(2)
-                .setSize(new V3(750, 350));
+                .setSize(new V3(750, 350))
+                .setOriginAndAlign(Relative.CENTER);
         titleText = new Text()
                 .setScale(1.24);
         subtitleText = new Text();
