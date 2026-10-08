@@ -61,8 +61,8 @@ public class BannerElement extends AbstractDonateElement {
         List<BannerData> banners = donateSettings.getBanners();
         bannerButtonLayout = new HorizontalLayout()
                 .setSpacing(8)
-                .setPos(new V3(14, -14))
-                .setOriginAndAlign(Relative.BOTTOM_LEFT)
+                .setPos(new V3(-14, -14))
+                .setOriginAndAlign(Relative.BOTTOM_RIGHT)
                 .setEnabled(!banners.isEmpty());
         image = new Image()
                 .setCarveSize(4)
