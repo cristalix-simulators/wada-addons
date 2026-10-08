@@ -144,8 +144,6 @@ public class BannerElement extends AbstractDonateElement {
                         Animation.DEFAULT_ANIMATION_SPEED,
                         Animation.DEFAULT_OUT_ANIMATION
                 );
-                bannerButtonLayout.setPos(new V3(-14, -14))
-                        .setOriginAndAlign(Relative.BOTTOM_RIGHT);
             } else if (!hover && textCarved.getPos().equals(new V3(0, 0))) {
                 SimpleAnimation.playPosition(
                         textCarved,
@@ -153,8 +151,6 @@ public class BannerElement extends AbstractDonateElement {
                         Animation.DEFAULT_ANIMATION_SPEED,
                         Animation.DEFAULT_IN_ANIMATION
                 );
-                bannerButtonLayout.setPos(new V3(14, -14))
-                        .setOriginAndAlign(Relative.BOTTOM_LEFT);
             }
         });
     }
