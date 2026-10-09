@@ -14,6 +14,7 @@ public final class AppearAnimation {
     public static final double SECONDS = 0.4;
     public static final double STEP_SECONDS = 0.05;
 
+    private static final double START_SCALE = 0.33;
     private static final double ROW_START_SCALE_X = 0.9;
 
     private static final int MAX_STAGGERED_INDEX = 10;
@@ -25,7 +26,7 @@ public final class AppearAnimation {
     }
 
     public static void play(AbstractElement<?> element, double delay, double targetScale) {
-        animate(element, delay, 0.0, 0.0, targetScale);
+        animate(element, delay, START_SCALE, START_SCALE, targetScale);
     }
 
     public static void playRow(AbstractElement<?> element, double delay) {
@@ -67,8 +68,10 @@ public final class AppearAnimation {
         AbstractElement raw = element;
 
         raw.setScale(new V3(startX * targetScale, startY * targetScale, 1.0));
+        raw.setAlpha(0.0);
 
         SimpleAnimation.playScale(raw, new V3(targetScale, targetScale, 1.0),
                 SECONDS, delay, EasingFunc.EASE_OUT_BACK);
+        SimpleAnimation.playAlpha(raw, 1.0, SECONDS, delay, EasingFunc.EASE_OUT_CIRC);
     }
 }

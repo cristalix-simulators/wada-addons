@@ -61,7 +61,6 @@ import lombok.Setter;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -95,8 +94,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private int categorySwitchId;
     @Getter(AccessLevel.NONE)
     private final List<AbstractElement<?>> fadeElements = new ArrayList<>();
-    @Getter(AccessLevel.NONE)
-    private boolean closing;
     @Getter(AccessLevel.NONE)
     private boolean customBackground;
     @Getter(AccessLevel.NONE)
@@ -400,42 +397,21 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
     @Override
     public void open() {
-        closing = false;
         super.open();
         BalanceData balanceData = donateMenuManager.getBalanceData();
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
 
         for (AbstractElement<?> element : fadeElements) {
             element.setAlpha(0);
-            playFade(element, 1, Animation.DEFAULT_OUT_ANIMATION);
+            playFadeIn(element);
         }
         AppearAnimation.playStaggered(itemsScroll.getChildren());
     }
 
-    @Override
-    public void close() {
-        if (closing) return;
-        closing = true;
-
-        for (AbstractElement<?> element : fadeElements) {
-            playFade(element, 0, Animation.DEFAULT_IN_ANIMATION);
-        }
-        for (AbstractElement<?> child : itemsScroll.getChildren()) {
-            if (child instanceof AbstractDonateElement)
-                ((AbstractDonateElement) child).playDisappear(ITEM_COLLAPSE_SECONDS);
-        }
-
-        Enginex.getTimerManager().after(Math.max(Animation.DEFAULT_ANIMATION_SPEED, ITEM_COLLAPSE_SECONDS), task -> {
-            if (!closing) return;
-
-            super.close();
-        });
-    }
-
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void playFade(AbstractElement<?> element, double alpha, Function<Double, Double> easing) {
+    private void playFadeIn(AbstractElement<?> element) {
         AbstractElement raw = element;
-        SimpleAnimation.playAlpha(raw, alpha, Animation.DEFAULT_ANIMATION_SPEED, easing);
+        SimpleAnimation.playAlpha(raw, 1.0, Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION);
     }
 
     public void openCategory(int index) {
