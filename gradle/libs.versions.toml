@@ -1,7 +1,9 @@
 [versions]
 lombok = "1.18.46"
+advanced-bundler = "1.0.0-SNAPSHOT"
 
 [plugins]
+advanced-bundler = { id = "dev.matswuuu.bundler", version.ref = "advanced-bundler" }
 
 [libraries]
 lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok"}

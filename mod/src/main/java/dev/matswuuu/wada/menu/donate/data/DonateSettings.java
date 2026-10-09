@@ -37,6 +37,25 @@ public class DonateSettings {
     boolean promoCode;
     boolean allItemsCategory;
     TextureDisplay backgroundImage;
+    Double backgroundAlpha;
+    Boolean backgroundImageEnabled;
+    Float backgroundBlur;
+
+    public double getBackgroundAlpha() {
+        return backgroundAlpha == null ? 1.0 : Math.max(0.0, Math.min(1.0, backgroundAlpha));
+    }
+
+    public boolean isBackgroundImageEnabled() {
+        return backgroundImageEnabled == null || backgroundImageEnabled;
+    }
+
+    public float getBackgroundBlur() {
+        return backgroundBlur == null ? 0f : Math.max(0f, backgroundBlur);
+    }
+
+    public boolean isCustomBackground() {
+        return !isBackgroundImageEnabled() || getBackgroundAlpha() < 1.0;
+    }
 
     public Currency getCurrency(String currencyKey) {
         if (currencyKey.equals("donate")) return Currency.DONATE;

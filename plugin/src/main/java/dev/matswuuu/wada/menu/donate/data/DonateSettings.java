@@ -39,6 +39,12 @@ public class DonateSettings {
     private boolean promoCode;
     private boolean allItemsCategory;
     private TextureDisplay backgroundImage;
+    @Max(1)
+    @Min(0)
+    private double backgroundAlpha = 1;
+    private boolean backgroundImageEnabled = true;
+    @Min(0)
+    private float backgroundBlur;
     /**
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
