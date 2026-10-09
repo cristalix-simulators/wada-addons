@@ -40,6 +40,21 @@ public class DonateSettings {
     private boolean allItemsCategory;
     private TextureDisplay backgroundImage;
     /**
+     * Прозрачность фона меню от 0 до 1, 1 - непрозрачный (по умолчанию)
+     */
+    @Max(1)
+    @Min(0)
+    private double backgroundAlpha = 1;
+    /**
+     * false - вместо картинки фона чёрный фон
+     */
+    private boolean backgroundImageEnabled = true;
+    /**
+     * Блюр мира за меню, 0 - выключен. Виден только при {@link #backgroundAlpha} меньше 1
+     */
+    @Min(0)
+    private float backgroundBlur;
+    /**
      * Скидка от 0 до 1. Работает на предмете, если у
      * него не установлена ({@link DonateItemData#getDiscount()} == 0) своя скидка
      */
