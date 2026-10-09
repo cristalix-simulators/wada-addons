@@ -163,7 +163,9 @@ class DonateMenuValidationTest {
         settings.setSpecialChangePeriod(Duration.ofSeconds(5));
         settings.setBannerChangePeriod(Duration.ofSeconds(3));
         settings.setPromoCode(true);
-        settings.setBackgroundImage("https://storage.c7x.dev/bg.png");
+        settings.setBackgroundImage(new TextureDisplay(){{
+            setPath("https://storage.c7x.dev/bg.png");
+        }});
         settings.setDiscount(0.05);
         settings.setPalette(palette);
         return settings;
