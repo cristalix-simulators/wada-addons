@@ -155,7 +155,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             return;
         }
 
-        // Фон рисуем сами в render, от enginex остаётся только затемнение под модалками (цвет экрана)
         setHasImageBackground(false);
         setColor(new Color(0, 0, 0, MODAL_ALPHA));
         if (!donateSettings.isBackgroundImageEnabled()) return;
@@ -175,7 +174,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             return;
         }
 
-        // alpha = 0 глушит сплошную подложку enginex, блюр и модалки super отработает как обычно
         double screenAlpha = alpha;
         alpha = 0;
         super.render(x, y, z);
@@ -188,7 +186,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         float backgroundAlpha = (float) (donateSettings.getBackgroundAlpha() * getAbsoluteAlpha());
         if (backgroundAlpha <= 0) return;
 
-        // Те же отступы, что у сплошного фона enginex, чтобы перекрыть края при ресайзе
         V3 size = getSize();
         double x = -10;
         double y = -10;
@@ -207,7 +204,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             GlStateManager.enableTexture2D();
             Enginex.getClientApi().renderEngine().bindTexture(texture);
 
-            // Ванильный фон тайлится и затемняется так же, как в enginex
             float shade = customBackgroundVanilla ? VANILLA_BACKGROUND_SHADE : 1f;
             double maxU = customBackgroundVanilla ? width / VANILLA_BACKGROUND_TILE_SIZE : 1;
             double maxV = customBackgroundVanilla ? height / VANILLA_BACKGROUND_TILE_SIZE : 1;
@@ -406,7 +402,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     public void openCategory(int index) {
         selectCategory(index);
 
-        // id отсекает устаревшие отложенные пересборки при быстром переключении категорий
         int switchId = ++categorySwitchId;
 
         List<AbstractElement<?>> currentItems = itemsScroll.getChildren();
