@@ -2,14 +2,7 @@ package dev.matswuuu.wada;
 
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
-import dev.matswuuu.wada.menu.checkers.CheckersMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
-import dev.matswuuu.wada.menu.game2048.Game2048MenuManager;
-import dev.matswuuu.wada.menu.gamechess.GameChessMenuManager;
-import dev.matswuuu.wada.menu.minesweeper.MinesweeperMenuManager;
-import dev.matswuuu.wada.menu.pacman.PacmanMenuManager;
-import dev.matswuuu.wada.menu.stacktower.StackTowerMenuManager;
-import dev.matswuuu.wada.menu.tictactoe.TicTacToeMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;
 import dev.matswuuu.wada.visual.display.Display;
 import dev.matswuuu.wada.visual.display.item.ClientItemDisplay;
@@ -92,13 +85,6 @@ public class WadaAddonsMod extends JavaMod {
         registerModule(DonateMenuManager::new);
         registerModule(BattlePassMenuManager::new);
         registerModule(TutorialMenuManager::new);
-        registerModule(Game2048MenuManager::new);
-        registerModule(CheckersMenuManager::new);
-        registerModule(GameChessMenuManager::new);
-        registerModule(MinesweeperMenuManager::new);
-        registerModule(TicTacToeMenuManager::new);
-        registerModule(StackTowerMenuManager::new);
-        registerModule(PacmanMenuManager::new);
     }
 
     public <T extends AbstractModule> void registerModule(Supplier<T> factory) {

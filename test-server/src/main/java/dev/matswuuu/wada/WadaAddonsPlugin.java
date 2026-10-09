@@ -5,18 +5,6 @@ import dev.matswuuu.wada.menu.battlepass.BattlePassMenuTest;
 import dev.matswuuu.wada.menu.battlepass.command.BattlePassCommand;
 import dev.matswuuu.wada.menu.donate.DonateMenuTest;
 import dev.matswuuu.wada.menu.donate.command.DonateCommand;
-import dev.matswuuu.wada.menu.game2048.Game2048MenuTest;
-import dev.matswuuu.wada.menu.game2048.command.Game2048Command;
-import dev.matswuuu.wada.menu.gamechess.GameChessMenuTest;
-import dev.matswuuu.wada.menu.gamechess.command.GameChessCommand;
-import dev.matswuuu.wada.menu.minesweeper.MinesweeperMenuTest;
-import dev.matswuuu.wada.menu.minesweeper.command.MinesweeperCommand;
-import dev.matswuuu.wada.menu.pacman.PacmanMenuTest;
-import dev.matswuuu.wada.menu.pacman.command.PacmanCommand;
-import dev.matswuuu.wada.menu.stacktower.StackTowerMenuTest;
-import dev.matswuuu.wada.menu.stacktower.command.StackTowerCommand;
-import dev.matswuuu.wada.menu.tictactoe.TicTacToeMenuTest;
-import dev.matswuuu.wada.menu.tictactoe.command.TicTacToeCommand;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuTest;
 import dev.matswuuu.wada.menu.tutorial.command.TutorialArchiveCommand;
 import dev.matswuuu.wada.menu.tutorial.command.TutorialCommand;
@@ -106,36 +94,6 @@ public class WadaAddonsPlugin extends JavaPlugin {
             pluginCommand.setExecutor(new TutorialCommand());
             commandMap.register(pluginCommand.getName(), pluginCommand);
         }
-        {
-            PluginCommand pluginCommand = new PluginCommand("g2048", this);
-            pluginCommand.setExecutor(new Game2048Command());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
-        {
-            PluginCommand pluginCommand = new PluginCommand("minesweeper", this);
-            pluginCommand.setExecutor(new MinesweeperCommand());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
-        {
-            PluginCommand pluginCommand = new PluginCommand("gchess", this);
-            pluginCommand.setExecutor(new GameChessCommand());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
-        {
-            PluginCommand pluginCommand = new PluginCommand("ttt", this);
-            pluginCommand.setExecutor(new TicTacToeCommand());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
-        {
-            PluginCommand pluginCommand = new PluginCommand("pacman", this);
-            pluginCommand.setExecutor(new PacmanCommand());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
-        {
-            PluginCommand pluginCommand = new PluginCommand("stacktower", this);
-            pluginCommand.setExecutor(new StackTowerCommand());
-            commandMap.register(pluginCommand.getName(), pluginCommand);
-        }
     }
 
     private void initTest() {
@@ -149,12 +107,6 @@ public class WadaAddonsPlugin extends JavaPlugin {
         new BattlePassMenuTest().init();
         new DonateMenuTest().init();
         new TutorialMenuTest().init();
-        new Game2048MenuTest().init();
-        new MinesweeperMenuTest().init();
-        new GameChessMenuTest().init();
-        new TicTacToeMenuTest().init();
-        new PacmanMenuTest().init();
-        new StackTowerMenuTest().init();
 
         IMultiChatManager m = wada.getMultiChatManager();
         m.setAutoSendChatOnJoin(true);
