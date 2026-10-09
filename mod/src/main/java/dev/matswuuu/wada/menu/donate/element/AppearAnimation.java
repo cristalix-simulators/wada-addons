@@ -11,10 +11,10 @@ import java.util.List;
 
 public final class AppearAnimation {
 
-    public static final double SECONDS = 0.4;
+    public static final double SECONDS = 0.15;
     public static final double STEP_SECONDS = 0.05;
 
-    private static final double START_SCALE = 0.5;
+    private static final double START_SCALE = 0.8;
     private static final double ROW_START_SCALE_X = 0.9;
 
     private static final int MAX_STAGGERED_INDEX = 10;
