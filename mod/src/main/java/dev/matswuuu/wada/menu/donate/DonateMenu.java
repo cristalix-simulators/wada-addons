@@ -27,6 +27,8 @@ import dev.xdark.clientapi.render.DefaultVertexFormats;
 import dev.xdark.clientapi.render.Tessellator;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.Texture;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -44,6 +46,7 @@ import gg.cristalix.enginex.element.scrollview.type.HorizontalScrollView;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
+import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -58,6 +61,7 @@ import lombok.Setter;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -71,6 +75,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private static final double VANILLA_BACKGROUND_TILE_SIZE = 32;
 
     private static final double ITEM_COLLAPSE_SECONDS = 0.12;
+    private static final double ITEMS_SCISSOR_PADDING = 14;
 
     private final DonateMenuManager donateMenuManager;
     private final BuyItemModal buyItemModal;
@@ -88,6 +93,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private List<DonateCategoryData> effectiveCategories;
     @Getter(AccessLevel.NONE)
     private int categorySwitchId;
+    @Getter(AccessLevel.NONE)
+    private final List<AbstractElement<?>> fadeElements = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private boolean closing;
     @Getter(AccessLevel.NONE)
     private boolean customBackground;
     @Getter(AccessLevel.NONE)
@@ -259,6 +268,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             playerHead.setGameProfile(playerInfo.getGameProfile());
         });
 
+        fadeElements.add(header);
         rootAddChild(header);
     }
 
@@ -294,6 +304,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         HorizontalLayout bannersLayout = new HorizontalLayout()
                 .setSpacing(14)
                 .addChild(new BannerElement(this), specialBannerLayout);
+        fadeElements.add(bannersLayout);
         rootAddChild(bannersLayout);
     }
 
@@ -317,6 +328,9 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         itemsScroll = new VerticalScrollView<>(GridLayout.class)
                 .setSize(new V3(1_184 - 4, 242 * 2 + 18))  // 4 - bar size
                 .setDisableBarOnInactive(true);
+        itemsScroll.registerEvent(PreRenderEvent.class, event ->
+                itemsScroll.setScissorPadding(ITEMS_SCISSOR_PADDING * itemsScroll.getAbsoluteScale().getX())
+        );
         itemsScroll.getHandle()
                 .setColor(palette.getMenuScrollHandleColor());
         itemsScroll.getBar()
@@ -380,16 +394,48 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             controlContainer.addChild(promoCodeButton);
         }
 
+        fadeElements.add(controlContainer);
         rootAddChild(controlContainer, itemsScroll);
     }
 
     @Override
     public void open() {
+        closing = false;
         super.open();
         BalanceData balanceData = donateMenuManager.getBalanceData();
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
 
+        for (AbstractElement<?> element : fadeElements) {
+            element.setAlpha(0);
+            playFade(element, 1, Animation.DEFAULT_OUT_ANIMATION);
+        }
         AppearAnimation.playStaggered(itemsScroll.getChildren());
+    }
+
+    @Override
+    public void close() {
+        if (closing) return;
+        closing = true;
+
+        for (AbstractElement<?> element : fadeElements) {
+            playFade(element, 0, Animation.DEFAULT_IN_ANIMATION);
+        }
+        for (AbstractElement<?> child : itemsScroll.getChildren()) {
+            if (child instanceof AbstractDonateElement)
+                ((AbstractDonateElement) child).playDisappear(ITEM_COLLAPSE_SECONDS);
+        }
+
+        Enginex.getTimerManager().after(Math.max(Animation.DEFAULT_ANIMATION_SPEED, ITEM_COLLAPSE_SECONDS), task -> {
+            if (!closing) return;
+
+            super.close();
+        });
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void playFade(AbstractElement<?> element, double alpha, Function<Double, Double> easing) {
+        AbstractElement raw = element;
+        SimpleAnimation.playAlpha(raw, alpha, Animation.DEFAULT_ANIMATION_SPEED, easing);
     }
 
     public void openCategory(int index) {
