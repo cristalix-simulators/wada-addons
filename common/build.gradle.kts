@@ -1,3 +1,3 @@
 dependencies {
-    compileOnly("gg.cristalix:wada:4.0.6")
+    compileOnly("gg.cristalix:wada:4.17.0")
 }
