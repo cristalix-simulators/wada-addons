@@ -5,23 +5,9 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuModule;
 import dev.matswuuu.wada.menu.battlepass.IBattlePassMenuModule;
-import dev.matswuuu.wada.menu.checkers.CheckersMenuModule;
-import dev.matswuuu.wada.menu.checkers.ICheckersMenuModule;
 import dev.matswuuu.wada.menu.donate.DonateMenuModule;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import dev.matswuuu.wada.menu.donate.data.DonateSettings;
-import dev.matswuuu.wada.menu.game2048.Game2048MenuModule;
-import dev.matswuuu.wada.menu.game2048.IGame2048MenuModule;
-import dev.matswuuu.wada.menu.gamechess.GameChessMenuModule;
-import dev.matswuuu.wada.menu.gamechess.IGameChessMenuModule;
-import dev.matswuuu.wada.menu.minesweeper.IMinesweeperMenuModule;
-import dev.matswuuu.wada.menu.minesweeper.MinesweeperMenuModule;
-import dev.matswuuu.wada.menu.pacman.IPacmanMenuModule;
-import dev.matswuuu.wada.menu.pacman.PacmanMenuModule;
-import dev.matswuuu.wada.menu.stacktower.IStackTowerMenuModule;
-import dev.matswuuu.wada.menu.stacktower.StackTowerMenuModule;
-import dev.matswuuu.wada.menu.tictactoe.ITicTacToeMenuModule;
-import dev.matswuuu.wada.menu.tictactoe.TicTacToeMenuModule;
 import dev.matswuuu.wada.menu.tutorial.ITutorialMenuModule;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuModule;
 import gg.cristalix.wada.color.Color;
@@ -46,13 +32,6 @@ public class AddonsMenuManager implements IAddonsMenuManager {
     private final IDonateMenuModule donateMenuModule = new DonateMenuModule();
     private final IBattlePassMenuModule battlePassMenuModule = new BattlePassMenuModule();
     private final ITutorialMenuModule tutorialMenuModule = new TutorialMenuModule();
-    private final IGame2048MenuModule game2048MenuModule = new Game2048MenuModule();
-    private final ICheckersMenuModule checkersMenuModule = new CheckersMenuModule();
-    private final IMinesweeperMenuModule minesweeperMenuModule = new MinesweeperMenuModule();
-    private final IGameChessMenuModule gameChessMenuModule = new GameChessMenuModule();
-    private final ITicTacToeMenuModule ticTacToeMenuModule = new TicTacToeMenuModule();
-    private final IPacmanMenuModule pacmanMenuModule = new PacmanMenuModule();
-    private final IStackTowerMenuModule stackTowerMenuModule = new StackTowerMenuModule();
 
     public AddonsMenuManager() {
         GlobalSerializers.configure(gsonBuilder -> {
@@ -113,41 +92,6 @@ public class AddonsMenuManager implements IAddonsMenuManager {
     @Override
     public ITutorialMenuModule getTutorialMenu() {
         return tutorialMenuModule;
-    }
-
-    @Override
-    public IGame2048MenuModule getGame2048Menu() {
-        return game2048MenuModule;
-    }
-
-    @Override
-    public ICheckersMenuModule getCheckersMenu() {
-        return checkersMenuModule;
-    }
-
-    @Override
-    public IMinesweeperMenuModule getMinesweeperMenu() {
-        return minesweeperMenuModule;
-    }
-
-    @Override
-    public IGameChessMenuModule getGameChessMenu() {
-        return gameChessMenuModule;
-    }
-
-    @Override
-    public ITicTacToeMenuModule getTicTacToeMenu() {
-        return ticTacToeMenuModule;
-    }
-
-    @Override
-    public IPacmanMenuModule getPacmanMenu() {
-        return pacmanMenuModule;
-    }
-
-    @Override
-    public IStackTowerMenuModule getStackTowerMenu() {
-        return stackTowerMenuModule;
     }
 
 }
