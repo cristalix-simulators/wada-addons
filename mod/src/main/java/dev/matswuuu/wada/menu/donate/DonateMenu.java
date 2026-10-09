@@ -95,6 +95,10 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     @Getter(AccessLevel.NONE)
     private final List<AbstractElement<?>> fadeElements = new ArrayList<>();
     @Getter(AccessLevel.NONE)
+    private final List<AbstractElement<?>> bannerElements = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private double backgroundProgress = 1;
+    @Getter(AccessLevel.NONE)
     private boolean customBackground;
     @Getter(AccessLevel.NONE)
     private boolean customBackgroundVanilla;
@@ -186,7 +190,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     private void renderCustomBackground() {
-        float backgroundAlpha = (float) (donateSettings.getBackgroundAlpha() * getAbsoluteAlpha());
+        float backgroundAlpha = (float) (donateSettings.getBackgroundAlpha() * backgroundProgress * getAbsoluteAlpha());
         if (backgroundAlpha <= 0) return;
 
         V3 size = getSize();
@@ -275,6 +279,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
 
         List<SpecialItemData> special = donateSettings.getSpecial();
         VerticalLayout specialBannerLayout = new VerticalLayout()
+                .setUseScaledSize(false)
                 .setSpacing(14)
                 .setEnabled(!special.isEmpty());
         List<SpecialDonateElement> specialElements = new ArrayList<>();
@@ -298,10 +303,14 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             });
         }
 
+        BannerElement bannerElement = new BannerElement(this);
+        bannerElements.add(bannerElement);
+        bannerElements.addAll(specialElements);
+
         HorizontalLayout bannersLayout = new HorizontalLayout()
+                .setUseScaledSize(false)
                 .setSpacing(14)
-                .addChild(new BannerElement(this), specialBannerLayout);
-        fadeElements.add(bannersLayout);
+                .addChild(bannerElement, specialBannerLayout);
         rootAddChild(bannersLayout);
     }
 
@@ -405,7 +414,22 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             element.setAlpha(0);
             playFadeIn(element);
         }
+        AppearAnimation.playStaggered(bannerElements);
         AppearAnimation.playStaggered(itemsScroll.getChildren());
+
+        if (customBackground && !donateSettings.isBackgroundImageEnabled()) {
+            playBackgroundAppear();
+        }
+    }
+
+    private void playBackgroundAppear() {
+        float blur = donateSettings.getBackgroundBlur();
+        backgroundProgress = 0;
+        setBlur(0);
+        Animation.play(this, "donate_background", AppearAnimation.SECONDS, Animation.DEFAULT_OUT_ANIMATION, (element, progress) -> {
+            backgroundProgress = progress;
+            setBlur((float) (blur * progress));
+        });
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
