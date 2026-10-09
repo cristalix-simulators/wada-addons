@@ -7,7 +7,7 @@ import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.donate.data.*;
 import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
-import dev.matswuuu.wada.menu.donate.element.AppearAnimation;
+import dev.matswuuu.wada.element.AppearAnimation;
 import dev.matswuuu.wada.menu.donate.element.BalanceLayout;
 import dev.matswuuu.wada.menu.donate.element.item.AbstractDonateElement;
 import dev.matswuuu.wada.menu.donate.element.item.BannerElement;
