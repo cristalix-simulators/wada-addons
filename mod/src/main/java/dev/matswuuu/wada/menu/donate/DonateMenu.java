@@ -71,7 +71,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private static final double VANILLA_BACKGROUND_TILE_SIZE = 32;
 
     private static final double ITEM_COLLAPSE_SECONDS = 0.12;
-    private static final double ITEM_APPEAR_STEP_SECONDS = 0.03;
 
     private final DonateMenuManager donateMenuManager;
     private final BuyItemModal buyItemModal;
@@ -87,8 +86,6 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private VerticalScrollView<GridLayout> itemsScroll;
     @Getter(AccessLevel.NONE)
     private List<DonateCategoryData> effectiveCategories;
-    @Getter(AccessLevel.NONE)
-    private final List<AbstractDonateElement> bannerElements = new ArrayList<>();
     @Getter(AccessLevel.NONE)
     private int categorySwitchId;
     @Getter(AccessLevel.NONE)
@@ -294,13 +291,9 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             });
         }
 
-        BannerElement bannerElement = new BannerElement(this);
-        bannerElements.add(bannerElement);
-        bannerElements.addAll(specialElements);
-
         HorizontalLayout bannersLayout = new HorizontalLayout()
                 .setSpacing(14)
-                .addChild(bannerElement, specialBannerLayout);
+                .addChild(new BannerElement(this), specialBannerLayout);
         rootAddChild(bannersLayout);
     }
 
@@ -330,6 +323,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
                 .setPos(new V3())
                 .setColor(palette.getMenuScrollBarColor());
         itemsScroll.getLayout()
+                .setUseScaledSize(false)
                 .setColumns(5)
                 .setSpacing(14);
 
@@ -395,8 +389,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         BalanceData balanceData = donateMenuManager.getBalanceData();
         Enginex.getComponentManager().fireComponentEvent(new BalanceDataUpdateEvent(balanceData));
 
-        AppearAnimation.playStaggered(bannerElements);
-        AppearAnimation.playStaggered(itemsScroll.getChildren(), ITEM_APPEAR_STEP_SECONDS);
+        AppearAnimation.playStaggered(itemsScroll.getChildren());
     }
 
     public void openCategory(int index) {
@@ -419,7 +412,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
             if (switchId != categorySwitchId) return;
 
             fillCategory(index);
-            AppearAnimation.playStaggered(itemsScroll.getChildren(), ITEM_APPEAR_STEP_SECONDS);
+            AppearAnimation.playStaggered(itemsScroll.getChildren());
         });
     }
 
