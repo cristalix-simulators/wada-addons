@@ -2,6 +2,7 @@ package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.element.AppearAnimation;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.tutorial.data.*;
@@ -10,8 +11,6 @@ import dev.matswuuu.wada.menu.tutorial.search.ClientSearchEngine;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
@@ -43,6 +42,7 @@ import java.util.stream.IntStream;
 public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
     private final TutorialSettings tutorialSettings;
+    private final TutorialMenuPalette palette;
     private final ClientSearchEngine searchEngine;
 
     private final Tabs sectionsTabs;
@@ -63,6 +63,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                                TutorialSettings tutorialSettings) {
         super(new VerticalLayout(), menuManager);
         this.tutorialSettings = tutorialSettings;
+        this.palette = tutorialSettings.getPalette();
 
         TutorialSearchMode searchMode = tutorialSettings.getSearchMode();
         if (searchMode != TutorialSearchMode.SERVER) {
@@ -97,10 +98,11 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         topicsScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(372 - 14, 562));
         topicsScroll.getHandle()
-                .setColor(Palette.GRAY_MIDDLE_62);
+                .setColor(palette.getTopicsScrollHandleColor());
         topicsScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(palette.getTopicsScrollBarColor());
         topicsScroll.getLayout()
+                .setUseScaledSize(false)
                 .setSpacing(14);
         VerticalLayout leftBlock = new VerticalLayout()
                 .setSpacing(14)
@@ -108,7 +110,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
         image = new Image()
                 .setCarveSize(4)
-                .setOutlineColor(Palette.GRAY_28)
+                .setOutlineColor(palette.getImageOutlineColor())
                 .setOutline(2)
                 .setSize(new V3(750, 350))
                 .setOriginAndAlign(Relative.CENTER);
@@ -135,19 +137,19 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         getRootElement()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.GRAY_DARK_62)
+                .setColor(palette.getBackgroundColor())
                 .addChild(sectionsTabsContainer, layout);
     }
 
     private Container getControlContainer() {
         Button previousButton = new Button("\uE40C Назад")
-                .setButtonColor(ButtonColor.BLUE)
+                .setButtonColor(palette.getPageButtonColor())
                 .setId("previous-button")
                 .setOriginAndAlign(Relative.LEFT);
         previousButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex - 1));
 
         Button nextButton = new Button("Далее \uE40D")
-                .setButtonColor(ButtonColor.BLUE)
+                .setButtonColor(palette.getPageButtonColor())
                 .setId("next-button")
                 .setOriginAndAlign(Relative.RIGHT);
         nextButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex + 1));
@@ -227,7 +229,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             if (!availableTopics.contains(id)) continue;
 
             boolean read = readTopics.contains(id);
-            TutorialArchiveElement element = new TutorialArchiveElement(tutorial, read);
+            TutorialArchiveElement element = new TutorialArchiveElement(tutorial, read, palette);
             element.registerEvent(ButtonLeftActionEvent.class, event -> openTopic(tutorial, 0));
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 if (readTopics.contains(id)) return;
@@ -243,6 +245,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
             topicsScroll.addChild(element);
         }
+
+        AppearAnimation.playStaggered(topicsScroll.getChildren());
     }
 
     public void switchSection(int index) {
@@ -263,6 +267,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
         String title = tutorial.getTitle();
         titleText.setValue(title);
+        playFadeIn(titleText);
 
         switchTopicPage(pageIndex);
     }
@@ -307,7 +312,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         pageLayout.clearChildren();
         for (int i = 0; i < pages.size(); i++) {
             CarvedRectangle page = new CarvedRectangle()
-                    .setColor(i == pageIndex ? Palette.BLUE : Palette.GREY_DARK_62)
+                    .setColor(i == pageIndex ? palette.getPageIndicatorSelectedColor() : palette.getPageIndicatorColor())
                     .setSize(new V3(20, 20));
             int index = i;
             page.registerEvent(MouseLeftClickEvent.class, event -> switchTopicPage(index));
@@ -331,6 +336,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 Animation.DEFAULT_ANIMATION_SPEED,
                 Animation.DEFAULT_OUT_ANIMATION
         );
+        playFadeIn(image);
 
         String subtitle = page.getSubtitle();
 
@@ -338,6 +344,16 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setEnabled(subtitle != null && !subtitle.isEmpty());
 
         text.setValue(page.getText());
+
+        playFadeIn(subtitleText);
+        playFadeIn(text);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void playFadeIn(AbstractElement<?> element) {
+        AbstractElement raw = element;
+        raw.setAlpha(0);
+        SimpleAnimation.playAlpha(raw, 1.0, Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION);
     }
 
     public void open(TutorialPlayerData playerData) {
