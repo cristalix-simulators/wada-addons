@@ -1,6 +1,5 @@
 package dev.matswuuu.wada.visual.display.item;
 
-import com.google.gson.annotations.SerializedName;
 import dev.xdark.clientapi.item.ItemStack;
 import lombok.Data;
 
@@ -8,8 +7,10 @@ import lombok.Data;
 public class ClientItemDisplay implements ItemDisplay {
 
     private String type = "item";
-    @SerializedName(value = "itemStack", alternate = "item")
-    private ItemStack item;
+    // The field name must match the server's JSON key ("itemStack").
+    // Do not rename it or bind it via @SerializedName: the mod bundle
+    // strips runtime annotations, so Gson falls back to field names.
+    private ItemStack itemStack;
 
     public ClientItemDisplay() {
     }
@@ -17,13 +18,13 @@ public class ClientItemDisplay implements ItemDisplay {
     @SuppressWarnings("unchecked")
     @Override
     public <T> T getItem() {
-        return (T) item;
+        return (T) itemStack;
     }
 
     @Override
     public ClientItemDisplay copy() {
         ClientItemDisplay display = new ClientItemDisplay();
-        display.setItem(item);
+        display.setItemStack(itemStack);
         return display;
     }
 

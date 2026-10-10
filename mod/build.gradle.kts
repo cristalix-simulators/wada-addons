@@ -50,11 +50,24 @@ dependencies {
     implementation(project(":common"))
     implementation("gg.cristalix:enginex:5.16.11")
     implementation("dev.matswuuu.wada:tutorial:0.0.1")
+
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
+    testImplementation("org.assertj:assertj-core:3.26.3")
+    testImplementation("com.google.code.gson:gson:2.10.1")
+    // enginex provides clientapi as compile-only (the game client supplies it
+    // at runtime), so tests that touch client types need it explicitly.
+    testImplementation("ru.cristalix.client:clientapi:3.1.18")
 }
 
 tasks {
     named<BundleTask>("bundle") {
         platformJars.from(configurations.runtimeClasspath)
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     check {

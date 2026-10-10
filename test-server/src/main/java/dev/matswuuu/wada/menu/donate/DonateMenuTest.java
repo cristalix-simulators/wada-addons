@@ -9,10 +9,13 @@ import dev.matswuuu.wada.menu.donate.data.item.DonateItemData;
 import dev.matswuuu.wada.menu.donate.data.item.SpecialItemData;
 import dev.matswuuu.wada.menu.donate.data.price.DynamicItemPrice;
 import dev.matswuuu.wada.menu.donate.data.price.StaticItemPrice;
+import dev.matswuuu.wada.visual.display.item.BukkitItemDisplay;
 import dev.matswuuu.wada.visual.display.texture.TextureDisplay;
 import gg.cristalix.wada.color.palette.Palette;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.invoice.IInvoiceService;
 import ru.cristalix.core.invoice.InvoiceService;
@@ -129,7 +132,7 @@ public class DonateMenuTest {
         queenSpecial.setKey("queen-subscription-2");
 
         ContentItem contentItem = new ContentItem()
-                .setDisplay(new TextureDisplay(IMAGE))
+                .setDisplay(new BukkitItemDisplay(new ItemStack(Material.SPONGE, 44)))
                 .setTitle("Тестовый контент")
                 .setDescription("Описание контента")
                 .setAmount(10)
@@ -143,7 +146,11 @@ public class DonateMenuTest {
                 DonateItemData item = new DonateItemData()
                         .setStaticPrice(Currency.DONATE.getKey(), 10 * j)
                         .setStaticPrice("gold", 20 * j)
-                        .setDisplay(new TextureDisplay(IMAGE))
+                        // The first item of each category uses a vanilla ItemStack display
+                        // to cover the BukkitItemDisplay -> ClientItemDisplay path.
+                        .setDisplay(j == 1
+                                ? new BukkitItemDisplay(new ItemStack(Material.DIAMOND_SWORD))
+                                : new TextureDisplay(IMAGE))
                         .setName(name + " #" + j)
                         .setDescription("Описание предмета " + name + " #" + j)
                         .setTags(j % 2 == 0 ? temporalTag : limitTag)

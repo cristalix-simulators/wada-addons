@@ -6,10 +6,6 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-/**
- * Поисковой движок.
- * Используется, если {@link TutorialSettings#getSearchMode()} == {@link TutorialSearchMode#SERVER}}
- */
 @FunctionalInterface
 public interface SearchEngine {
 

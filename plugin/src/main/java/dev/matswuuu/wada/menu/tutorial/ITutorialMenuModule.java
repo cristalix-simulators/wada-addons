@@ -61,10 +61,6 @@ public interface ITutorialMenuModule {
                    @NotNull String topicId,
                    @Range(from = 0, to = Integer.MAX_VALUE) int pageIndex);
 
-    /**
-     * @param searchEngine Поисковой движок, который будет использован,
-     *                     если {@link TutorialSettings#getSearchMode()} == {@link TutorialSearchMode#SERVER}}
-     */
     void setSearchEngine(@Nullable SearchEngine searchEngine);
 
     /**
