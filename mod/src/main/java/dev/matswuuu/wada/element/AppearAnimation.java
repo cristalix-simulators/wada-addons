@@ -1,4 +1,4 @@
-package dev.matswuuu.wada.menu.donate.element;
+package dev.matswuuu.wada.element;
 
 import gg.cristalix.enginex.animation.easing.EasingFunc;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;

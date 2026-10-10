@@ -15,6 +15,7 @@ public class TutorialSettings {
 
     private List<TutorialSectionData> sections = new ArrayList<>();
     private TutorialSearchMode searchMode = TutorialSearchMode.CLIENT;
+    private TutorialMenuPalette palette = new TutorialMenuPalette();
 
     @Nullable
     public TutorialTopicData getTopic(String id) {

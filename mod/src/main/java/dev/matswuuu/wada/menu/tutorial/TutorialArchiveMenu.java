@@ -2,6 +2,7 @@ package dev.matswuuu.wada.menu.tutorial;
 
 import dev.matswuuu.wada.ChannelManager;
 import dev.matswuuu.wada.WadaChannel;
+import dev.matswuuu.wada.element.AppearAnimation;
 import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.data.AbstractMenu;
 import dev.matswuuu.wada.menu.tutorial.data.*;
@@ -10,8 +11,7 @@ import dev.matswuuu.wada.menu.tutorial.search.ClientSearchEngine;
 import dev.matswuuu.wada.util.ImageUtil;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Image;
@@ -30,6 +30,7 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.InputTextUpdateEvent;
 import gg.cristalix.enginex.event.element.TabsUpdateEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
+import gg.cristalix.enginex.event.tick.PreRenderEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.transfer.ModTransfer;
@@ -42,7 +43,11 @@ import java.util.stream.IntStream;
 
 public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
+    private static final double TOPICS_SCISSOR_PADDING = 6;
+    private static final double IMAGE_START_SCALE = 0.9;
+
     private final TutorialSettings tutorialSettings;
+    private final TutorialMenuPalette palette;
     private final ClientSearchEngine searchEngine;
 
     private final Tabs sectionsTabs;
@@ -50,6 +55,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
     private final Input searchInput;
 
     private final Image image;
+    private final Container imageContainer;
     private final Text titleText;
     private final Text subtitleText;
     private final Text text;
@@ -63,6 +69,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                                TutorialSettings tutorialSettings) {
         super(new VerticalLayout(), menuManager);
         this.tutorialSettings = tutorialSettings;
+        this.palette = tutorialSettings.getPalette();
 
         TutorialSearchMode searchMode = tutorialSettings.getSearchMode();
         if (searchMode != TutorialSearchMode.SERVER) {
@@ -97,21 +104,28 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         topicsScroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(372 - 14, 562));
         topicsScroll.getHandle()
-                .setColor(Palette.GRAY_MIDDLE_62);
+                .setColor(palette.getTopicsScrollHandleColor());
         topicsScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
+                .setColor(palette.getTopicsScrollBarColor());
         topicsScroll.getLayout()
+                .setUseScaledSize(false)
                 .setSpacing(14);
+        topicsScroll.registerEvent(PreRenderEvent.class, event ->
+                topicsScroll.setScissorPadding(TOPICS_SCISSOR_PADDING * topicsScroll.getAbsoluteScale().getX())
+        );
         VerticalLayout leftBlock = new VerticalLayout()
                 .setSpacing(14)
                 .addChild(searchInput, topicsScroll);
 
         image = new Image()
                 .setCarveSize(4)
-                .setOutlineColor(Palette.GRAY_28)
+                .setOutlineColor(palette.getImageOutlineColor())
                 .setOutline(2)
                 .setSize(new V3(750, 350))
                 .setOriginAndAlign(Relative.CENTER);
+        imageContainer = new Container()
+                .setSize(new V3(750, 350))
+                .addChild(image);
         titleText = new Text()
                 .setScale(1.24);
         subtitleText = new Text();
@@ -121,7 +135,7 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
         VerticalLayout rightLayout = new VerticalLayout()
                 .setSpacing(18)
-                .addChild(image, titleText, subtitleText, text);
+                .addChild(imageContainer, titleText, subtitleText, text);
         Container rightBlock = new Container()
                 .setSize(new V3(750, leftBlock.getSize().getY()))
                 .addChild(rightLayout, controlContainer);
@@ -135,19 +149,19 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         getRootElement()
                 .setInset(14)
                 .setSpacing(14)
-                .setColor(Palette.GRAY_DARK_62)
+                .setColor(palette.getBackgroundColor())
                 .addChild(sectionsTabsContainer, layout);
     }
 
     private Container getControlContainer() {
         Button previousButton = new Button("\uE40C Назад")
-                .setButtonColor(ButtonColor.BLUE)
+                .setButtonColor(palette.getPageButtonColor())
                 .setId("previous-button")
                 .setOriginAndAlign(Relative.LEFT);
         previousButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex - 1));
 
         Button nextButton = new Button("Далее \uE40D")
-                .setButtonColor(ButtonColor.BLUE)
+                .setButtonColor(palette.getPageButtonColor())
                 .setId("next-button")
                 .setOriginAndAlign(Relative.RIGHT);
         nextButton.registerEvent(ButtonLeftActionEvent.class, event -> switchTopicPage(selectedPageIndex + 1));
@@ -227,7 +241,10 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             if (!availableTopics.contains(id)) continue;
 
             boolean read = readTopics.contains(id);
-            TutorialArchiveElement element = new TutorialArchiveElement(tutorial, read);
+            TutorialArchiveElement element = new TutorialArchiveElement(tutorial, read, palette);
+            if (selectedTopic != null && selectedTopic.getId().equals(id)) {
+                element.setActiveInstant(false);
+            }
             element.registerEvent(ButtonLeftActionEvent.class, event -> openTopic(tutorial, 0));
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 if (readTopics.contains(id)) return;
@@ -243,38 +260,52 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
 
             topicsScroll.addChild(element);
         }
+
+        AppearAnimation.playStaggered(topicsScroll.getChildren());
     }
 
     public void switchSection(int index) {
+        switchSection(index, null, 0);
+    }
+
+    private void switchSection(int index, TutorialTopicData topic, int pageIndex) {
         selectedTopic = null;
         sectionsTabs.setSelected(index, false);
         // Вызовется событие с обновлением текста => топики заполнятся
         searchInput.setText("");
-        openFirstTutorial();
+
+        if (topic == null) {
+            openFirstTutorial();
+        } else {
+            openTopic(topic, pageIndex);
+        }
     }
 
     private void openTopic(TutorialTopicData tutorial, int pageIndex) {
-        if (selectedTopic != null) {
+        if (selectedTopic != null && !selectedTopic.getId().equals(tutorial.getId())) {
             AbstractButton<?> element = getElementById(selectedTopic.getId(), AbstractButton.class);
-            if (element != null) element.setActiveInstant(true);
+            if (element != null) element.setActive(true);
         }
         this.selectedTopic = tutorial;
-        getElementById(tutorial.getId(), AbstractButton.class).setActiveInstant(false);
+        AbstractButton<?> element = getElementById(tutorial.getId(), AbstractButton.class);
+        if (element != null) element.setActive(false);
 
         String title = tutorial.getTitle();
         titleText.setValue(title);
+        playFadeIn(titleText);
 
         switchTopicPage(pageIndex);
     }
 
     private void openFirstTutorial() {
         TutorialSectionData section = tutorialSettings.getSections().get(sectionsTabs.getSelectedIndex());
-        List<TutorialTopicData> topics = section.getTopics();
-        if (topics.isEmpty()) {
-            throw new IllegalStateException(String.format("Section '%s' has no topics", section.getSectionName()));
-        }
+        Set<String> availableTopics = playerData.getAvailableTopics();
+        TutorialTopicData topic = section.getTopics().stream()
+                .filter(it -> availableTopics.contains(it.getId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        String.format("Section '%s' has no available topics", section.getSectionName())));
 
-        TutorialTopicData topic = topics.get(0);
         openTopic(topic, 0);
     }
 
@@ -284,9 +315,8 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
             TutorialSectionData section = sections.get(i);
             for (TutorialTopicData topic : section.getTopics()) {
                 if (topic.getId().equals(id)) {
-                    switchSection(i);
-                    openTopic(topic, pageIndex);
-                    break;
+                    switchSection(i, topic, pageIndex);
+                    return;
                 }
             }
         }
@@ -294,43 +324,46 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         throw new IllegalArgumentException(String.format("Tutorial with id %s not found", id));
     }
 
+    private int getSectionIndex(String topicId) {
+        List<TutorialSectionData> sections = tutorialSettings.getSections();
+        for (int i = 0; i < sections.size(); i++) {
+            for (TutorialTopicData topic : sections.get(i).getTopics()) {
+                if (topic.getId().equals(topicId)) return i;
+            }
+        }
+
+        return -1;
+    }
+
     private void switchTopicPage(int pageIndex) {
         List<TutorialTopicData.Page> pages = selectedTopic.getPages();
-        if (pageIndex >= pages.size()) {
+        if (pageIndex < 0 || pageIndex >= pages.size()) {
             throw new IllegalArgumentException(String.format(
                     "Tutorial '%s' page index ('%s') out of bounds", selectedTopic.getTitle(), pageIndex));
         }
 
         controlContainer.getElementById("previous-button", AbstractButton.class).setEnabled(pageIndex > 0);
         controlContainer.getElementById("next-button", AbstractButton.class).setEnabled(pageIndex < pages.size() - 1);
-        AbstractElement<?> pageLayout = controlContainer.getElementById("page-layout");
-        pageLayout.clearChildren();
-        for (int i = 0; i < pages.size(); i++) {
-            CarvedRectangle page = new CarvedRectangle()
-                    .setColor(i == pageIndex ? Palette.BLUE : Palette.GREY_DARK_62)
-                    .setSize(new V3(20, 20));
-            int index = i;
-            page.registerEvent(MouseLeftClickEvent.class, event -> switchTopicPage(index));
-            pageLayout.addChild(page);
-        }
+        updatePageIndicators(pages.size(), pageIndex);
 
         this.selectedPageIndex = pageIndex;
 
         TutorialTopicData.Page page = pages.get(pageIndex);
         if (page.getImage() == null) {
-            image.setEnabled(false);
+            imageContainer.setEnabled(false);
         } else {
-            image.setEnabled(true);
+            imageContainer.setEnabled(true);
             ImageUtil.setTexture(image, page.getImage());
         }
 
-        image.setScale(0.9);
+        image.setScale(IMAGE_START_SCALE);
         SimpleAnimation.playScale(
                 image,
                 new V3(1, 1),
                 Animation.DEFAULT_ANIMATION_SPEED,
                 Animation.DEFAULT_OUT_ANIMATION
         );
+        playFadeIn(image);
 
         String subtitle = page.getSubtitle();
 
@@ -338,6 +371,48 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
                 .setEnabled(subtitle != null && !subtitle.isEmpty());
 
         text.setValue(page.getText());
+
+        playFadeIn(subtitleText);
+        playFadeIn(text);
+    }
+
+    private void updatePageIndicators(int pageCount, int pageIndex) {
+        AbstractElement<?> pageLayout = controlContainer.getElementById("page-layout");
+        List<AbstractElement<?>> indicators = pageLayout.getChildren();
+
+        if (indicators.size() != pageCount) {
+            pageLayout.clearChildren();
+            for (int i = 0; i < pageCount; i++) {
+                CarvedRectangle indicator = new CarvedRectangle()
+                        .setColor(getPageIndicatorColor(i == pageIndex))
+                        .setSize(new V3(20, 20));
+                int index = i;
+                indicator.registerEvent(MouseLeftClickEvent.class, event -> switchTopicPage(index));
+                pageLayout.addChild(indicator);
+            }
+            return;
+        }
+
+        for (int i = 0; i < pageCount; i++) {
+            CarvedRectangle indicator = (CarvedRectangle) indicators.get(i);
+            SimpleAnimation.playColor(
+                    indicator,
+                    getPageIndicatorColor(i == pageIndex),
+                    Animation.DEFAULT_ANIMATION_SPEED,
+                    Animation.DEFAULT_OUT_ANIMATION
+            );
+        }
+    }
+
+    private Color getPageIndicatorColor(boolean selected) {
+        return (selected ? palette.getPageIndicatorSelectedColor() : palette.getPageIndicatorColor()).clone();
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void playFadeIn(AbstractElement<?> element) {
+        AbstractElement raw = element;
+        raw.setAlpha(0);
+        SimpleAnimation.playAlpha(raw, 1.0, Animation.DEFAULT_ANIMATION_SPEED, Animation.DEFAULT_OUT_ANIMATION);
     }
 
     public void open(TutorialPlayerData playerData) {
@@ -346,16 +421,19 @@ public class TutorialArchiveMenu extends AbstractMenu<VerticalLayout> {
         this.playerData = playerData;
         initSections();
 
-        if (selectedTopic == null) {
-            List<TutorialSectionData> sections = tutorialSettings.getSections();
-            int firstAvailable = IntStream.range(0, sections.size())
-                    .filter(index -> sectionsTabs.getElement(index).isEnabled())
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("No available topics"));
-
-            switchSection(firstAvailable);
-            openFirstTutorial();
+        TutorialTopicData topic = selectedTopic;
+        if (topic != null && playerData.getAvailableTopics().contains(topic.getId())) {
+            switchSection(getSectionIndex(topic.getId()), topic, selectedPageIndex);
+            return;
         }
+
+        List<TutorialSectionData> sections = tutorialSettings.getSections();
+        int firstAvailable = IntStream.range(0, sections.size())
+                .filter(index -> sectionsTabs.getElement(index).isEnabled())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No available topics"));
+
+        switchSection(firstAvailable);
     }
 
 }
