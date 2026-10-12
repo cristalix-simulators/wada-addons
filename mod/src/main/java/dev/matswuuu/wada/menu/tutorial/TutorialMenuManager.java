@@ -71,14 +71,10 @@ public class TutorialMenuManager extends AbstractModule {
         registerChannel(WadaChannel.OPEN_TUTORIAL_MENU, data -> {
             String topicId = data.readString();
             TutorialTopicData tutorialData = tutorialSettings.getTopic(topicId);
-            if (tutorialData == null) {
-                throw new IllegalArgumentException(String.format("No topic for %s", topicId));
-            }
-
             boolean force = data.readBoolean();
             Screen openedScreen = Enginex.getScreen();
 
-            if (force || openedScreen == null) {
+            if (tutorialData != null && (force || openedScreen == null)) {
                 tutorialMenu.openTutorial(tutorialData);
             } else {
                 PluginMessage.BUS.fire(new PluginMessage() {
@@ -90,9 +86,16 @@ public class TutorialMenuManager extends AbstractModule {
 
                     @Override
                     public ByteBuf getData() {
-                        return new ModTransfer()
-                                .writeJson(tutorialData)
-                                .getBuffer();
+                        if (tutorialData == null) {
+                            return new ModTransfer()
+                                    .writeBoolean(false)
+                                    .getBuffer();
+                        } else {
+                            return new ModTransfer()
+                                    .writeBoolean(true)
+                                    .writeJson(tutorialData)
+                                    .getBuffer();
+                        }
                     }
 
                 });
