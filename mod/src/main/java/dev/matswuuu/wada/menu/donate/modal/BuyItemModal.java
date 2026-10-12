@@ -295,7 +295,7 @@ public class BuyItemModal extends GuiModal {
         boolean single = currenciesKey.size() == 1 && buttons.size() == 1;
         double maxX;
         if (single) {
-            maxX = 514 + buttonsLayout.getInset().getX() * 2;
+            maxX = rightBlock.getSize().getX();
         } else if (currenciesKey.size() == 1) {
             maxX = 514;
         } else {
@@ -512,6 +512,7 @@ public class BuyItemModal extends GuiModal {
                 .setEnabled(!content.isEmpty());
         rightBlock.addChild(1, contentLayout);
         updateSize();
+        updateButtons();
     }
 
 }
