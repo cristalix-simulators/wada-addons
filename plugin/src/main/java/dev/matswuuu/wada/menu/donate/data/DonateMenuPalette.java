@@ -114,6 +114,15 @@ public class DonateMenuPalette {
     private Color giftButtonDisabledColor = Palette.GREEN_DARK;
 
     @NotNull
+    private Color purchasedButtonDefaultColor = Palette.YELLOW;
+    @NotNull
+    private Color purchasedButtonHoverColor = Palette.YELLOW;
+    @NotNull
+    private Color purchasedButtonActiveColor = Palette.YELLOW_LIGHT;
+    @NotNull
+    private Color purchasedButtonDisabledColor = Palette.YELLOW_MIDDLE;
+
+    @NotNull
     private Color confirmButtonDefaultColor = Palette.GREEN;
     @NotNull
     private Color confirmButtonHoverColor = Palette.GREEN_LIGHT;

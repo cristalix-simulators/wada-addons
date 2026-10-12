@@ -69,6 +69,11 @@ public class DonateMenuPalette {
     private Color giftButtonActiveColor = Palette.GREEN_MIDDLE;
     private Color giftButtonDisabledColor = Palette.GREEN_DARK;
 
+    private Color purchasedButtonDefaultColor = Palette.YELLOW;
+    private Color purchasedButtonHoverColor = Palette.YELLOW;
+    private Color purchasedButtonActiveColor = Palette.YELLOW_LIGHT;
+    private Color purchasedButtonDisabledColor = Palette.YELLOW_MIDDLE;
+
     private Color confirmButtonDefaultColor = Palette.GREEN;
     private Color confirmButtonHoverColor = Palette.GREEN_LIGHT;
     private Color confirmButtonActiveColor = Palette.GREEN_MIDDLE;
@@ -133,6 +138,15 @@ public class DonateMenuPalette {
                 giftButtonHoverColor,
                 giftButtonActiveColor,
                 giftButtonDisabledColor
+        );
+    }
+
+    public ButtonColor getPurchasedButtonColor() {
+        return createButtonColor(
+                purchasedButtonDefaultColor,
+                purchasedButtonHoverColor,
+                purchasedButtonActiveColor,
+                purchasedButtonDisabledColor
         );
     }
 

@@ -264,11 +264,16 @@ public class BuyItemModal extends GuiModal {
         giftButton.setEnabled(canGift);
         Currency currency = donateMenu.getDonateSettings().getCurrency(selectedCurrency);
 
-        if (balanceData.getBalance(selectedCurrency) >= price) {
+        if (purchased) {
+            giftButton.setActiveInstant(false);
+            buyButton.setButtonColor(palette.getPurchasedButtonColor())
+                    .setText("Уже куплено")
+                    .setActiveInstant(false);
+        } else if (balanceData.getBalance(selectedCurrency) >= price) {
             giftButton.setActiveInstant(true);
             buyButton.setButtonColor(palette.getBuyButtonColor())
                     .setText("\uE111 Купить")
-                    .setActiveInstant(!purchased);
+                    .setActiveInstant(true);
         } else if (currency.isCanTopUp()) {
             giftButton.setActiveInstant(false);
             buyButton.setButtonColor(palette.getTopUpButtonColor())

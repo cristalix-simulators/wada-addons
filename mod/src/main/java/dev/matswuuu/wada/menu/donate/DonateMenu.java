@@ -481,12 +481,8 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     }
 
     public void openItem(DonateItemData itemData) {
-        BalanceData balanceData = donateMenuManager.getBalanceData();
-        Set<String> gift = itemData.getGift();
-        if (!balanceData.getPurchasedItems().contains(itemData.getKey()) || !gift.isEmpty()) {
-            SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
-            buyItemModal.preLoad(itemData, balanceData);
-        }
+        SoundPlayer.play(Sound.RANDOM_CLICK, 0.6f);
+        buyItemModal.preLoad(itemData, donateMenuManager.getBalanceData());
     }
 
     public void openItem(String itemKey) {
