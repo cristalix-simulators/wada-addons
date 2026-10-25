@@ -48,7 +48,7 @@ bundle {
 
 dependencies {
     implementation(project(":common"))
-    implementation("gg.cristalix:enginex:5.16.11")
+    implementation("gg.cristalix:enginex:5.17.11")
     implementation("dev.matswuuu.wada:tutorial:0.0.1")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")
