@@ -6,6 +6,7 @@ import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.util.TextUtil;
 
 import java.util.List;
 
@@ -27,8 +28,8 @@ public class TagLayout extends Flex {
 
     public void setTags(List<TagData> tags) {
         for (TagData tagData : tags) {
-            String tagEmoji = tagData.getEmoji();
-            String tagText = tagData.getText();
+            String tagEmoji = TextUtil.getLocalizedText(tagData.getEmoji());
+            String tagText = TextUtil.getLocalizedText(tagData.getText());
 
             String text = shortTags ? tagEmoji : tagEmoji + " " + tagText;
             Text textElement = new Text(text)
