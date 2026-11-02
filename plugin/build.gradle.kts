@@ -13,8 +13,8 @@ dependencies {
     implementation("org.hibernate.validator:hibernate-validator:9.1.3.Final")
 
     compileOnly("gg.cristalix:wada:4.17.0")
-    compileOnly("gg.cristalix:diamondpaper:1.2.50")
-    compileOnly("ru.cristalix.core:bukkit-api:1.11.8")
+    compileOnly("gg.cristalix:diamondpaper:1.7.2")
+    compileOnly("ru.cristalix.core:bukkit-api:1.21.1")
     compileOnly("org.jetbrains:annotations:26.0.2")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")

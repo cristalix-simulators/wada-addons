@@ -26,6 +26,7 @@ import org.bukkit.plugin.Plugin;
 import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.mod.IModDeliveryService;
 import ru.cristalix.core.mod.provider.InputStreamProvider;
+import ru.cristalix.core.mod.sync.IModSyncService;
 
 import java.io.InputStream;
 import java.util.*;
@@ -121,14 +122,17 @@ public class WadaAddons implements Listener {
 
     @SneakyThrows
     private void loadMod(Wada wada, String path) {
-        IModDeliveryService modDeliveryService = IModDeliveryService.get();
-        if (modDeliveryService == null) {
+        if (IModSyncService.get() != null) {
+            try (InputStream input = WadaAddons.class.getResourceAsStream(path)) {
+                IModSyncService.get().registerProvider(new InputStreamProvider(input));
+            }
+        } else if (IModDeliveryService.get() != null) {
+            try (InputStream input = WadaAddons.class.getResourceAsStream(path)) {
+                IModDeliveryService.get().registerProvider(new InputStreamProvider(input));
+            }
+        } else {
             InputStream mod = WadaAddons.class.getResourceAsStream(path);
             wada.getModLoader().load("wada-addons", mod);
-        } else {
-            InputStream is = WadaAddons.class.getResourceAsStream(path);
-            InputStreamProvider provider = new InputStreamProvider(is);
-            modDeliveryService.registerProvider(provider);
         }
     }
 
