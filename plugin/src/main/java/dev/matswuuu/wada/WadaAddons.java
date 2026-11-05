@@ -11,6 +11,7 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
 import lombok.Getter;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.MinecraftServer;
 import net.minecraft.server.v1_12_R1.PacketPlayOutCustomPayload;
 import net.minecraft.server.v1_12_R1.PlayerConnection;
@@ -34,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 
+@Slf4j
 public class WadaAddons implements Listener {
 
     private static WadaAddons instance;
@@ -126,13 +128,16 @@ public class WadaAddons implements Listener {
             try (InputStream input = WadaAddons.class.getResourceAsStream(path)) {
                 IModSyncService.get().registerProvider(new InputStreamProvider(input));
             }
+            log.warn("Using IModSyncService");
         } else if (IModDeliveryService.get() != null) {
             try (InputStream input = WadaAddons.class.getResourceAsStream(path)) {
                 IModDeliveryService.get().registerProvider(new InputStreamProvider(input));
             }
+            log.warn("Using IModDeliveryService");
         } else {
             InputStream mod = WadaAddons.class.getResourceAsStream(path);
             wada.getModLoader().load("wada-addons", mod);
+            log.warn("Using legacy Wada ModLoader");
         }
     }
 
