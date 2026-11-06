@@ -353,8 +353,17 @@ public class BuyItemModal extends GuiModal {
             int price = getPrice();
 
             if (balanceData.getBalance(selectedCurrency) >= price) {
-                donateMenu.buyItem(itemData, selectedAmount, selectedCurrency);
-                buyButton.setActiveInstant(false);
+                if (Animation.hasAnimation(root, "open_close")) return;
+                Animation.play(root, "open_close", 0.26, (element, progress) ->
+                        element.setScale(donateMenu.getScaleGui() * (1 - 0.5 * progress)).setAlpha(1 - progress)
+                ).onComplete(e -> setEnabled(false));
+
+                donateMenu.getConfirmPurchaseModal()
+                        .setItemData(itemData)
+                        .setCurrencyKey(selectedCurrency)
+                        .setAmount(selectedAmount)
+                        .setPrice(price)
+                        .open();
             } else if (currency.isCanTopUp()) {
                 PaymentModal paymentModal = donateMenu.getPaymentModal();
                 paymentModal.setPrice(price);
@@ -382,6 +391,13 @@ public class BuyItemModal extends GuiModal {
         });
 
         return layout.addChild(buyButton, giftButton);
+    }
+
+    public void confirmPurchase(DonateItemData itemData, int amount, String currencyKey) {
+        if (this.itemData != itemData) return;
+
+        donateMenu.buyItem(itemData, amount, currencyKey);
+        getElementById("buy-topUp-button", AbstractButton.class).setActiveInstant(false);
     }
 
     private VerticalLayout getRightBlock() {

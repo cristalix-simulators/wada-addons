@@ -15,6 +15,7 @@ import dev.matswuuu.wada.menu.donate.element.item.DonateElement;
 import dev.matswuuu.wada.menu.donate.element.item.SpecialDonateElement;
 import dev.matswuuu.wada.menu.donate.event.BalanceDataUpdateEvent;
 import dev.matswuuu.wada.menu.donate.modal.BuyItemModal;
+import dev.matswuuu.wada.menu.donate.modal.ConfirmPurchaseModal;
 import dev.matswuuu.wada.menu.donate.modal.GiftItemModal;
 import dev.matswuuu.wada.menu.donate.modal.PaymentModal;
 import dev.matswuuu.wada.menu.donate.modal.PromoCodeModal;
@@ -81,6 +82,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
     private final PaymentModal paymentModal;
     private final PromoCodeModal promoCodeModal;
     private final GiftItemModal giftItemModal;
+    private final ConfirmPurchaseModal confirmPurchaseModal;
     private final DonateSettings donateSettings;
 
     private final BalanceLayout balanceLayout = new BalanceLayout(this);
@@ -121,6 +123,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         this.paymentModal = new PaymentModal(this);
         this.promoCodeModal = new PromoCodeModal(this);
         this.giftItemModal = new GiftItemModal(this);
+        this.confirmPurchaseModal = new ConfirmPurchaseModal(this);
 
         setupBackground();
         setupHeader();
@@ -131,6 +134,7 @@ public class DonateMenu extends AbstractMenu<VerticalLayout> {
         addModal(paymentModal);
         addModal(promoCodeModal);
         addModal(giftItemModal);
+        addModal(confirmPurchaseModal);
 
         registerEvent(PostRenderEvent.class, event ->
                 Enginex.getBlurRender().draw(
