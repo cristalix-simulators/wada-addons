@@ -33,7 +33,7 @@ public class ImageUtil {
                 }
             });
         } else {
-            future.complete(ResourceLocation.of(texture));
+            future.complete(TextureLoader.track(texture));
         }
 
         return future;

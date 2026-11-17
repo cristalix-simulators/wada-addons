@@ -5,6 +5,7 @@ import dev.matswuuu.wada.visual.display.item.ItemDisplay;
 import dev.matswuuu.wada.visual.display.model.ModelDisplay;
 import dev.matswuuu.wada.visual.display.text.TextDisplay;
 import dev.matswuuu.wada.visual.display.texture.TextureDisplay;
+import dev.matswuuu.wada.util.TextureLoader;
 import dev.xdark.clientapi.item.ItemStack;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import gg.cristalix.enginex.Enginex;
@@ -46,7 +47,7 @@ public class CompoundDisplay extends AbstractElement<CompoundDisplay> {
             );
             return this;
         } else {
-            return setTexture(ResourceLocation.of(texture));
+            return setTexture(TextureLoader.track(texture));
         }
     }
 

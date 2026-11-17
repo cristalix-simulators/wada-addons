@@ -4,6 +4,7 @@ import dev.matswuuu.wada.menu.MenuManager;
 import dev.matswuuu.wada.menu.battlepass.BattlePassMenuManager;
 import dev.matswuuu.wada.menu.donate.DonateMenuManager;
 import dev.matswuuu.wada.menu.tutorial.TutorialMenuManager;
+import dev.matswuuu.wada.util.TextureLoader;
 import dev.matswuuu.wada.visual.display.Display;
 import dev.matswuuu.wada.visual.display.item.ClientItemDisplay;
 import dev.xdark.clientapi.event.Listener;
@@ -36,7 +37,9 @@ public class WadaAddonsMod extends JavaMod {
 
     @Override
     public void onLoad() {
+        TextureLoader.register();
         this.onDisable.add(() -> {
+            TextureLoader.unregister();
             this.unloadModules();
 //            this.clientApi.eventBus().unregisterAll(this.listener);
         });
