@@ -25,7 +25,7 @@ dependencies {
     testImplementation("org.glassfish:jakarta.el:4.0.2")
     testImplementation("gg.cristalix:wada:4.17.0")
     testImplementation("gg.cristalix:diamondpaper:1.7.2")
-    testImplementation("ru.cristalix.core:bukkit-api:1.11.8") {
+    testImplementation("ru.cristalix.core:bukkit-api:1.21.1") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
 }
